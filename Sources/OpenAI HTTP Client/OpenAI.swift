@@ -9,7 +9,7 @@
         public static var base: IETF.RFC.`3986`.URI { IETF.RFC.`3986`.URI(unchecked: "https://api.openai.com/v1") }
 
         public static func client(
-            key: String,
+            key: OpenAI.Key,
             base: IETF.RFC.`3986`.URI = OpenAI.base,
             over client: HTTP.Client
         ) throws(IETF.RFC.`9110`.Field.Error) -> HTTP.Client {
@@ -28,7 +28,7 @@
                     }
                     return request
                 }
-                .bearer(key)
+                .bearer(key.text)
         }
     }
 #endif

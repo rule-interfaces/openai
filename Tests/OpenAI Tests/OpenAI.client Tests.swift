@@ -30,7 +30,7 @@
                 asked.withLock { $0.append(request) }
                 return await fake(request)
             }
-            let openAI = OpenAI.API(over: try OpenAI.client(key: "sk-test", over: network))
+            let openAI = OpenAI.API(over: try OpenAI.client(key: try OpenAI.Key("sk-test"), over: network))
 
             #expect(try await openAI.chat.completions.create(OpenAI.API.request) == OpenAI.API.completion)
             let request = try #require(asked.withLock { $0.first })
@@ -49,7 +49,7 @@
                 return await fake(served)
             }
             for base in ["https://models.example.com/v1", "https://models.example.com/openai/v1/", "https://models.example.com/v1beta/openai"] {
-                let other = OpenAI.API(over: try OpenAI.client(key: "k", base: try IETF.RFC.`3986`.URI(base), over: network))
+                let other = OpenAI.API(over: try OpenAI.client(key: try OpenAI.Key("k"), base: try IETF.RFC.`3986`.URI(base), over: network))
                 _ = try await other.chat.completions.create(OpenAI.API.request)
             }
             #expect(
@@ -62,8 +62,21 @@
         }
 
         @Test
+        func `a key refuses empty text and shows no secret in its descriptions or dump`() throws {
+            #expect(throws: OpenAI.Key.Error.empty) { _ = try OpenAI.Key("") }
+            let key = try OpenAI.Key("sk-secret-123")
+            var dump = ""
+            Swift.dump(key, to: &dump)
+            #expect(!key.description.contains("sk-secret-123"))
+            #expect(!key.debugDescription.contains("sk-secret-123"))
+            #expect(!"\(key)".contains("sk-secret-123"))
+            #expect(!String(reflecting: key).contains("sk-secret-123"))
+            #expect(!dump.contains("sk-secret-123"))
+        }
+
+        @Test
         func `the client refuses a target that is not under v1`() async throws {
-            let client = try OpenAI.client(key: "k", over: HTTP.Client.answered { _ in HTTP.Router.Response(status: .ok, content: []) })
+            let client = try OpenAI.client(key: try OpenAI.Key("k"), over: HTTP.Client.answered { _ in HTTP.Router.Response(status: .ok, content: []) })
             let request = HTTP.Router.Request(method: .get, target: IETF.RFC.`9110`.Target(unchecked: "/v2/models"))
             await #expect(throws: HTTP.Client.Error.malformed) { _ = try await client.send(request) }
         }
