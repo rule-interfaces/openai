@@ -77,14 +77,14 @@ extension OpenAI.API.Test.Unit {
 
 #if HTTPClient
     extension OpenAI.API.Test.Integration {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the root over a fake answers create with the completion`() async throws {
             let api = OpenAI.API(over: HTTP.Client.answered(by: OpenAI.API.served(.answering(OpenAI.API.completion))))
 
             #expect(try await api.chat.completions.create(OpenAI.API.request) == OpenAI.API.completion)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a streamed fixture answer is read as a sequence of chunks, to [DONE]`() async throws {
             let body = Reference.Streaming.events.map { "data: \($0)\n\n" }.joined() + "data: ignored after the end\n\n"
             let client = HTTP.Client(
@@ -104,7 +104,7 @@ extension OpenAI.API.Test.Unit {
             #expect(chunks.map { $0.choices.first?.finishReason } == [nil, nil, .stop])
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the chunks of a fake are served as server-sent events and read back`() async throws {
             let chunk = Completions.Chunk(
                 id: "chatcmpl-1",
@@ -130,7 +130,7 @@ extension OpenAI.API.Test.Unit {
             #expect(chunks == [chunk, chunk])
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `an event that is not a chunk ends the sequence with unreadable`() async throws {
             let body = "data: {\"id\":1}\n\n"
             let client = HTTP.Client(
@@ -146,7 +146,7 @@ extension OpenAI.API.Test.Unit {
             await #expect(throws: OpenAI.Failure.unreadable) { _ = try await chunks.next() }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a refusal is the error of the body with the status`() async throws {
             let error = OpenAI.Error(message: "Slow down.", type: "rate_limit_exceeded")
             let api = OpenAI.API(
@@ -161,7 +161,7 @@ extension OpenAI.API.Test.Unit {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a refusal whose body is not an error keeps its status`() async throws {
             let api = OpenAI.API(
                 over: HTTP.Client.answered { _ in
@@ -174,7 +174,7 @@ extension OpenAI.API.Test.Unit {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a client that throws is unreachable`() async throws {
             let api = OpenAI.API(over: HTTP.Client { _ throws(HTTP.Client.Error) in throw .unreachable })
 

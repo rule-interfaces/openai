@@ -22,7 +22,7 @@
     }
 
     extension OpenAI.Failure.Test.Integration {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the client sends each call to OpenAI's origin with the bearer key`() async throws {
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = OpenAI.API.served(.answering(OpenAI.API.completion))
@@ -38,7 +38,7 @@
             #expect(request.headers[.authorization].first?.text == "Bearer sk-test")
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `another provider is the same interface over a client with its base, whose path replaces v1`() async throws {
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = OpenAI.API.served(.answering(OpenAI.API.completion))
@@ -74,7 +74,7 @@
             #expect(!dump.contains("sk-secret-123"))
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the client refuses a target that is not under v1`() async throws {
             let client = try OpenAI.client(key: try OpenAI.Key("k"), over: HTTP.Client.answered { _ in HTTP.Router.Response(status: .ok, content: []) })
             let request = HTTP.Router.Request(method: .get, target: IETF.RFC.`9110`.Target(unchecked: "/v2/models"))

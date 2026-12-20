@@ -118,7 +118,7 @@
             )
         }
 
-        @Test func `the request is the turn's request`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `the request is the turn's request`() async throws {
             let sent = Sent()
             let model = Self.completions.model(over: Self.api(.success(Self.completion), sent: sent))
             _ = try await model(Self.turn)
@@ -131,12 +131,12 @@
             #expect(request.messages == [.user(.text("Hi."))])
         }
 
-        @Test func `an answer with text, tool calls and usage reads back`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `an answer with text, tool calls and usage reads back`() async throws {
             let model = Self.completions.model(over: Self.api(.success(Self.completion)))
             #expect(try await model(Self.turn) == Self.reply)
         }
 
-        @Test func `an answer with text only and no usage reads back`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `an answer with text only and no usage reads back`() async throws {
             var completion = Self.completion
             completion.choices[0].message = .init(content: "A mountain lake.")
             completion.usage = nil
@@ -144,7 +144,7 @@
             #expect(try await model(Self.turn) == .init(text: "A mountain lake."))
         }
 
-        @Test func `a refusal fails with the status and the error's type and message`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a refusal fails with the status and the error's type and message`() async throws {
             let error = OpenAI.Error(message: "Slow down.", type: "rate_limit_exceeded")
             let model = Self.completions.model(over: Self.api(.failure(.refused(error, .init(429)))))
             await #expect(throws: Language.Model.Error(.rejected("429 rate_limit_exceeded: Slow down."))) {
@@ -154,7 +154,7 @@
             await #expect(throws: Language.Model.Error(.rejected("502"))) { try await bare(Self.turn) }
         }
 
-        @Test func `an answer that cannot be read, or has no choice, is malformed`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `an answer that cannot be read, or has no choice, is malformed`() async throws {
             var empty = Self.completion
             empty.choices = []
             for completions in [Self.api(.failure(.unreadable)), Self.api(.success(empty))] {
@@ -168,7 +168,7 @@
             }
         }
 
-        @Test func `an unreachable API fails`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `an unreachable API fails`() async throws {
             await #expect(throws: Language.Model.Error(.unreachable)) {
                 try await Self.completions.model(over: Self.api(.failure(.unreachable)))(Self.turn)
             }
@@ -179,7 +179,7 @@
             #expect(Self.completions.bound(Self.turn) == Language.Model.Tokens(.init(size + 256)))
         }
 
-        @Test func `a metered model reserves the bound and settles with the answer's usage`()
+        @Test(.timeLimit(.minutes(1))) func `a metered model reserves the bound and settles with the answer's usage`()
             async throws
         {
             let ledger = Ledger()
