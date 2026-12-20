@@ -3,8 +3,8 @@
     public import Language_Model
     public import OpenAI
 
-    extension Language.Model {
-        public struct Completions: Sendable, Hashable {
+    extension OpenAI.Chat.Completions {
+        public struct Settings: Sendable, Hashable {
             public var model: Language.Model.Name
             public var limit: Language.Model.Tokens
 
@@ -15,7 +15,7 @@
         }
     }
 
-    extension Language.Model.Completions {
+    extension OpenAI.Chat.Completions.Settings {
         public func request(_ turn: Language.Model.Turn) -> OpenAI.Chat.Completions.Request {
             request(turn, stream: false)
         }
@@ -81,7 +81,7 @@
         }
     }
 
-    extension Language.Model.Completions {
+    extension OpenAI.Chat.Completions.Settings {
         public func model(over completions: OpenAI.Chat.Completions) -> Language.Model {
             Language.Model { input throws(Language.Model.Error) in
                 let completion: OpenAI.Chat.Completions.Completion
@@ -129,7 +129,7 @@
         }
     }
 
-    extension Language.Model.Completions {
+    extension OpenAI.Chat.Completions.Settings {
         public func model(
             over completions: OpenAI.Chat.Completions,
             text: @escaping @Sendable (String) async -> Void

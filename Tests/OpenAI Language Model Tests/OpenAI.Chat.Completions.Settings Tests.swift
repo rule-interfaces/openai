@@ -6,9 +6,9 @@
     import Testing
     import Time
 
-    extension Language.Model.Completions {
+    extension OpenAI.Chat.Completions.Settings {
         @Suite struct Unit {
-            static let completions = Language.Model.Completions(model: "gpt-test", limit: 256)
+            static let completions = OpenAI.Chat.Completions.Settings(model: "gpt-test", limit: 256)
 
             static let turn = Language.Model.Turn(
                 instructions: "Answer briefly.",
@@ -108,7 +108,7 @@
         }
     }
 
-    extension Language.Model.Completions.Unit {
+    extension OpenAI.Chat.Completions.Settings.Unit {
         @Test func `a turn with every kind of entry writes the documented request`() throws {
             let body = Self.completions.request(Self.turn).bytes
             #expect(String(decoding: body, as: UTF8.self) == Self.documented)

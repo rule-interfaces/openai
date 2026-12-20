@@ -30,28 +30,28 @@
 
         @Test
         func `Completions of a turn with one tool`() {
-            let completions = Language.Model.Completions(model: "gpt-test", limit: 256)
+            let completions = OpenAI.Chat.Completions.Settings(model: "gpt-test", limit: 256)
             let limit: Language.Model.Tokens = 256
             let turn = Language.Model.Turn(
                 instructions: "Answer briefly.",
                 entries: [.person("What is a tarn?")],
                 tools: [.init(name: "lookup", description: "Looks a word up.", parameters: [.init(name: "word", description: "The word.")])]
             )
-            Self.record("Language.Model.Completions.init(model:limit:)", expected: 0) {
-                Benchmark.consume(Language.Model.Completions(model: "gpt-test", limit: limit))
+            Self.record("OpenAI.Chat.Completions.Settings.init(model:limit:)", expected: 0) {
+                Benchmark.consume(OpenAI.Chat.Completions.Settings(model: "gpt-test", limit: limit))
             }
-            Self.record("Language.Model.Completions.bound(_:)", expected: 27) { Benchmark.consume(completions.bound(turn)) }
-            Self.record("Language.Model.Completions.request(_:)", expected: 8) { Benchmark.consume(completions.request(turn)) }
-            Self.record("Language.Model.Completions.request(streaming:)", expected: 8) {
+            Self.record("OpenAI.Chat.Completions.Settings.bound(_:)", expected: 27) { Benchmark.consume(completions.bound(turn)) }
+            Self.record("OpenAI.Chat.Completions.Settings.request(_:)", expected: 8) { Benchmark.consume(completions.request(turn)) }
+            Self.record("OpenAI.Chat.Completions.Settings.request(streaming:)", expected: 8) {
                 Benchmark.consume(completions.request(streaming: turn))
             }
-            Self.record("Language.Model.Completions.model(over:)", expected: 1) {
+            Self.record("OpenAI.Chat.Completions.Settings.model(over:)", expected: 1) {
                 Benchmark.consume(completions.model(over: Self.api))
             }
-            Self.record("Language.Model.Completions.model(over:text:)", expected: 1) {
+            Self.record("OpenAI.Chat.Completions.Settings.model(over:text:)", expected: 1) {
                 Benchmark.consume(completions.model(over: Self.api) { _ in })
             }
-            Self.record("Language.Model.Completions.reply(_:)", expected: 1) {
+            Self.record("OpenAI.Chat.Completions.Settings.reply(_:)", expected: 1) {
                 do throws(Language.Model.Error) {
                     Benchmark.consume(try completions.reply(Self.completion))
                 } catch {}

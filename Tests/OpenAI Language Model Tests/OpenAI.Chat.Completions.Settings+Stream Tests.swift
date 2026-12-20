@@ -4,7 +4,7 @@
     import OpenAI_Language_Model
     import Testing
 
-    extension Language.Model.Completions.Unit {
+    extension OpenAI.Chat.Completions.Settings.Unit {
         typealias Chunk = OpenAI.Chat.Completions.Chunk
 
         static func chunk(_ delta: Chunk.Delta, finish: OpenAI.Chat.Completions.Finish? = nil) -> Chunk {
