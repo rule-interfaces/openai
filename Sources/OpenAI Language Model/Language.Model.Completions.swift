@@ -5,10 +5,10 @@
 
     extension Language.Model {
         public struct Completions: Sendable, Hashable {
-            public var model: String
+            public var model: Language.Model.Name
             public var limit: Language.Model.Tokens
 
-            public init(model: String, limit: Language.Model.Tokens) {
+            public init(model: Language.Model.Name, limit: Language.Model.Tokens) {
                 self.model = model
                 self.limit = limit
             }
@@ -49,7 +49,7 @@
                 }
             }
             return OpenAI.Chat.Completions.Request(
-                model: model,
+                model: model.text,
                 messages: messages,
                 tools: turn.tools.isEmpty ? nil : turn.tools.map(Self.tool),
                 stream: stream ? true : nil,
