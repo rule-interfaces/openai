@@ -1,5 +1,6 @@
 #if LanguageModel
     internal import IETF_RFC_8259
+    internal import JSON_Schema
     public import Language_Model
     public import OpenAI
 
@@ -52,6 +53,7 @@
                 model: model.text,
                 messages: messages,
                 tools: turn.tools.isEmpty ? nil : turn.tools.map(Self.tool),
+                format: turn.shape.map { .schema(name: "reply", schema: $0.value, strict: true) },
                 stream: stream ? true : nil,
                 maxCompletionTokens: limit.count,
                 options: stream ? .init(includeUsage: true) : nil

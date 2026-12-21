@@ -1,4 +1,6 @@
 #if LanguageModel
+    import IETF_RFC_8259
+    import JSON_Schema
     import Language_Model
     import Language_Model_Test_Support
     import OpenAI
@@ -129,6 +131,32 @@
             let request = Self.completions.request(.init(entries: [.person("Hi.")]))
             #expect(request.tools == nil)
             #expect(request.messages == [.user(.text("Hi."))])
+        }
+
+        @Test func `a turn with a shape sends it as a strict JSON schema response format`() throws {
+            let schema: IETF.RFC.`8259`.Value = [
+                "type": "object",
+                "properties": ["sender": ["type": "string"]],
+                "required": .array(.init(["sender"])),
+                "additionalProperties": false,
+            ]
+            let turn = Language.Model.Turn(entries: [.person("Who sent it?")], shape: try JSON_Schema(schema))
+            let request = Self.completions.request(turn)
+            #expect(request.format == .schema(name: "reply", schema: schema, strict: true))
+            #expect(Self.completions.request(.init(entries: [.person("Hi.")])).format == nil)
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a shaped answer reads back as its value`() async throws {
+            let shape = try JSON_Schema(["type": "object", "required": .array(.init(["sender"]))])
+            let completion = OpenAI.Chat.Completions.Completion(
+                id: "chatcmpl-2",
+                created: 1_796_119_200,
+                model: "gpt-test",
+                choices: [.init(index: .zero, message: .init(content: #"{"sender":"Ada"}"#), finishReason: .stop)],
+                usage: nil
+            )
+            let model = Self.completions.model(over: Self.api(.success(completion)))
+            #expect(try await model(.init(entries: [.person("Who sent it?")]), shape: shape) == ["sender": "Ada"])
         }
 
         @Test(.timeLimit(.minutes(1))) func `an answer with text, tool calls and usage reads back`() async throws {

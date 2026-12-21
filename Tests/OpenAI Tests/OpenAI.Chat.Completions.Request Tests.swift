@@ -72,7 +72,7 @@ extension OpenAI.Chat.Completions.Request.Test.Unit {
             #"[{"role":"system","content":"S"},{"role":"user","content":"U"},{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","type":"function","function":{"name":"f","arguments":"{}"}}]},{"role":"tool","content":"42","tool_call_id":"call_1"}]"#
         let tools = #"[{"type":"function","function":{"name":"f","parameters":{"type":"object","properties":{}}}}]"#
         let rest =
-            #""tool_choice":{"type":"function","function":{"name":"f"}},"stream":true,"stream_options":{"include_usage":true},"max_completion_tokens":256,"temperature":0.7"#
+            #""tool_choice":{"type":"function","function":{"name":"f"}},"response_format":{"type":"json_schema","json_schema":{"name":"reply","schema":{"type":"object"},"strict":true}},"stream":true,"stream_options":{"include_usage":true},"max_completion_tokens":256,"temperature":0.7"#
         let body = #"{"model":"m","messages":"# + messages + #","tools":"# + tools + "," + rest + "}"
         let request = try Completions.Request(bytes: bytes(body))
         #expect(text(request.bytes) == body)
@@ -87,6 +87,7 @@ extension OpenAI.Chat.Completions.Request.Test.Unit {
             ],
             tools: [.init(name: "f", parameters: ["type": "object", "properties": [:]])],
             toolChoice: .function("f"),
+            format: .schema(name: "reply", schema: ["type": "object"], strict: true),
             stream: true,
             maxCompletionTokens: 256,
             temperature: 0.7,

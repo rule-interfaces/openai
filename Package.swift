@@ -43,6 +43,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg-html", branch: "main"),
         .package(url: "https://github.com/rule-codes/language-model", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json-schema", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
     ],
     targets: [
@@ -71,20 +72,21 @@ let package = Package(
             name: "OpenAI HTTP Client",
             dependencies: [
                 .target(name: "OpenAI"),
-                .product(name: "HTTP", package: "http"),
-                .product(name: "HTTP Client", package: "http-client"),
-                .product(name: "HTTP Client Interface", package: "http-client"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "HTTP", package: "http", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "HTTP Client Interface", package: "http-client", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["HTTPClient"])),
             ]
         ),
         .target(
             name: "OpenAI Language Model",
             dependencies: [
                 .target(name: "OpenAI"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
-                .product(name: "Language Model", package: "language-model"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["LanguageModel"])),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["LanguageModel"])),
+                .product(name: "Language Model", package: "language-model", condition: .when(traits: ["LanguageModel"])),
+                .product(name: "JSON Schema", package: "json-schema", condition: .when(traits: ["LanguageModel"])),
             ]
         ),
         .target(
@@ -120,6 +122,8 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Language Model", package: "language-model"),
                 .product(name: "Language Model Test Support", package: "language-model"),
+                .product(name: "JSON Schema", package: "json-schema"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "Time", package: "time"),
             ]
         ),

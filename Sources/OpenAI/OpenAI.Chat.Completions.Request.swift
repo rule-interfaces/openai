@@ -11,6 +11,8 @@ extension OpenAI.Chat.Completions {
 
         public var toolChoice: Tool.Choice?
 
+        public var format: OpenAI.Chat.Completions.Format?
+
         public var stream: Bool?
 
         public var options: OpenAI.Chat.Completions.Stream.Options?
@@ -24,6 +26,7 @@ extension OpenAI.Chat.Completions {
             messages: [Message],
             tools: [Tool]? = nil,
             toolChoice: Tool.Choice? = nil,
+            format: OpenAI.Chat.Completions.Format? = nil,
             stream: Bool? = nil,
             maxCompletionTokens: Cardinal? = nil,
             temperature: Double? = nil,
@@ -33,6 +36,7 @@ extension OpenAI.Chat.Completions {
             self.messages = messages
             self.tools = tools
             self.toolChoice = toolChoice
+            self.format = format
             self.stream = stream
             self.options = options
             self.maxCompletionTokens = maxCompletionTokens
@@ -60,6 +64,11 @@ extension OpenAI.Chat.Completions.Request {
         } else {
             self.toolChoice = nil
         }
+        if let value = fields["response_format"] {
+            self.format = try .init(json: value)
+        } else {
+            self.format = nil
+        }
         self.stream = try fields.bool("stream")
         if let value = fields["stream_options"] {
             self.options = try .init(json: value)
@@ -82,6 +91,7 @@ extension OpenAI.Chat.Completions.Request {
         ]
         if let tools { fields.append(("tools", .array(.init(tools.map(\.json))))) }
         if let toolChoice { fields.append(("tool_choice", toolChoice.json)) }
+        if let format { fields.append(("response_format", format.json)) }
         if let stream { fields.append(("stream", .bool(stream))) }
         if let options { fields.append(("stream_options", options.json)) }
         if let maxCompletionTokens { fields.append(("max_completion_tokens", OpenAI.Decode.json(maxCompletionTokens))) }
