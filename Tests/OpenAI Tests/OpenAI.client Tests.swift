@@ -24,6 +24,7 @@
     extension OpenAI.Failure.Test.Integration {
         @Test(.timeLimit(.minutes(1)))
         func `the client sends each call to OpenAI's origin with the bearer key`() async throws {
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = OpenAI.API.served(.answering(OpenAI.API.completion))
             let network = HTTP.Client.answered { request in
@@ -40,6 +41,7 @@
 
         @Test(.timeLimit(.minutes(1)))
         func `another provider is the same interface over a client with its base, whose path replaces v1`() async throws {
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = OpenAI.API.served(.answering(OpenAI.API.completion))
             let network = HTTP.Client.answered { request in
