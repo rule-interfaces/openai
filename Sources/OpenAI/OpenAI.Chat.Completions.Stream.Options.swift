@@ -18,6 +18,6 @@ extension OpenAI.Chat.Completions.Stream.Options {
 
     public var json: IETF.RFC.`8259`.Value {
         guard let includeUsage else { return .object(.init()) }
-        return ["include_usage": .bool(includeUsage)]
+        return .object(.init([("include_usage", .bool(includeUsage))]))
     }
 }

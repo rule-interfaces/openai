@@ -32,9 +32,9 @@ extension OpenAI.Chat.Completions.Format {
 
     public var json: IETF.RFC.`8259`.Value {
         switch self {
-        case .text: return ["type": "text"]
+        case .text: return .object(.init([("type", "text")]))
 
-        case .object: return ["type": "json_object"]
+        case .object: return .object(.init([("type", "json_object")]))
 
         case .schema(let name, let schema, let strict):
             var fields: [(key: String, value: IETF.RFC.`8259`.Value)] = [
@@ -42,7 +42,7 @@ extension OpenAI.Chat.Completions.Format {
                 ("schema", schema),
             ]
             if let strict { fields.append(("strict", .bool(strict))) }
-            return ["type": "json_schema", "json_schema": .object(.init(fields))]
+            return .object(.init([("type", "json_schema"), ("json_schema", .object(.init(fields)))]))
         }
     }
 }

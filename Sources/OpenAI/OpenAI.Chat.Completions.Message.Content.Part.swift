@@ -24,9 +24,12 @@ extension OpenAI.Chat.Completions.Message.Content.Part {
 
     public var json: IETF.RFC.`8259`.Value {
         switch self {
-        case .text(let text): ["type": "text", "text": .string(text)]
+        case .text(let text): .object(.init([("type", "text"), ("text", .string(text))]))
 
-        case .image(let url): ["type": "image_url", "image_url": ["url": .string(url)]]
+        case .image(let url):
+            .object(
+                .init([("type", "image_url"), ("image_url", .object(.init([("url", .string(url))])))])
+            )
         }
     }
 }

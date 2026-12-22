@@ -30,6 +30,6 @@ extension OpenAI.Chat.Completions.Tool {
         var function: [(key: String, value: IETF.RFC.`8259`.Value)] = [("name", .string(name))]
         if let description { function.append(("description", .string(description))) }
         if let parameters { function.append(("parameters", parameters)) }
-        return ["type": "function", "function": .object(.init(function))]
+        return .object(.init([("type", "function"), ("function", .object(.init(function)))]))
     }
 }

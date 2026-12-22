@@ -39,7 +39,8 @@ extension OpenAI.Chat.Completions.Tool.Choice {
 
         case .required: "required"
 
-        case .function(let name): ["type": "function", "function": ["name": .string(name)]]
+        case .function(let name):
+            .object(.init([("type", "function"), ("function", .object(.init([("name", .string(name))])))]))
         }
     }
 }

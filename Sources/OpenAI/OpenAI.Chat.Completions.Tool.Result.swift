@@ -22,6 +22,6 @@ extension OpenAI.Chat.Completions.Tool.Result {
     }
 
     public var json: IETF.RFC.`8259`.Value {
-        ["role": "tool", "content": content.json, "tool_call_id": .string(id)]
+        .object(.init([("role", "tool"), ("content", content.json), ("tool_call_id", .string(id))]))
     }
 }

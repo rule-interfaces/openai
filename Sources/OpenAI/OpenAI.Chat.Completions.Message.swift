@@ -49,7 +49,7 @@ extension OpenAI.Chat.Completions.Message {
     public var json: IETF.RFC.`8259`.Value {
         switch self {
         case .developer(let content), .system(let content), .user(let content):
-            ["role": role.json, "content": content.json]
+            .object(.init([("role", role.json), ("content", content.json)]))
 
         case .assistant(let assistant): assistant.json
 

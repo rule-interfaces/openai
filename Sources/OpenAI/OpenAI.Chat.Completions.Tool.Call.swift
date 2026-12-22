@@ -28,11 +28,13 @@ extension OpenAI.Chat.Completions.Tool.Call {
     }
 
     public var json: IETF.RFC.`8259`.Value {
-        [
-            "id": .string(id),
-            "type": "function",
-            "function": ["name": .string(name), "arguments": .string(arguments)],
-        ]
+        .object(
+            .init([
+                ("id", .string(id)),
+                ("type", "function"),
+                ("function", .object(.init([("name", .string(name)), ("arguments", .string(arguments))]))),
+            ])
+        )
     }
 }
 
