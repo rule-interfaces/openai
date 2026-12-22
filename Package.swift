@@ -115,11 +115,11 @@ let package = Package(
             dependencies: [
                 .target(name: "OpenAI"),
                 .target(name: "OpenAI Language Model"),
-                .product(name: "Language Model", package: "language-model"),
-                .product(name: "Language Model Test Support", package: "language-model"),
-                .product(name: "JSON Schema", package: "json-schema"),
+                .product(name: "Language Model", package: "language-model", condition: .when(traits: ["LanguageModel"])),
+                .product(name: "Language Model Test Support", package: "language-model", condition: .when(traits: ["LanguageModel"])),
+                .product(name: "JSON Schema", package: "json-schema", condition: .when(traits: ["LanguageModel"])),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
-                .product(name: "Time", package: "time"),
+                .product(name: "Time", package: "time", condition: .when(traits: ["LanguageModel"])),
             ]
         ),
     ],
