@@ -1,35 +1,117 @@
 # openai
 
-Use this package when a program talks to a model through OpenAI's Chat Completions API, or through one of the many providers that serve the same format, and you want each call as one typed value. `OpenAI.API` is the root of the interfaces. Its `chat` is `OpenAI.Chat.API`, whose `completions` is the contract `OpenAI.Chat.Completions` with `create`, which gives the whole answer, and `stream`, which gives the answer as an async sequence of chunks, `OpenAI.Chat.Completions.Chunks`. A call anywhere in OpenAI is one value, such as `.chat(.completions(.create(request)))`, and `OpenAI.API.router` prints it as a request and reads the request back. Build the client with `OpenAI.API(over: try OpenAI.client(key: OpenAI.Key(text), over: transport))` from the product `OpenAI HTTP Client` with the trait `HTTPClient`; another provider is the same interface over `OpenAI.client(key:base:over:)` with its base address, such as `https://api.groq.com/openai/v1`. The wire format is the one OpenAI's API reference at https://platform.openai.com/docs/api-reference/chat gives: the request, the answer, the streamed chunk and the error body, each read from and written to JSON through ietf-rfc-8259. Start from `OpenAI.Chat.Completions.Request`. `OpenAI Test Support` holds a fake API that answers with a completion and its chunks, the served fake and the laws as functions.
+OpenAI's chat completions API as a typed interface.
 
-## What is written, and what follows
+Class: composition.
 
-- Per operation, the requirement in the `@Interface` protocol and one typed route, `static var route: HTTP.Route<Input>`, as an extension of the operation's symbol (`OpenAI.Chat.Completions.Create`): a method, fixed segments and the body.
-- Per document (`Request`, `Completion`, `Chunk`, `OpenAI.Error`), its reader `init(json:)` and its writer `json`, which keep the members in the reference's order; `OpenAI.Coder` makes either a JSON coder of json, which the routes and the reply use.
-- Once for the vendor, `OpenAI.Failure` as an `HTTP.Failure`: its refusal reads and writes OpenAI's `{"error": {"message", "type", "param", "code"}}` with the status. And `OpenAI.client(key:base:over:)`: the base address and the bearer key. `OpenAI.Key` is the key: made from its text, it refuses an empty key and shows nothing of it in `description`, `debugDescription` or a dump.
-- Every other thing follows: the router of every call (`extension OpenAI.API: HTTP.Interface {}`), the client from a send function or a transport, and `HTTP.answer(request, with: implementation)` for a server or a fake.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-interfaces/openai", branch: "main")`
+- `.product(name: "OpenAI", package: "openai")`
+- `.product(name: "OpenAI HTTP Client", package: "openai")`
+- `.product(name: "OpenAI Language Model", package: "openai")`
+- `.product(name: "OpenAI Test Support", package: "openai")`
+
+## Products
+
+- `OpenAI` (library)
+- `OpenAI HTTP Client` (library)
+- `OpenAI Language Model` (library)
+- `OpenAI Test Support` (library)
+
+## Traits
+
+- `HTTPClient`
+- `LanguageModel`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### OpenAI
+
+- `OpenAI` (enum)
+- `OpenAI.API` (struct)
+- `OpenAI.API.Interface` (protocol)
+- `OpenAI.Chat` (enum)
+- `OpenAI.Chat.API` (struct)
+- `OpenAI.Chat.API.Interface` (protocol)
+- `OpenAI.Chat.Completions` (struct)
+- `OpenAI.Chat.Completions.Chunk` (struct)
+- `OpenAI.Chat.Completions.Chunk.Choice` (struct)
+- `OpenAI.Chat.Completions.Chunk.Delta` (struct)
+- `OpenAI.Chat.Completions.Chunks` (struct)
+- `OpenAI.Chat.Completions.Chunks.Element` (typealias)
+- `OpenAI.Chat.Completions.Chunks.Failure` (typealias)
+- `OpenAI.Chat.Completions.Chunks.Iterator` (struct)
+- `OpenAI.Chat.Completions.Chunks.Iterator.Element` (typealias)
+- `OpenAI.Chat.Completions.Chunks.Iterator.Failure` (typealias)
+- `OpenAI.Chat.Completions.Completion` (struct)
+- `OpenAI.Chat.Completions.Completion.Choice` (struct)
+- `OpenAI.Chat.Completions.Finish` (struct)
+- `OpenAI.Chat.Completions.Format` (enum)
+- `OpenAI.Chat.Completions.Interface` (protocol)
+- `OpenAI.Chat.Completions.Message` (enum)
+- `OpenAI.Chat.Completions.Message.Assistant` (struct)
+- `OpenAI.Chat.Completions.Message.Content` (enum)
+- `OpenAI.Chat.Completions.Message.Content.Part` (enum)
+- `OpenAI.Chat.Completions.Message.Role` (enum)
+- `OpenAI.Chat.Completions.Request` (struct)
+- `OpenAI.Chat.Completions.Request.Body` (struct)
+- `OpenAI.Chat.Completions.Request.Body.Buffer` (typealias)
+- `OpenAI.Chat.Completions.Request.Body.Failure` (typealias)
+- `OpenAI.Chat.Completions.Request.Body.Input` (typealias)
+- `OpenAI.Chat.Completions.Request.Body.Output` (typealias)
+- `OpenAI.Chat.Completions.Stream.Event` (enum)
+- `OpenAI.Chat.Completions.Stream.Options` (struct)
+- `OpenAI.Chat.Completions.Tool` (struct)
+- `OpenAI.Chat.Completions.Tool.Call` (struct)
+- `OpenAI.Chat.Completions.Tool.Call.Delta` (struct)
+- `OpenAI.Chat.Completions.Tool.Choice` (enum)
+- `OpenAI.Chat.Completions.Tool.Result` (struct)
+- `OpenAI.Chat.Completions.Usage` (struct)
+- `OpenAI.Coder` (struct)
+- `OpenAI.Coder.Buffer` (typealias)
+- `OpenAI.Coder.Failure` (typealias)
+- `OpenAI.Coder.Input` (typealias)
+- `OpenAI.Coder.Output` (typealias)
+- `OpenAI.Decode` (enum)
+- `OpenAI.Decode.Error` (enum)
+- `OpenAI.Document` (protocol)
+- `OpenAI.Error` (struct)
+- `OpenAI.Failure` (enum)
+- `OpenAI.Failure.Refusal` (struct)
+- `OpenAI.Failure.Refusal.Body` (typealias)
+- `OpenAI.Failure.Refusal.Buffer` (typealias)
+- `OpenAI.Failure.Refusal.Failure` (typealias)
+- `OpenAI.Failure.Refusal.Input` (typealias)
+- `OpenAI.Failure.Refusal.Output` (typealias)
+- `OpenAI.Key` (struct)
+- `OpenAI.Key.Error` (enum)
+
+### OpenAI_Language_Model
+
+- `OpenAI.Chat.Completions.Settings` (struct)
+
+### OpenAI_Test_Support
+
+- `OpenAI.API.Laws` (enum)
+
+## Operations
+
+### `OpenAI.Chat.Completions`
+
+- `stream(_:)`: `POST /`
+- `create(_:)`: `POST /`
 
 ## Laws
 
-- `OpenAI.API.router` prints `.chat(.completions(.create(request)))` as `POST /v1/chat/completions` with the request as `application/json` and without `stream`, and `.stream(request)` as the same `POST` with `Accept: text/event-stream` and `"stream": true`. It reads a request with that field back as `stream`, and one without it as `create`; `stream` is declared first so that the field, and not the body, tells them apart. A body whose `stream` does not match its operation is malformed.
-- `create` reads a response with a status from 400 to 599 as `OpenAI.Failure.refused` with OpenAI's error and the status; a refusal whose body is not that error, such as a 502 of a proxy, is `refused` with no error and the status. Any other response is the completion; one that is not a completion is `unreadable`. A send that throws is `unreachable`. Only a refusal can be written by an answer.
-- `stream` returns when the status and the headers are there. A status from 400 to 599 is `refused` with the status and no error, since the body is not read before the call returns. The chunks are the data of each server-sent event, read with whatwg-html as the body's chunks arrive, until the event `[DONE]` or the end of the body. An event whose data is not a chunk ends the sequence with `unreadable`, a body that breaks with `unreachable`. An answer writes each chunk as an event and then `[DONE]`, as `text/event-stream`.
-- `OpenAI.client(key:base:over:)` sends each target to the base address, `https://api.openai.com/v1` by default: the base's path takes the place of the target's first segment, `v1`, so a provider with a path such as `/openai/v1` or `/v1beta/openai` is served the same calls. A target that does not start with `/v1` is refused as malformed. It sets `Authorization: Bearer` and the key's text, and throws when the key cannot be a field value. The client reads the text only there.
-- `Request`, `Completion`, `Chunk` and `OpenAI.Error` each read with `init(bytes:)` or `init(json:)` and write with `bytes` or `json`. Reading throws `OpenAI.Decode.Error`: the text is not JSON, a required field is missing, or a field has another type.
-- The types hold the fields named here and no others. On reading, a field the types do not know is ignored, and a null field is an absent one. So what a value writes is the JSON it was read from, with its members in the reference's order, less the fields the types do not hold.
-- `OpenAI.Chat.Completions.Format` is a request's `response_format`: `.text`, `.object` (`json_object`) or `.schema(name:schema:strict:)` (`json_schema`); its JSON reads back to the same value.
-- `Request.json` has `model`, `messages`, `tools`, `tool_choice`, `response_format`, `stream`, `stream_options`, `max_completion_tokens` and `temperature`, in that order. A field without a value is left out.
-- A `Message` is `developer`, `system`, `user`, `assistant` or `tool`; any other role is refused. Content is one text or a list of parts, and a part is a text or an image URL; any other part is refused. An assistant message holds text only, and always writes `content`, as null when there is none.
-- A `Tool` is a function: `{"type":"function","function":{…}}` with `name`, `description` and `parameters`. The parameters are a JSON Schema, kept as the JSON value they are. A `Tool.Call` keeps its arguments as the text the model wrote; that text may not be valid JSON. A tool or a tool call of another type than `function` is refused.
-- `Completion.json` and `Chunk.json` have `id`, `object`, `created`, `model`, `choices` and `usage`, in that order. `object` is written as `chat.completion` or `chat.completion.chunk`; on reading it may be absent, and any other value is refused. `created` is a `Cardinal` of seconds since the Unix epoch.
-- Token counts (`Usage`, `max_completion_tokens`) are `Cardinal`s and positions (`index` of a choice or of a tool-call delta) are `Ordinal`s, so a negative number or a fraction in these fields is refused.
-- A `Finish` reason keeps the text it came as, so a reason another provider sends, and the reference does not name, still reads.
-- A `Chunk.Choice` always writes `finish_reason`, as null until the choice ends. A `Chunk.Delta` leaves out what it does not have. A chunk without usage leaves `usage` out, where a stream that was asked for usage sends `"usage": null`.
-- `Stream.Event(data:)` reads the data of one server-sent event: `[DONE]` is `.done`, anything else is a chunk.
-- `Tool.Call.join(_:)` takes the tool-call deltas of one choice in the order they came. Deltas with the same index are one call: its id is the first id among them, its name and its arguments are theirs joined in order. The calls come back ordered by index. A call with no id or no name throws.
-- `OpenAI.Error` is the object under `error`: `message`, `type`, `param` and `code`. It writes `param` and `code` as null when there is none.
-- In `OpenAI Test Support`, `OpenAI.API.answering(_:chunks:)` answers every `create` with the completion and every `stream` with the chunks and `[DONE]`, `OpenAI.API.failing(_:)` fails every call, `OpenAI.API.served(_:)` is a function from a request to a response that answers with an implementation, and `OpenAI.API.Laws.reads(_:)` calls http-router's law `HTTP.Law.reads` with OpenAI's root.
-- `OpenAI Language Model` is empty unless the trait `LanguageModel` is on. It gives a `Language.Model` of language-model over `OpenAI.Chat.Completions`. `OpenAI.Chat.Completions.Settings` is a model name and a limit, the answer's `max_completion_tokens`; where the model is served and the key are the client's. `request(_:)` writes the instructions as a first `system` message (none when empty), the person as `user`, the model as `assistant` with its `tool_calls` (content null when it has no text), each result as `tool`, and each tool as a function whose parameters are a JSON Schema object of strings with its required ones; a turn with no tools sends no `tools`; a turn's shape is sent as `response_format` of type `json_schema`, named `reply`, with the shape's JSON Schema and `strict: true`, so a model that supports it writes only text of that shape, and a turn without a shape sends none; and `request(streaming:)` adds `stream: true` and `stream_options.include_usage`. No JSON is written by hand: every body goes through the types of `OpenAI`.
-- `model(over: OpenAI.Chat.Completions)` creates the completion for the turn's request. A refusal fails with `.rejected`, holding the status and, when the API sent its error, the error's type and message. An answer that cannot be read, or a completion without a choice, fails with `.malformed`; an API that cannot be reached with `.unreachable`, or `.cancelled` when the task was cancelled. The reply is the first choice's text (empty when null) and tool calls, and the tokens are the usage's `total_tokens`.
-- `model(over: OpenAI.Chat.Completions, text:)` streams the completion for the turn's streamed request, gives each non-empty text piece of choice 0 to `text` in order, and joins its tool-call deltas with `Tool.Call.join`. It reads the chunks to their end. For the same chunks its reply equals `model(over:)`'s reply to the same answer not streamed. A chunk that cannot be read, or deltas that do not join, fail with `.malformed`; a body that breaks fails with `.unreachable`, or `.cancelled` when the task was cancelled.
-- `OpenAI.Chat.Completions.Settings.bound(_:)` is the size in bytes of the request that does not stream, plus the limit. It overcounts the prompt on purpose: a request's JSON is longer in bytes than its prompt is in tokens.
+- `OpenAI.API.Laws.reads(_:)`
