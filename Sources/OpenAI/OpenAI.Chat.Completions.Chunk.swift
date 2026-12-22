@@ -39,7 +39,7 @@ extension OpenAI.Chat.Completions.Chunk {
     }
 
     public init(bytes: [UInt8]) throws(OpenAI.Decode.Error) {
-        let json = try OpenAI.Decode.parse(bytes)
+        let json = try OpenAI.Decode.parse(bytes.span)
         try self.init(json: json)
     }
 
@@ -49,7 +49,7 @@ extension OpenAI.Chat.Completions.Chunk {
             ("object", .string(Self.object)),
             ("created", OpenAI.Decode.json(created)),
             ("model", .string(model)),
-            ("choices", .array(.init(choices.map(\.json)))),
+            ("choices", .array(.init(choices.map { $0.json }))),
         ]
         if let usage { fields.append(("usage", usage.json)) }
         return .object(.init(fields))

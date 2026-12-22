@@ -42,7 +42,7 @@ extension OpenAI.Chat.Completions.Chunk.Delta {
         var fields: [(key: String, value: IETF.RFC.`8259`.Value)] = []
         if let role { fields.append(("role", role.json)) }
         if let content { fields.append(("content", .string(content))) }
-        if let toolCalls { fields.append(("tool_calls", .array(.init(toolCalls.map(\.json))))) }
+        if let toolCalls { fields.append(("tool_calls", .array(.init(toolCalls.map { $0.json })))) }
         return .object(.init(fields))
     }
 }

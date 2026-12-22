@@ -32,7 +32,7 @@ extension OpenAI.Chat.Completions.Message.Assistant {
             ("role", "assistant"),
             ("content", content.map { .string($0) } ?? .null),
         ]
-        if let toolCalls { fields.append(("tool_calls", .array(.init(toolCalls.map(\.json))))) }
+        if let toolCalls { fields.append(("tool_calls", .array(.init(toolCalls.map { $0.json })))) }
         return .object(.init(fields))
     }
 }

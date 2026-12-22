@@ -45,7 +45,7 @@ extension OpenAI.Chat.Completions.Message.Content {
         switch self {
         case .text(let text): .string(text)
 
-        case .parts(let parts): .array(.init(parts.map(\.json)))
+        case .parts(let parts): .array(.init(parts.map { $0.json }))
         }
     }
 }

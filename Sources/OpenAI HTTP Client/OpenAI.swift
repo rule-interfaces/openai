@@ -6,7 +6,7 @@
     public import OpenAI
 
     extension OpenAI {
-        public static var base: IETF.RFC.`3986`.URI { IETF.RFC.`3986`.URI(unchecked: "https://api.openai.com/v1") }
+        public static let base = IETF.RFC.`3986`.URI(unchecked: "https://api.openai.com/v1")
 
         public static func client(
             key: OpenAI.Key,

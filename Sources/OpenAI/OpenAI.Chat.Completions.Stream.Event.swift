@@ -15,7 +15,7 @@ extension OpenAI.Chat.Completions.Stream.Event {
             if data == OpenAI.Chat.Completions.Stream.done {
                 .done
             } else {
-                .chunk(try .init(bytes: Array(data.utf8)))
+                .chunk(try .init(json: OpenAI.Decode.parse(data.utf8.span)))
             }
     }
 

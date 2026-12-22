@@ -30,7 +30,7 @@ extension OpenAI.Error {
     }
 
     public init(bytes: [UInt8]) throws(OpenAI.Decode.Error) {
-        let json = try OpenAI.Decode.parse(bytes)
+        let json = try OpenAI.Decode.parse(bytes.span)
         try self.init(json: json)
     }
 

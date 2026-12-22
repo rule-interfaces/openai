@@ -80,16 +80,16 @@ extension OpenAI.Chat.Completions.Request {
     }
 
     public init(bytes: [UInt8]) throws(OpenAI.Decode.Error) {
-        let json = try OpenAI.Decode.parse(bytes)
+        let json = try OpenAI.Decode.parse(bytes.span)
         try self.init(json: json)
     }
 
     public var json: IETF.RFC.`8259`.Value {
-        var fields: [(key: String, value: IETF.RFC.`8259`.Value)] = [
-            ("model", .string(model)),
-            ("messages", .array(.init(messages.map(\.json)))),
-        ]
-        if let tools { fields.append(("tools", .array(.init(tools.map(\.json))))) }
+        var fields: [(key: String, value: IETF.RFC.`8259`.Value)] = []
+        fields.reserveCapacity(9)
+        fields.append(("model", .string(model)))
+        fields.append(("messages", .array(.init(messages.map { $0.json }))))
+        if let tools { fields.append(("tools", .array(.init(tools.map { $0.json })))) }
         if let toolChoice { fields.append(("tool_choice", toolChoice.json)) }
         if let format { fields.append(("response_format", format.json)) }
         if let stream { fields.append(("stream", .bool(stream))) }
