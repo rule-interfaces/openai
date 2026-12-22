@@ -61,7 +61,6 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "WHATWG HTML", package: "whatwg-html"),
@@ -74,7 +73,6 @@ let package = Package(
                 .target(name: "OpenAI"),
                 .product(name: "HTTP", package: "http", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
-                .product(name: "HTTP Client Interface", package: "http-client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110", condition: .when(traits: ["HTTPClient"])),
             ]
@@ -83,7 +81,6 @@ let package = Package(
             name: "OpenAI Language Model",
             dependencies: [
                 .target(name: "OpenAI"),
-                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["LanguageModel"])),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["LanguageModel"])),
                 .product(name: "Language Model", package: "language-model", condition: .when(traits: ["LanguageModel"])),
                 .product(name: "JSON Schema", package: "json-schema", condition: .when(traits: ["LanguageModel"])),
@@ -108,7 +105,6 @@ let package = Package(
                 .product(name: "HTTP Client", package: "http-client"),
                 .product(name: "HTTP Client Interface", package: "http-client"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
@@ -119,7 +115,6 @@ let package = Package(
             dependencies: [
                 .target(name: "OpenAI"),
                 .target(name: "OpenAI Language Model"),
-                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Language Model", package: "language-model"),
                 .product(name: "Language Model Test Support", package: "language-model"),
                 .product(name: "JSON Schema", package: "json-schema"),
