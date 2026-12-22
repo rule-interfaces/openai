@@ -172,6 +172,12 @@
             #expect(try await model(Self.turn) == .init(text: "A mountain lake."))
         }
 
+        @Test func `an answer with no content reads back with empty text`() throws {
+            var completion = Self.completion
+            completion.choices[0].message = .init(content: nil)
+            #expect(try Self.completions.reply(completion).text.isEmpty)
+        }
+
         @Test(.timeLimit(.minutes(1))) func `a refusal fails with the status and the error's type and message`() async throws {
             let error = OpenAI.Error(message: "Slow down.", type: "rate_limit_exceeded")
             let model = Self.completions.model(over: Self.api(.failure(.refused(error, .init(429)))))

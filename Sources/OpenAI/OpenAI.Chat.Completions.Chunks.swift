@@ -15,7 +15,7 @@ extension OpenAI.Chat.Completions {
                 chunks.map { OpenAI.Chat.Completions.Stream.Event.chunk($0).event.bytes }
                 + [OpenAI.Chat.Completions.Stream.Event.done.event.bytes]
             self.events = .init {
-                var pending = body[...]
+                var pending = ArraySlice(body)
                 return .init { () throws(OpenAI.Failure) -> [UInt8]? in pending.popFirst() }
             }
         }

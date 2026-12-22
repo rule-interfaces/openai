@@ -47,3 +47,6 @@ extension OpenAI.Failure.Refusal: Coding {
         buffer.content = error.bytes.map(Byte.init(bitPattern:))
     }
 }
+
+extension OpenAI.Failure.Refusal: Swift.Equatable {}
+extension OpenAI.Failure.Refusal: Swift.Hashable {}

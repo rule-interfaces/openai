@@ -80,18 +80,16 @@ extension OpenAI.Decode.Fields {
 
 extension OpenAI.Decode {
     static func json(_ count: Cardinal) -> IETF.RFC.`8259`.Value {
-        do throws(Cardinal.Error) {
-            return .number(.init(try Int(count)))
-        } catch {
-            let text = count.description
-            return .number(.init(UInt64(text) ?? .max, original: .init([Byte](utf8: text))))
-        }
+        number(UInt64(UInt(count)))
     }
 
     static func json(_ position: Ordinal) -> IETF.RFC.`8259`.Value {
-        guard let int = Int(exactly: position) else {
-            let text = position.description
-            return .number(.init(UInt64(text) ?? .max, original: .init([Byte](utf8: text))))
+        number(UInt64(position))
+    }
+
+    private static func number(_ value: UInt64) -> IETF.RFC.`8259`.Value {
+        guard let int = Int(exactly: value) else {
+            return .number(.init(value, original: .init([Byte](utf8: value.description))))
         }
         return .number(.init(int))
     }

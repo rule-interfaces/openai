@@ -9,3 +9,5 @@ extension OpenAI.Decode {
         case mismatch(String)
     }
 }
+
+extension OpenAI.Decode.Error: Swift.Hashable {}

@@ -16,3 +16,5 @@ extension OpenAI.Key: CustomStringConvertible, CustomDebugStringConvertible, Cus
 
     public var customMirror: Mirror { Mirror(self, children: [], displayStyle: .struct) }
 }
+
+extension OpenAI.Key: Swift.Hashable {}

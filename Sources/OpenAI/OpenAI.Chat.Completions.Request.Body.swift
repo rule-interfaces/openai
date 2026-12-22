@@ -37,3 +37,6 @@ extension OpenAI.Chat.Completions.Request.Body: JSON.Coding {
         try OpenAI.Coder<OpenAI.Chat.Completions.Request>().serialize(request, into: &buffer)
     }
 }
+
+extension OpenAI.Chat.Completions.Request.Body: Swift.Equatable {}
+extension OpenAI.Chat.Completions.Request.Body: Swift.Hashable {}

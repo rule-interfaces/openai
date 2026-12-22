@@ -50,7 +50,7 @@
                 served.target = IETF.RFC.`9110`.Target(unchecked: "/v1/chat/completions")
                 return await fake(served)
             }
-            for base in ["https://models.example.com/v1", "https://models.example.com/openai/v1/", "https://models.example.com/v1beta/openai"] {
+            for base in ["https://models.example.com/v1", "https://models.example.com/openai/v1/", "https://models.example.com/v1beta/openai", "https://models.example.com"] {
                 let other = OpenAI.API(over: try OpenAI.client(key: try OpenAI.Key("k"), base: try IETF.RFC.`3986`.URI(base), over: network))
                 _ = try await other.chat.completions.create(OpenAI.API.request)
             }
@@ -59,6 +59,7 @@
                     "https://models.example.com/v1/chat/completions",
                     "https://models.example.com/openai/v1/chat/completions",
                     "https://models.example.com/v1beta/openai/chat/completions",
+                    "https://models.example.com/chat/completions",
                 ]
             )
         }
