@@ -19,7 +19,11 @@
             let body = OpenAI.Chat.Completions.Request.Body(streams: true)
             var buffer: [UInt8] = [1, 2, 3]
             Self.record("OpenAI.Chat.Completions.Request.Body.serialize(_:into:)", expected: 5) {
-                Benchmark.consume(try? body.serialize(Self.request, into: &buffer))
+                do {
+                    Benchmark.consume(try body.serialize(Self.request, into: &buffer))
+                } catch {
+                    Issue.record("the counted call threw")
+                }
             }
         }
 
