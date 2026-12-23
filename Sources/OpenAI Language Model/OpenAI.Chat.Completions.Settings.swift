@@ -85,15 +85,19 @@
 
     extension OpenAI.Chat.Completions.Settings {
         public func model(over completions: OpenAI.Chat.Completions) -> Language.Model {
-            Language.Model { input throws(Language.Model.Error) in
-                let completion: OpenAI.Chat.Completions.Completion
-                do throws(OpenAI.Failure) {
-                    completion = try await completions.create(request(input.turn))
-                } catch {
-                    throw Self.failure(error)
-                }
-                return try reply(completion)
-            }
+            Language.Model(
+                { input throws(Language.Model.Error) in
+                    let completion: OpenAI.Chat.Completions.Completion
+                    do throws(OpenAI.Failure) {
+                        completion = try await completions.create(request(input.turn))
+                    } catch {
+                        throw Self.failure(error)
+                    }
+                    return try reply(completion)
+                },
+                stream: { input in pieces(input.turn, over: completions) },
+                availabilities: { _ in .fixed(.available) }
+            )
         }
 
         public func reply(
@@ -137,43 +141,29 @@
             text: @escaping @Sendable (String) async -> Void
         ) -> Language.Model {
             Language.Model { input throws(Language.Model.Error) in
-                let chunks: OpenAI.Chat.Completions.Chunks
-                do throws(OpenAI.Failure) {
-                    chunks = try await completions.stream(request(streaming: input.turn))
-                } catch {
-                    throw Self.failure(error)
+                try await pieces(input.turn, over: completions).reply { piece in
+                    if !piece.text.isEmpty { await text(piece.text) }
                 }
-                return try await Self.read(chunks, text: text)
             }
         }
 
-        static func read(
-            _ chunks: OpenAI.Chat.Completions.Chunks,
-            text: @Sendable (String) async -> Void
-        ) async throws(Language.Model.Error) -> Language.Model.Reply {
-            var answer = ""
-            var deltas: [OpenAI.Chat.Completions.Tool.Call.Delta] = []
-            var tokens: Language.Model.Tokens?
-            do throws(OpenAI.Failure) {
-                for try await piece in chunks {
-                    if let usage = piece.usage { tokens = Language.Model.Tokens(usage.total) }
-                    guard let choice = piece.choices.first(where: { $0.index == .zero }) else { continue }
-                    if let content = choice.delta.content, !content.isEmpty {
-                        answer += content
-                        await text(content)
+        public func pieces(
+            _ turn: Language.Model.Turn,
+            over completions: OpenAI.Chat.Completions
+        ) -> Language.Model.Pieces {
+            Language.Model.Pieces {
+                var reader: OpenAI.Chat.Completions.Settings.Reader?
+                return { () async throws(Language.Model.Error) -> Language.Model.Reply? in
+                    if reader == nil {
+                        do throws(OpenAI.Failure) {
+                            reader = .init(try await completions.stream(request(streaming: turn)))
+                        } catch {
+                            throw Self.failure(error)
+                        }
                     }
-                    deltas += choice.delta.toolCalls ?? []
+                    return try await reader?.next()
                 }
-            } catch {
-                throw Self.failure(error, tokens: tokens)
             }
-            let calls: [OpenAI.Chat.Completions.Tool.Call]
-            do throws(OpenAI.Decode.Error) {
-                calls = try OpenAI.Chat.Completions.Tool.Call.join(deltas)
-            } catch {
-                throw Language.Model.Error(.malformed, tokens: tokens)
-            }
-            return Language.Model.Reply(text: answer, uses: calls.map(Self.use), tokens: tokens)
         }
     }
 #endif
