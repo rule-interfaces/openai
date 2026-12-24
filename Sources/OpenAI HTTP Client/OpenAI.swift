@@ -30,7 +30,7 @@
                     var request = request
                     do {
                         let joined = try IETF.RFC.`3986`.URI.Path(segments: prefix + path.dropFirst())
-                        request.target = .resource(base.settingPath(joined).settingQuery(query))
+                        request.target = .resource(try base.settingPath(joined).settingQuery(query))
                     } catch {
                         throw .malformed
                     }
