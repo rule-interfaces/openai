@@ -95,7 +95,7 @@ extension OpenAI.Chat.Completions.Request {
         if let stream { fields.append(("stream", .bool(stream))) }
         if let options { fields.append(("stream_options", options.json)) }
         if let maxCompletionTokens { fields.append(("max_completion_tokens", OpenAI.Decode.json(maxCompletionTokens))) }
-        if let temperature { fields.append(("temperature", .number(.init(temperature)))) }
+        if let number = temperature.flatMap({ IETF.RFC.`8259`.Number($0) }) { fields.append(("temperature", .number(number))) }
         return .object(.init(fields))
     }
 

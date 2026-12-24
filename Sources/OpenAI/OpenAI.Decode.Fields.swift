@@ -88,9 +88,6 @@ extension OpenAI.Decode {
     }
 
     private static func number(_ value: UInt64) -> IETF.RFC.`8259`.Value {
-        guard let int = Int(exactly: value) else {
-            return .number(.init(value, original: .init([Byte](utf8: value.description))))
-        }
-        return .number(.init(int))
+        .number(.init(value))
     }
 }
