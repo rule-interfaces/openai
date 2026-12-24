@@ -46,6 +46,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/language-model", branch: "main"),
         .package(url: "https://github.com/rule-codes/json-schema", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -66,6 +67,7 @@ let package = Package(
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "WHATWG HTML", package: "whatwg-html"),
                 .product(name: "WHATWG HTML Server Sent Events", package: "whatwg-html"),
+                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(

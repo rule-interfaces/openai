@@ -1,7 +1,9 @@
 public import Cardinal
 public import IETF_RFC_8259
+import Product_Macro
 
 extension OpenAI.Chat.Completions {
+    @Memberwise
     public struct Completion: Sendable, Hashable {
         public var id: String
 
@@ -12,14 +14,6 @@ extension OpenAI.Chat.Completions {
         public var choices: [Choice]
 
         public var usage: Usage?
-
-        public init(id: String, created: Cardinal, model: String, choices: [Choice], usage: Usage? = nil) {
-            self.id = id
-            self.created = created
-            self.model = model
-            self.choices = choices
-            self.usage = usage
-        }
     }
 }
 
