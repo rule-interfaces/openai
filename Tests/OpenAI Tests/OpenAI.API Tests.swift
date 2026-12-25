@@ -25,14 +25,18 @@ extension OpenAI.API {
 }
 
 extension OpenAI.API {
-    static let request = Completions.Request(model: "gpt-test", messages: [.user(.text("Hello!"))])
+    static let request = OpenAI.API.Chat.Completions.Request.Create(
+        messages: [.chatCompletionRequestUserMessage(.init(content: .text("Hello!"), role: "user"))],
+        model: .text("gpt-test")
+    )
 
-    static let completion = Completions.Completion(
+    static let completion = OpenAI.CreateChatCompletionResponse(
         id: "chatcmpl-1",
+        choices: [.init(finishReason: .stop, index: 0, message: .init(role: "assistant", content: "Hi."))],
         created: 1_694_268_190,
         model: "gpt-test",
-        choices: [.init(index: 0, message: .init(content: "Hi."), finishReason: .stop)],
-        usage: .init(prompt: 9, completion: 2, total: 11)
+        object: "chat.completion",
+        usage: .init(completionTokens: 2, promptTokens: 9, totalTokens: 11)
     )
 
     static func content(_ request: HTTP.Router.Request) -> String {
@@ -42,36 +46,35 @@ extension OpenAI.API {
 
 extension OpenAI.API.Test.Unit {
     @Test
-    func `create is printed as POST /v1/chat/completions with the request as JSON and no stream`() throws {
-        var request = OpenAI.API.request
-        request.stream = true
-        let call = OpenAI.API.Call.chat(.completions(.create(request)))
+    func `create is printed as POST /v1/chat/completions with the request as JSON`() throws {
+        let call = OpenAI.API.Call.chat(.completions(.create(OpenAI.API.request)))
         let printed = try OpenAI.API.router.request(for: call)
 
         #expect(printed.method == .post)
         #expect(printed.target.reference == "/v1/chat/completions")
         #expect(printed.headers[.contentType].first?.text == "application/json")
         #expect(printed.headers[.accept].isEmpty)
-        #expect(OpenAI.API.content(printed) == #"{"model":"gpt-test","messages":[{"role":"user","content":"Hello!"}]}"#)
+        #expect(OpenAI.API.content(printed) == #"{"messages":[{"content":"Hello!","role":"user"}],"model":"gpt-test"}"#)
         #expect(try OpenAI.API.router.call(for: printed) == .chat(.completions(.create(OpenAI.API.request))))
         #expect(try OpenAI.API.Laws.reads(.chat(.completions(.create(OpenAI.API.request)))))
     }
 
     @Test
     func `stream is printed as the same POST with stream true and Accept text/event-stream, and read back as stream`() throws {
-        let call = OpenAI.API.Call.chat(.completions(.stream(OpenAI.API.request)))
-        let printed = try OpenAI.API.router.request(for: call)
+        let call = OpenAI.Streams.Call.chat(OpenAI.API.request)
+        let printed = try OpenAI.Streams.router.request(for: call)
 
         #expect(printed.method == .post)
         #expect(printed.target.reference == "/v1/chat/completions")
         #expect(printed.headers[.accept].first?.text == "text/event-stream")
         #expect(
             OpenAI.API.content(printed)
-                == #"{"model":"gpt-test","messages":[{"role":"user","content":"Hello!"}],"stream":true}"#
+                == #"{"messages":[{"content":"Hello!","role":"user"}],"model":"gpt-test","stream":true}"#
         )
         var streamed = OpenAI.API.request
         streamed.stream = true
-        #expect(try OpenAI.API.router.call(for: printed) == .chat(.completions(.stream(streamed))))
+        #expect(try OpenAI.Streams.router.call(for: printed) == .chat(streamed))
+        #expect(try OpenAI.API.Laws.reads(OpenAI.Streams.Call.chat(streamed)))
     }
 }
 
@@ -95,8 +98,8 @@ extension OpenAI.API.Test.Unit {
                     )
                 }
             )
-            var chunks: [Completions.Chunk] = []
-            for try await chunk in try await OpenAI.API(over: client).chat.completions.stream(OpenAI.API.request) {
+            var chunks: [OpenAI.CreateChatCompletionStreamResponse] = []
+            for try await chunk in try await OpenAI.Streams(over: client).chat(OpenAI.API.request) {
                 chunks.append(chunk)
             }
 
@@ -106,16 +109,17 @@ extension OpenAI.API.Test.Unit {
 
         @Test(.timeLimit(.minutes(1)))
         func `the chunks of a fake are served as server-sent events and read back`() async throws {
-            let chunk = Completions.Chunk(
+            let chunk = OpenAI.CreateChatCompletionStreamResponse(
                 id: "chatcmpl-1",
+                choices: [.init(delta: .init(content: "Hi"), index: 0)],
                 created: 1,
                 model: "gpt-test",
-                choices: [.init(index: 0, delta: .init(content: "Hi"))]
+                object: "chat.completion.chunk"
             )
-            let api = OpenAI.API(
+            let streams = OpenAI.Streams(
                 over: HTTP.Client(
                     streaming: .answered { request in
-                        let response = await OpenAI.API.served(.answering(OpenAI.API.completion, chunks: [chunk, chunk]))(request)
+                        let response = await OpenAI.Streams.served(.answering([chunk, chunk]))(request)
                         return .init(
                             status: response.status,
                             headers: response.headers,
@@ -124,8 +128,8 @@ extension OpenAI.API.Test.Unit {
                     }
                 )
             )
-            var chunks: [Completions.Chunk] = []
-            for try await chunk in try await api.chat.completions.stream(OpenAI.API.request) { chunks.append(chunk) }
+            var chunks: [OpenAI.CreateChatCompletionStreamResponse] = []
+            for try await chunk in try await streams.chat(OpenAI.API.request) { chunks.append(chunk) }
 
             #expect(chunks == [chunk, chunk])
         }
@@ -141,14 +145,14 @@ extension OpenAI.API.Test.Unit {
                     )
                 }
             )
-            var chunks = try await OpenAI.API(over: client).chat.completions.stream(OpenAI.API.request).makeAsyncIterator()
+            var chunks = try await OpenAI.Streams(over: client).chat(OpenAI.API.request).makeAsyncIterator()
 
             await #expect(throws: OpenAI.Failure.unreadable) { _ = try await chunks.next() }
         }
 
         @Test(.timeLimit(.minutes(1)))
         func `a refusal is the error of the body with the status`() async throws {
-            let error = OpenAI.Error(message: "Slow down.", type: "rate_limit_exceeded")
+            let error = OpenAI.ErrorDetail(message: "Slow down.", type: "rate_limit_exceeded")
             let api = OpenAI.API(
                 over: HTTP.Client.answered(by: OpenAI.API.served(.failing(.refused(error, .init(429)))))
             )
@@ -156,8 +160,11 @@ extension OpenAI.API.Test.Unit {
             await #expect(throws: OpenAI.Failure.refused(error, .init(429))) {
                 _ = try await api.chat.completions.create(OpenAI.API.request)
             }
+            let streams = OpenAI.Streams(
+                over: HTTP.Client.answered(by: OpenAI.Streams.served(.failing(.refused(error, .init(429)))))
+            )
             await #expect(throws: OpenAI.Failure.refused(nil, .init(429))) {
-                _ = try await api.chat.completions.stream(OpenAI.API.request)
+                _ = try await streams.chat(OpenAI.API.request)
             }
         }
 

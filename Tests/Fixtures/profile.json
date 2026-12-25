@@ -1,0 +1,1 @@
+{"namespace": "OpenAI", "oneModule": true, "records": ["CreateChatCompletionStreamResponse", "Error"], "types": {"Error": "ErrorDetail", "Error-2": "VideoError"}}

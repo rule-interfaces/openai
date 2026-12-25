@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "openai",
+    name: "openai-api",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
@@ -23,30 +23,35 @@ let package = Package(
             name: "LanguageModel",
             description: "OpenAI Language Model: a model of language-model served in the Chat Completions wire format"
         ),
+        .trait(name: "Generator", description: "OpenAI Generator: writes Sources/OpenAI/Generated from the pinned description"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/http", branch: "main"),
-        .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Interface", "JSON", "Either"]),
+        .package(url: "https://github.com/rule-codes/http-router", branch: "main", traits: ["Either", "Form", "Interface", "JSON", "Multipart"]),
+        .package(url: "https://github.com/rule-codes/form", branch: "main", traits: ["Macros"]),
+        .package(
+            url: "https://github.com/rule-codes/openapi",
+            branch: "main",
+            traits: [.trait(name: "Command", condition: .when(traits: ["Generator"]))]
+        ),
         .package(
             url: "https://github.com/rule-codes/http-client",
             branch: "main",
             traits: [.trait(name: "Interface", condition: .when(traits: ["HTTPClient"]))]
         ),
-        .package(url: "https://github.com/rule-codes/json", branch: "main"),
-        .package(url: "https://github.com/rule-codes/coder", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["IETF_RFC_4648", "Macros"]),
+        .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Macros"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6750", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
         .package(url: "https://github.com/rule-codes/whatwg-html", branch: "main"),
         .package(url: "https://github.com/rule-codes/language-model", branch: "main"),
         .package(url: "https://github.com/rule-codes/json-schema", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
-        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -55,19 +60,23 @@ let package = Package(
                 .product(name: "Interface", package: "interface"),
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "HTTP Router Form", package: "http-router"),
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "HTTP Router JSON", package: "http-router"),
+                .product(name: "HTTP Router Multipart", package: "http-router"),
                 .product(name: "HTTP Router Reply", package: "http-router"),
                 .product(name: "JSON", package: "json"),
+                .product(name: "JSON IETF RFC 4648", package: "json"),
+                .product(name: "JSON Macros", package: "json"),
+                .product(name: "Form", package: "form"),
+                .product(name: "Form Macros", package: "form"),
                 .product(name: "Coder", package: "coder"),
+                .product(name: "Coder Macros", package: "coder"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
                 .product(name: "WHATWG HTML", package: "whatwg-html"),
                 .product(name: "WHATWG HTML Server Sent Events", package: "whatwg-html"),
-                .product(name: "Product Macro", package: "product"),
             ]
         ),
         .target(
@@ -85,7 +94,8 @@ let package = Package(
             name: "OpenAI Language Model",
             dependencies: [
                 .target(name: "OpenAI"),
-                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259", condition: .when(traits: ["LanguageModel"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["LanguageModel"])),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["LanguageModel"])),
                 .product(name: "Language Model", package: "language-model", condition: .when(traits: ["LanguageModel"])),
                 .product(name: "JSON Schema", package: "json-schema", condition: .when(traits: ["LanguageModel"])),
             ]
@@ -93,7 +103,14 @@ let package = Package(
         .target(
             name: "OpenAI Test Support",
             dependencies: [
-                .target(name: "OpenAI")
+                .target(name: "OpenAI"),
+                .product(name: "Interface", package: "interface"),
+            ]
+        ),
+        .executableTarget(
+            name: "OpenAI Generator",
+            dependencies: [
+                .product(name: "OpenAPI Interface Command", package: "openapi", condition: .when(traits: ["Generator"]))
             ]
         ),
         .testTarget(
@@ -106,11 +123,11 @@ let package = Package(
                 .product(name: "HTTP", package: "http"),
                 .product(name: "HTTP Router", package: "http-router"),
                 .product(name: "HTTP Router Interface", package: "http-router"),
-                .product(name: "HTTP Client", package: "http-client"),
-                .product(name: "HTTP Client Interface", package: "http-client"),
+                .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "HTTP Client Interface", package: "http-client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "JSON", package: "json"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),
@@ -119,10 +136,11 @@ let package = Package(
             dependencies: [
                 .target(name: "OpenAI"),
                 .target(name: "OpenAI Language Model"),
+                .target(name: "OpenAI Test Support"),
                 .product(name: "Language Model", package: "language-model", condition: .when(traits: ["LanguageModel"])),
                 .product(name: "Language Model Test Support", package: "language-model", condition: .when(traits: ["LanguageModel"])),
                 .product(name: "JSON Schema", package: "json-schema", condition: .when(traits: ["LanguageModel"])),
-                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "JSON", package: "json"),
                 .product(name: "Time", package: "time", condition: .when(traits: ["LanguageModel"])),
             ]
         ),

@@ -1,0 +1,135 @@
+public import Form
+public import Form_Macros
+public import HTTP
+import HTTP_Router_Form
+public import HTTP_Router_Interface
+public import HTTP_Router_JSON
+import IETF_RFC_9110
+public import Interface
+public import JSON
+public import JSON_Macros
+
+extension OpenAI.API.Organization {
+    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+    public struct Certificates: Certificates.Interface, Sendable {
+        public protocol Interface {
+            var activate: OpenAI.API.Organization.Certificates.Activate { get }
+            var deactivate: OpenAI.API.Organization.Certificates.Deactivate { get }
+            func list(_ query: OpenAI.API.Organization.Certificates.Request.ListQuery) async throws(OpenAI.Failure) -> OpenAI.ListCertificatesResponse
+            func create(_ request: OpenAI.API.Organization.Certificates.Request.Create) async throws(OpenAI.Failure) -> OpenAI.Certificate
+            func get(certificateId: String, _ query: OpenAI.API.Organization.Certificates.Request.GetQuery) async throws(OpenAI.Failure) -> OpenAI.Certificate
+            func update(certificateId: String, _ request: OpenAI.API.Organization.Certificates.Request.Update) async throws(OpenAI.Failure) -> OpenAI.Certificate
+            func delete(certificateId: String) async throws(OpenAI.Failure) -> OpenAI.DeleteCertificateResponse
+        }
+    }
+}
+
+extension OpenAI.API.Organization.Certificates: HTTP.Interface {}
+
+extension OpenAI.API.Organization.Certificates.List: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .get
+        "v1/organization/certificates"
+        HTTP.Query.form(OpenAI.API.Organization.Certificates.Request.ListQuery.self)
+    }
+}
+
+extension OpenAI.API.Organization.Certificates.Create: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .post
+        "v1/organization/certificates"
+        HTTP.Body.json(OpenAI.API.Organization.Certificates.Request.Create.self)
+    }
+}
+
+extension OpenAI.API.Organization.Certificates.Get: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .get
+        "v1/organization/certificates"
+        \.certificateId
+        HTTP.Query.form(OpenAI.API.Organization.Certificates.Request.GetQuery.self)
+    }
+}
+
+extension OpenAI.API.Organization.Certificates.Update: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .post
+        "v1/organization/certificates"
+        \.certificateId
+        HTTP.Body.json(OpenAI.API.Organization.Certificates.Request.Update.self)
+    }
+}
+
+extension OpenAI.API.Organization.Certificates.Delete: HTTP.Operation {
+    @HTTP.Route<Input>.Builder
+    public static var route: HTTP.Route<Input> {
+        .delete
+        "v1/organization/certificates"
+        \.certificateId
+    }
+}
+
+extension OpenAI.API.Organization.Certificates {
+    public enum Request {}
+}
+
+extension OpenAI.API.Organization.Certificates.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct ListQuery: Hashable, Sendable, Form.Coded {
+        public var limit: Int64?
+        public var after: String?
+        public var order: OpenAI.API.Organization.Certificates.Request.ListQuery.Order?
+
+        public init(limit: Int64? = nil, after: String? = nil, order: OpenAI.API.Organization.Certificates.Request.ListQuery.Order? = nil) {
+            self.limit = limit
+            self.after = after
+            self.order = order
+        }
+    }
+}
+
+extension OpenAI.API.Organization.Certificates.Request {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct Create: Hashable, Sendable, JSON.Coded {
+        public var certificate: String
+        public var name: String?
+
+        public init(certificate: String, name: String? = nil) {
+            self.certificate = certificate
+            self.name = name
+        }
+    }
+}
+
+extension OpenAI.API.Organization.Certificates.Request {
+    @Form(keys: .snake, arrays: .repeated)
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
+        public var include: [String]?
+
+        public init(include: [String]? = nil) {
+            self.include = include
+        }
+    }
+}
+
+extension OpenAI.API.Organization.Certificates.Request {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct Update: Hashable, Sendable, JSON.Coded {
+        public var name: String?
+
+        public init(name: String? = nil) {
+            self.name = name
+        }
+    }
+}
+
+extension OpenAI.API.Organization.Certificates.Request.ListQuery {
+    public enum Order: String, Hashable, Sendable, Form.Coded {
+        case asc
+        case desc
+    }
+}

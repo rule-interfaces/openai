@@ -1,4 +1,4 @@
-# openai
+# openai-api
 
 OpenAI's chat completions API as a typed interface.
 
@@ -8,11 +8,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Install
 
-- `.package(url: "https://github.com/rule-interfaces/openai", branch: "main")`
-- `.product(name: "OpenAI", package: "openai")`
-- `.product(name: "OpenAI HTTP Client", package: "openai")`
-- `.product(name: "OpenAI Language Model", package: "openai")`
-- `.product(name: "OpenAI Test Support", package: "openai")`
+- `.package(url: "https://github.com/rule-interfaces/openai-api", branch: "main")`
+- `.product(name: "OpenAI", package: "openai-api")`
+- `.product(name: "OpenAI HTTP Client", package: "openai-api")`
+- `.product(name: "OpenAI Language Model", package: "openai-api")`
+- `.product(name: "OpenAI Test Support", package: "openai-api")`
 
 ## Products
 

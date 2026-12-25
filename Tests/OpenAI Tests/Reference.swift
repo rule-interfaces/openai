@@ -1,15 +1,26 @@
-import IETF_RFC_8259
+import JSON
 import OpenAI
 
-typealias Completions = OpenAI.Chat.Completions
-
-func json(_ text: String) throws(IETF.RFC.`8259`.Error) -> IETF.RFC.`8259`.Value {
-    try IETF.RFC.`8259`.Decode.parse([Byte](utf8: text))
+func known(_ text: String) throws(JSON.Error) -> String {
+    try known(JSON.parse(text)).serialize(keys: .sorted)
 }
 
-func bytes(_ text: String) -> [UInt8] { Array(text.utf8) }
+func known(_ json: JSON) throws(JSON.Error) -> JSON {
+    if let members = json.object {
+        return .object(
+            try members.filter { !$0.value.isNull }.map { member throws(JSON.Error) in
+                (member.key, try known(member.value))
+            }
+        )
+    }
+    if let elements = json.array { return .array(try elements.map(known)) }
+    if json.isNumber { return JSON.number(try Double.coder.parse(json: json)) ?? json }
+    return json
+}
 
-func text(_ bytes: [UInt8]) -> String { String(decoding: bytes, as: UTF8.self) }
+func written<Value: JSON.Coded>(_ value: Value) throws(JSON.Error) -> String {
+    try Value.coder.json(value).serialize()
+}
 
 enum Reference {
     enum Default {
