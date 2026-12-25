@@ -105,6 +105,11 @@
             #expect(Self.completions.request(streaming: Self.turn) == expected)
         }
 
+        @Test(.timeLimit(.minutes(1))) func `the model over completions is available`() async {
+            var updates = Self.completions.model(over: Self.api(.success(Self.completion))).availabilities().makeAsyncIterator()
+            #expect(await updates.next() == .available)
+        }
+
         @Test(.timeLimit(.minutes(1))) func `a stream that ends without done reads to its end`() async throws {
             let model = Self.completions.model(
                 over: Self.streaming(Self.body(Array(Self.events.dropLast()), size: 5))
