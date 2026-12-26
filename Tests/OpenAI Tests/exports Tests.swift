@@ -1,13 +1,13 @@
 import OpenAI
 import Testing
 
-extension OpenAI.API.Chat.Completions.Call {
-    @Suite struct Test {
-        @Suite struct Integration {}
-    }
-}
+@Suite
+struct `exports Tests` {}
 
-extension OpenAI.API.Chat.Completions.Call.Test {
+extension `exports Tests` {
+    static let answer =
+        #"{"id":"chatcmpl-1","object":"chat.completion","created":1,"model":"gpt-test","choices":[{"index":0,"message":{"role":"assistant","content":"Hello!"},"finish_reason":"stop"}]}"#
+
     struct Server: HTTP.Transport {
         struct Silent: Swift.Error {}
 
@@ -16,7 +16,7 @@ extension OpenAI.API.Chat.Completions.Call.Test {
             return .init(
                 status: .ok,
                 headers: [HTTP.Field(name: .contentType, value: .init(unchecked: "application/json"))],
-                content: [Byte](utf8: Reference.Default.response)
+                content: [Byte](utf8: `exports Tests`.answer)
             )
         }
 
@@ -24,10 +24,8 @@ extension OpenAI.API.Chat.Completions.Call.Test {
             throw Silent()
         }
     }
-}
 
-extension OpenAI.API.Chat.Completions.Call.Test.Integration {
-    @Test(.timeLimit(.minutes(1)))
+    @Test
     func `a user who imports OpenAI alone names a call, keeps it in a set, and makes it`() async throws {
         let request = OpenAI.API.Chat.Completions.Request.Create(
             messages: [.chatCompletionRequestUserMessage(.init(content: .text("Hello!")))],
@@ -37,7 +35,7 @@ extension OpenAI.API.Chat.Completions.Call.Test.Integration {
         let calls: Set<OpenAI.API.Chat.Completions.Call> = [call, .create(request), .createStream(request)]
         #expect(calls.count == 2)
 
-        let openai = OpenAI.Path(OpenAI.API(over: OpenAI.API.Chat.Completions.Call.Test.Server()))
+        let openai = OpenAI.Path(OpenAI.API(over: Self.Server()))
         let answer = try await openai.chat.completions.create(messages: request.messages, model: request.model)
         #expect(answer.choices.first?.finishReason == .stop)
         #expect(answer.choices.first?.message.content?.isEmpty == false)

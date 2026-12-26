@@ -163,6 +163,7 @@ let package = Package(
                 .product(name: "Form", package: "form"),
                 .product(name: "Form Macros", package: "form"),
                 .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Router", package: "http-router"),
                 .product(name: "HTTP Router Form", package: "http-router"),
                 .product(name: "HTTP Router Interface", package: "http-router"),
                 .product(name: "HTTP Router JSON", package: "http-router"),
@@ -336,9 +337,37 @@ let package = Package(
         ),
         .testTarget(
             name: "OpenAI Tests",
+            dependencies: [.target(name: "OpenAI")]
+        ),
+        .testTarget(
+            name: "OpenAI Types Tests",
+            dependencies: [
+                .target(name: "OpenAI Types"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+            ]
+        ),
+        .testTarget(
+            name: "OpenAI HTTP Client Tests",
             dependencies: [
                 .target(name: "OpenAI"),
                 .target(name: "OpenAI HTTP Client"),
+                .target(name: "OpenAI Test Support"),
+                .product(name: "HTTP", package: "http"),
+                .product(name: "HTTP Router", package: "http-router"),
+                .product(name: "HTTP Router Interface", package: "http-router"),
+                .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "HTTP Client Interface", package: "http-client", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTTPClient"])),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+            ]
+        ),
+        .testTarget(
+            name: "OpenAI Test Support Tests",
+            dependencies: [
+                .target(name: "OpenAI"),
                 .target(name: "OpenAI Test Support"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "HTTP", package: "http"),
@@ -347,7 +376,6 @@ let package = Package(
                 .product(name: "HTTP Client", package: "http-client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "HTTP Client Interface", package: "http-client", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTTPClient"])),
                 .product(name: "JSON", package: "json"),
                 .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]

@@ -43,7 +43,7 @@
 
         private mutating func uses() throws(Language.Model.Error) -> [Language.Model.Use] {
             defer { deltas = [] }
-            do throws(OpenAI.ChatCompletionMessageToolCallChunk.Incomplete) {
+            do throws(OpenAI.Incomplete) {
                 return try OpenAI.ChatCompletionMessageToolCallChunk.join(deltas)
                     .map(OpenAI.API.Chat.Completions.Settings.use)
             } catch {

@@ -1,15 +1,10 @@
-import JSON
 import OpenAI
 import Testing
 
-extension OpenAI.ChatCompletionMessageToolCallChunk {
-    @Suite struct Test {
-        @Suite struct Unit {}
-        @Suite struct `Edge Case` {}
-    }
-}
+@Suite
+struct `OpenAI.ChatCompletionMessageToolCallChunk Tests` {}
 
-extension OpenAI.ChatCompletionMessageToolCallChunk.Test.Unit {
+extension `OpenAI.ChatCompletionMessageToolCallChunk Tests` {
     @Test
     func `a whole call cut at any point into parts joins back to itself`() throws {
         let call = OpenAI.ChatCompletionMessageToolCall(
@@ -37,15 +32,13 @@ extension OpenAI.ChatCompletionMessageToolCallChunk.Test.Unit {
         #expect(calls.map(\.id) == ["a", "b"])
         #expect(calls.map(\.function.arguments) == ["[]", "{}"])
     }
-}
 
-extension OpenAI.ChatCompletionMessageToolCallChunk.Test.`Edge Case` {
     @Test
     func `a call whose parts carry no id or no name does not join`() throws {
-        #expect(throws: OpenAI.ChatCompletionMessageToolCallChunk.Incomplete.id) {
+        #expect(throws: OpenAI.Incomplete.id) {
             try OpenAI.ChatCompletionMessageToolCallChunk.join([.init(index: 0, function: .init(name: "f"))])
         }
-        #expect(throws: OpenAI.ChatCompletionMessageToolCallChunk.Incomplete.name) {
+        #expect(throws: OpenAI.Incomplete.name) {
             try OpenAI.ChatCompletionMessageToolCallChunk.join([.init(index: 0, id: "call_1")])
         }
         #expect(try OpenAI.ChatCompletionMessageToolCallChunk.join([]) == [])

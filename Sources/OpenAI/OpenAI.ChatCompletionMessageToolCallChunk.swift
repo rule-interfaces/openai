@@ -1,7 +1,7 @@
 extension OpenAI.ChatCompletionMessageToolCallChunk {
     public static func join(
         _ parts: some Swift.Sequence<Self>
-    ) throws(Incomplete) -> [OpenAI.ChatCompletionMessageToolCall] {
+    ) throws(OpenAI.Incomplete) -> [OpenAI.ChatCompletionMessageToolCall] {
         var calls: [Int64: (id: String?, name: String?, arguments: String)] = [:]
         for part in parts {
             var call = calls[part.index] ?? (nil, nil, "")
