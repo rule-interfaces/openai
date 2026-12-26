@@ -1,75 +1,19 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import OpenAI_Contracts_3
+public import OpenAI_Types
+public import OpenAI_Types_1
 
-extension OpenAI.API.FineTuning.Alpha.Graders {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Validate: Validate.Interface, Sendable {
-        public protocol Interface {
-            func create(_ request: OpenAI.API.FineTuning.Alpha.Graders.Validate.Request.Create) async throws(OpenAI.Failure) -> OpenAI.ValidateGraderResponse
-        }
+extension OpenAI.Path.FineTuning.Alpha.Graders {
+    public struct Validate: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.FineTuning.Alpha.Graders.Validate: HTTP.Interface {}
-
-extension OpenAI.API.FineTuning.Alpha.Graders.Validate.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/fine_tuning/alpha/graders/validate"
-        HTTP.Body.json(OpenAI.API.FineTuning.Alpha.Graders.Validate.Request.Create.self)
-    }
+extension OpenAI.Path.FineTuning.Alpha.Graders {
+    public var validate: OpenAI.Path.FineTuning.Alpha.Graders.Validate { .init(contract: contract) }
 }
 
-extension OpenAI.API.FineTuning.Alpha.Graders.Validate {
-    public enum Request {}
-}
-
-extension OpenAI.API.FineTuning.Alpha.Graders.Validate.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var grader: OpenAI.API.FineTuning.Alpha.Graders.Validate.Request.Create.Grader
-
-        public init(grader: OpenAI.API.FineTuning.Alpha.Graders.Validate.Request.Create.Grader) {
-            self.grader = grader
-        }
-    }
-}
-
-extension OpenAI.API.FineTuning.Alpha.Graders.Validate.Request.Create {
-    public enum Grader: Hashable, Sendable, JSON.Coded {
-        indirect case graderStringCheck(OpenAI.GraderStringCheck)
-        indirect case graderTextSimilarity(OpenAI.GraderTextSimilarity)
-        indirect case graderPython(OpenAI.GraderPython)
-        indirect case graderScoreModel(OpenAI.GraderScoreModel)
-        indirect case graderMulti(OpenAI.GraderMulti)
-        case other(JSON)
-        public static var coder: OpenAI.Alternatives<Self> {
-            .init(
-                read: { (json: JSON) throws(JSON.Error) in
-                    if json.isObject && json["type"] == .string("string_check") { return .graderStringCheck(try OpenAI.GraderStringCheck.coder.parse(json: json)) }
-                    if json.isObject && json["type"] == .string("text_similarity") { return .graderTextSimilarity(try OpenAI.GraderTextSimilarity.coder.parse(json: json)) }
-                    if json.isObject && json["type"] == .string("score_model") { return .graderScoreModel(try OpenAI.GraderScoreModel.coder.parse(json: json)) }
-                    if json.isObject && json["type"] == .string("multi") { return .graderMulti(try OpenAI.GraderMulti.coder.parse(json: json)) }
-                    if json.isObject && json["type"] == .string("python") { return .graderPython(try OpenAI.GraderPython.coder.parse(json: json)) }
-                    return .other(json)
-                },
-                write: { (value: Self) throws(JSON.Error) in
-                    switch value {
-                    case .graderStringCheck(let value): try OpenAI.GraderStringCheck.coder.json(value)
-                    case .graderTextSimilarity(let value): try OpenAI.GraderTextSimilarity.coder.json(value)
-                    case .graderPython(let value): try OpenAI.GraderPython.coder.json(value)
-                    case .graderScoreModel(let value): try OpenAI.GraderScoreModel.coder.json(value)
-                    case .graderMulti(let value): try OpenAI.GraderMulti.coder.json(value)
-                    case .other(let value): value
-                    }
-                }
-            )
-        }
+extension OpenAI.Path.FineTuning.Alpha.Graders.Validate {
+    public func create(grader: OpenAIContracts3.FineTuning.Alpha.Graders.Validate.Request.Create.Grader) async throws(OpenAI.Failure) -> OpenAI.ValidateGraderResponse {
+        try await self.contract.fineTuning.alpha.graders.validate.create(OpenAIContracts3.FineTuning.Alpha.Graders.Validate.Request.Create(grader: grader))
     }
 }

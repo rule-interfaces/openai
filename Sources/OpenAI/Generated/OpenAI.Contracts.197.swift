@@ -1,11 +1,23 @@
-extension OpenAI.Path {
-    public struct Skills: Sendable {
-        let contract: OpenAI.API
-        public func list(limit: Int64? = nil, order: OpenAI.API.Skills.Request.ListQuery.Order? = nil, after: String? = nil) async throws(OpenAI.Failure) -> OpenAI.SkillListResource {
-            try await self.contract.skills.list(OpenAI.API.Skills.Request.ListQuery(limit: limit, order: order, after: after))
-        }
-        public func create(files: OpenAI.API.Skills.Request.Create.Files) async throws(OpenAI.Failure) -> OpenAI.SkillResource {
-            try await self.contract.skills.create(OpenAI.API.Skills.Request.Create(files: files))
-        }
+import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_5
+
+extension OpenAI.Path.Agents.Session.Subagent {
+    public struct Turn: Sendable {
+        package let contract: OpenAIContracts.API
+        package let sessionId: String
+        package let subagentId: String
+        package let turnId: String
+    }
+}
+
+extension OpenAI.Path.Agents.Session.Subagent {
+    public func turn(_ turnId: String) -> OpenAI.Path.Agents.Session.Subagent.Turn { .init(contract: contract, sessionId: sessionId, subagentId: subagentId, turnId: turnId) }
+}
+
+extension OpenAI.Path.Agents.Session.Subagent.Turn {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.TurnResource {
+        try await self.contract.agents.sessions.subagents.turns.get(sessionId: self.sessionId, subagentId: self.subagentId, turnId: self.turnId)
     }
 }

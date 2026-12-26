@@ -1,127 +1,31 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_3
+public import OpenAI_Types_4
 
-extension OpenAI.API.Organization {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Roles: Roles.Interface, Sendable {
-        public protocol Interface {
-            func list(_ query: OpenAI.API.Organization.Roles.Request.ListQuery) async throws(OpenAI.Failure) -> OpenAI.PublicRoleListResource
-            func create(_ request: OpenAI.API.Organization.Roles.Request.Create) async throws(OpenAI.Failure) -> OpenAI.Role
-            func get(roleId: String) async throws(OpenAI.Failure) -> OpenAI.Role
-            func update(roleId: String, _ request: OpenAI.API.Organization.Roles.Request.Update) async throws(OpenAI.Failure) -> OpenAI.Role
-            func delete(roleId: String) async throws(OpenAI.Failure) -> OpenAI.RoleDeletedResource
-        }
+extension OpenAI.Path.Organization {
+    public struct ExternalKeys: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Organization.Roles: HTTP.Interface {}
+extension OpenAI.Path.Organization {
+    public var externalKeys: OpenAI.Path.Organization.ExternalKeys { .init(contract: contract) }
+}
 
-extension OpenAI.API.Organization.Roles.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/roles"
-        HTTP.Query.form(OpenAI.API.Organization.Roles.Request.ListQuery.self)
+extension OpenAI.Path.Organization.ExternalKeys {
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts1.Organization.ExternalKeys.Request.ListQuery.Order? = nil,
+        after: String? = nil,
+        purpose: OpenAIContracts1.Organization.ExternalKeys.Request.ListQuery.Purpose? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ListExternalKeysResource {
+        try await self.contract.organization.externalKeys.list(OpenAIContracts1.Organization.ExternalKeys.Request.ListQuery(limit: limit, order: order, after: after, purpose: purpose))
     }
-}
 
-extension OpenAI.API.Organization.Roles.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/organization/roles"
-        HTTP.Body.json(OpenAI.API.Organization.Roles.Request.Create.self)
-    }
-}
-
-extension OpenAI.API.Organization.Roles.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/roles"
-        \.roleId
-    }
-}
-
-extension OpenAI.API.Organization.Roles.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/organization/roles"
-        \.roleId
-        HTTP.Body.json(OpenAI.API.Organization.Roles.Request.Update.self)
-    }
-}
-
-extension OpenAI.API.Organization.Roles.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v1/organization/roles"
-        \.roleId
-    }
-}
-
-extension OpenAI.API.Organization.Roles {
-    public enum Request {}
-}
-
-extension OpenAI.API.Organization.Roles.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var limit: Int64?
-        public var after: String?
-        public var order: OpenAI.API.Organization.Roles.Request.ListQuery.Order?
-
-        public init(limit: Int64? = nil, after: String? = nil, order: OpenAI.API.Organization.Roles.Request.ListQuery.Order? = nil) {
-            self.limit = limit
-            self.after = after
-            self.order = order
-        }
-    }
-}
-
-extension OpenAI.API.Organization.Roles.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var roleName: String
-        public var permissions: [String]
-        public var description: String?
-
-        public init(roleName: String, permissions: [String], description: String? = nil) {
-            self.roleName = roleName
-            self.permissions = permissions
-            self.description = description
-        }
-    }
-}
-
-extension OpenAI.API.Organization.Roles.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Update: Hashable, Sendable, JSON.Coded {
-        public var permissions: [String]?
-        public var description: String?
-        public var roleName: String?
-
-        public init(permissions: [String]? = nil, description: String? = nil, roleName: String? = nil) {
-            self.permissions = permissions
-            self.description = description
-            self.roleName = roleName
-        }
-    }
-}
-
-extension OpenAI.API.Organization.Roles.Request.ListQuery {
-    public enum Order: String, Hashable, Sendable, Form.Coded {
-        case asc
-        case desc
+    public func create(_ request: OpenAI.V1OrganizationExternalKeysPostRequest) async throws(OpenAI.Failure) -> OpenAI.ExternalKeyResource {
+        try await self.contract.organization.externalKeys.create(request)
     }
 }

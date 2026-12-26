@@ -1,66 +1,35 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_4
 
-extension OpenAI.API.Organization {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct SpendLimit: SpendLimit.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendLimitResource
-            func update(_ request: OpenAI.API.Organization.SpendLimit.Request.Update) async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendLimitResource
-            func delete() async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendLimitDeletedResource
-        }
+extension OpenAI.Path.Organization {
+    public struct Project: Sendable {
+        package let contract: OpenAIContracts.API
+        package let projectId: String
     }
 }
 
-extension OpenAI.API.Organization.SpendLimit: HTTP.Interface {}
-
-extension OpenAI.API.Organization.SpendLimit.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/spend_limit"
-    }
+extension OpenAI.Path.Organization {
+    public func project(_ projectId: String) -> OpenAI.Path.Organization.Project { .init(contract: contract, projectId: projectId) }
 }
 
-extension OpenAI.API.Organization.SpendLimit.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/organization/spend_limit"
-        HTTP.Body.json(OpenAI.API.Organization.SpendLimit.Request.Update.self)
+extension OpenAI.Path.Organization.Project {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.Project { try await self.contract.organization.projects.get(projectId: self.projectId) }
+
+    public func update(
+        accessPrograms: OpenAI.UpdateProjectAccessProgramsParam? = nil,
+        name: String? = nil,
+        externalKeyId: String? = nil,
+        geography: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.Project {
+        try await self.contract.organization.projects.update(
+            projectId: self.projectId,
+            OpenAIContracts1.Organization.Projects.Request.Update(accessPrograms: accessPrograms, name: name, externalKeyId: externalKeyId, geography: geography)
+        )
     }
-}
 
-extension OpenAI.API.Organization.SpendLimit.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v1/organization/spend_limit"
-    }
-}
-
-extension OpenAI.API.Organization.SpendLimit {
-    public enum Request {}
-}
-
-extension OpenAI.API.Organization.SpendLimit.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Update: Hashable, Sendable, JSON.Coded {
-        public var thresholdAmount: Int64
-        public var currency: String
-        public var interval: String
-        public var notificationChannel: OpenAI.SpendLimitEmailNotificationChannelParams?
-
-        public init(thresholdAmount: Int64, currency: String, interval: String, notificationChannel: OpenAI.SpendLimitEmailNotificationChannelParams? = nil) {
-            self.thresholdAmount = thresholdAmount
-            self.currency = currency
-            self.interval = interval
-            self.notificationChannel = notificationChannel
-        }
-    }
+    public func archive() async throws(OpenAI.Failure) -> OpenAI.Project { try await self.contract.organization.projects.archive(projectId: self.projectId) }
 }

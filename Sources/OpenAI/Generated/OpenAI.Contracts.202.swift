@@ -1,11 +1,30 @@
-extension OpenAI.Path {
-    public struct WebhookEndpoints: Sendable {
-        let contract: OpenAI.API
-        public func list(limit: Int64? = nil, after: String? = nil) async throws(OpenAI.Failure) -> OpenAI.WebhookEndpointListResource {
-            try await self.contract.webhookEndpoints.list(OpenAI.API.WebhookEndpoints.Request.ListQuery(limit: limit, after: after))
-        }
-        public func create(name: String, url: String, eventTypes: [OpenAI.API.WebhookEndpoints.Request.Create.EventTypes]) async throws(OpenAI.Failure) -> OpenAI.WebhookEndpointWithSecretResource {
-            try await self.contract.webhookEndpoints.create(OpenAI.API.WebhookEndpoints.Request.Create(name: name, url: url, eventTypes: eventTypes))
-        }
+public import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_5
+
+extension OpenAI.Path.Agents.Session.Outcome {
+    public struct Evaluations: Sendable {
+        package let contract: OpenAIContracts.API
+        package let sessionId: String
+        package let outcomeId: String
+    }
+}
+
+extension OpenAI.Path.Agents.Session.Outcome {
+    public var evaluations: OpenAI.Path.Agents.Session.Outcome.Evaluations { .init(contract: contract, sessionId: sessionId, outcomeId: outcomeId) }
+}
+
+extension OpenAI.Path.Agents.Session.Outcome.Evaluations {
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts4.Agents.Sessions.Outcomes.Evaluations.Request.ListQuery.Order? = nil,
+        after: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.OutcomeEvaluationListResource {
+        try await self.contract.agents.sessions.outcomes.evaluations.list(
+            sessionId: self.sessionId,
+            outcomeId: self.outcomeId,
+            OpenAIContracts4.Agents.Sessions.Outcomes.Evaluations.Request.ListQuery(limit: limit, order: order, after: after)
+        )
     }
 }

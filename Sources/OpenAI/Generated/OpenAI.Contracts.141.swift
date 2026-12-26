@@ -1,95 +1,34 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import OpenAI_Contracts_3
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_4
 
-extension OpenAI.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Decisions: Decisions.Interface, Sendable {
-        public protocol Interface {
-            func create(_ request: OpenAI.API.Decisions.Request.Create) async throws(OpenAI.Failure) -> OpenAI.DecisionResponse
-        }
+extension OpenAI.Path.Realtime {
+    public struct TranscriptionSessions: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Decisions: HTTP.Interface {}
-
-extension OpenAI.API.Decisions.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/decisions"
-        HTTP.Body.json(OpenAI.API.Decisions.Request.Create.self)
-    }
+extension OpenAI.Path.Realtime {
+    public var transcriptionSessions: OpenAI.Path.Realtime.TranscriptionSessions { .init(contract: contract) }
 }
 
-extension OpenAI.API.Decisions {
-    public enum Request {}
-}
-
-extension OpenAI.API.Decisions.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var model: String
-        public var input: OpenAI.DecisionInput
-        public var questions: [OpenAI.QuestionParam]
-        public var safetyIdentifier: String?
-        public var promptCacheKey: String?
-        public var promptCacheOptions: OpenAI.API.Decisions.Request.Create.PromptCacheOptions?
-
-        public init(
-            model: String,
-            input: OpenAI.DecisionInput,
-            questions: [OpenAI.QuestionParam],
-            safetyIdentifier: String? = nil,
-            promptCacheKey: String? = nil,
-            promptCacheOptions: OpenAI.API.Decisions.Request.Create.PromptCacheOptions? = nil
-        ) {
-            self.model = model
-            self.input = input
-            self.questions = questions
-            self.safetyIdentifier = safetyIdentifier
-            self.promptCacheKey = promptCacheKey
-            self.promptCacheOptions = promptCacheOptions
-        }
-    }
-}
-
-extension OpenAI.API.Decisions.Request.Create.PromptCacheOptions {
-    public enum Mode: Hashable, Sendable, JSON.Coded, RawRepresentable {
-        case implicit
-        case explicit
-        case other(String)
-        public init(rawValue: String) {
-            self =
-                switch rawValue {
-                case "implicit": .implicit
-                case "explicit": .explicit
-                default: .other(rawValue)
-                }
-        }
-        public var rawValue: String {
-            switch self {
-            case .implicit: "implicit"
-            case .explicit: "explicit"
-            case .other(let value): value
-            }
-        }
-    }
-}
-
-extension OpenAI.API.Decisions.Request.Create {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct PromptCacheOptions: Hashable, Sendable, JSON.Coded {
-        public var ttl: String?
-        public var mode: OpenAI.API.Decisions.Request.Create.PromptCacheOptions.Mode?
-
-        public init(ttl: String? = nil, mode: OpenAI.API.Decisions.Request.Create.PromptCacheOptions.Mode? = nil) {
-            self.ttl = ttl
-            self.mode = mode
-        }
+extension OpenAI.Path.Realtime.TranscriptionSessions {
+    public func create(
+        turnDetection: OpenAIContracts3.Realtime.TranscriptionSessions.Request.Create.TurnDetection? = nil,
+        inputAudioNoiseReduction: OpenAIContracts3.Realtime.TranscriptionSessions.Request.Create.InputAudioNoiseReduction? = nil,
+        inputAudioFormat: OpenAIContracts3.Realtime.TranscriptionSessions.Request.Create.InputAudioFormat? = nil,
+        inputAudioTranscription: OpenAI.AudioTranscription? = nil,
+        include: [String]? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.RealtimeTranscriptionSessionCreateResponse {
+        try await self.contract.realtime.transcriptionSessions.create(
+            OpenAIContracts3.Realtime.TranscriptionSessions.Request.Create(
+                turnDetection: turnDetection,
+                inputAudioNoiseReduction: inputAudioNoiseReduction,
+                inputAudioFormat: inputAudioFormat,
+                inputAudioTranscription: inputAudioTranscription,
+                include: include
+            )
+        )
     }
 }

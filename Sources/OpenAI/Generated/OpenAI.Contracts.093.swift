@@ -1,51 +1,30 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_4
 
-extension OpenAI.API.Organization {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct ApiKeySettings: ApiKeySettings.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(OpenAI.Failure) -> OpenAI.OrganizationApiKeySettingsResource
-            func update(_ request: OpenAI.API.Organization.ApiKeySettings.Request.Update) async throws(OpenAI.Failure) -> OpenAI.OrganizationApiKeySettingsResource
-        }
+extension OpenAI.Path.Organization.Group {
+    public struct Users: Sendable {
+        package let contract: OpenAIContracts.API
+        package let groupId: String
     }
 }
 
-extension OpenAI.API.Organization.ApiKeySettings: HTTP.Interface {}
+extension OpenAI.Path.Organization.Group {
+    public var users: OpenAI.Path.Organization.Group.Users { .init(contract: contract, groupId: groupId) }
+}
 
-extension OpenAI.API.Organization.ApiKeySettings.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/api_key_settings"
+extension OpenAI.Path.Organization.Group.Users {
+    public func list(
+        limit: Int64? = nil,
+        after: String? = nil,
+        order: OpenAIContracts1.Organization.Groups.Users.Request.ListQuery.Order? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.UserListResource {
+        try await self.contract.organization.groups.users.list(groupId: self.groupId, OpenAIContracts1.Organization.Groups.Users.Request.ListQuery(limit: limit, after: after, order: order))
     }
-}
 
-extension OpenAI.API.Organization.ApiKeySettings.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/organization/api_key_settings"
-        HTTP.Body.json(OpenAI.API.Organization.ApiKeySettings.Request.Update.self)
-    }
-}
-
-extension OpenAI.API.Organization.ApiKeySettings {
-    public enum Request {}
-}
-
-extension OpenAI.API.Organization.ApiKeySettings.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Update: Hashable, Sendable, JSON.Coded {
-        public var creation: OpenAI.ApiKeyCreationSettingsInputParam
-
-        public init(creation: OpenAI.ApiKeyCreationSettingsInputParam) {
-            self.creation = creation
-        }
+    public func create(userId: String) async throws(OpenAI.Failure) -> OpenAI.GroupUserAssignment {
+        try await self.contract.organization.groups.users.create(groupId: self.groupId, OpenAIContracts1.Organization.Groups.Users.Request.Create(userId: userId))
     }
 }

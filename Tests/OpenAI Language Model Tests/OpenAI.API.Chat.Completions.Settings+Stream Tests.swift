@@ -13,47 +13,40 @@
                 id: "chatcmpl-1",
                 choices: [.init(delta: delta, index: 0, finishReason: finish)],
                 created: 1_796_119_200,
-                model: "gpt-test",
-                object: "chat.completion.chunk"
+                model: "gpt-test"
             )
         }
 
-        static let events: [OpenAI.Streams.Event] = [
-            .chunk(chunk(.init(content: "Let ", role: .assistant))),
-            .chunk(chunk(.init(content: "me look."))),
-            .chunk(
-                chunk(
-                    .init(toolCalls: [.init(index: 0, id: "call_a", function: .init(name: "lookup", arguments: #"{"wo"#))])
-                )
+        static let events: [Chunk] = [
+            chunk(.init(content: "Let ", role: .assistant)),
+            chunk(.init(content: "me look.")),
+            chunk(
+                .init(toolCalls: [.init(index: 0, id: "call_a", function: .init(name: "lookup", arguments: #"{"wo"#))])
             ),
-            .chunk(
-                chunk(
-                    .init(toolCalls: [
-                        .init(index: 0, function: .init(arguments: #"rd":"tarn"}"#)),
-                        .init(
-                            index: 1,
-                            id: "call_b",
-                            function: .init(name: "lookup", arguments: #"{"word":"cirque"}"#)
-                        ),
-                    ])
-                )
+            chunk(
+                .init(toolCalls: [
+                    .init(index: 0, function: .init(arguments: #"rd":"tarn"}"#)),
+                    .init(
+                        index: 1,
+                        id: "call_b",
+                        function: .init(name: "lookup", arguments: #"{"word":"cirque"}"#)
+                    ),
+                ])
             ),
-            .chunk(chunk(.init(), finish: .toolCalls)),
-            .chunk(
-                Chunk(
-                    id: "chatcmpl-1",
-                    choices: [],
-                    created: 1_796_119_200,
-                    model: "gpt-test",
-                    object: "chat.completion.chunk",
-                    usage: .init(completionTokens: 12, promptTokens: 30, totalTokens: 42)
-                )
+            chunk(.init(), finish: .toolCalls),
+            Chunk(
+                id: "chatcmpl-1",
+                choices: [],
+                created: 1_796_119_200,
+                model: "gpt-test",
+                usage: .init(completionTokens: 12, promptTokens: 30, totalTokens: 42)
             ),
-            .done,
         ]
 
-        static func body(_ events: [OpenAI.Streams.Event], size: Int) throws -> [[Byte]] {
-            let bytes = [Byte](utf8: try events.map { "data: \(try $0.data())\n\n" }.joined())
+        static func body(_ events: [Chunk], ended: Bool = true, size: Int) throws -> [[Byte]] {
+            let coder = Chunk.coder
+            let data = try events.map { try coder.json($0).serialize() } + (ended ? ["[DONE]"] : [])
+            let bytes = [Byte](utf8: data.map { "data: \($0)\n\n" }.joined())
             return stride(from: 0, to: bytes.count, by: size).map {
                 Array(bytes[$0..<min($0 + size, bytes.count)])
             }
@@ -64,24 +57,39 @@
             func append(_ text: String) { texts.append(text) }
         }
 
-        static func chunks(_ pieces: [[Byte]]) -> OpenAI.Streams.Chunks {
-            OpenAI.Streams.Chunks(
-                AsyncStream<[Byte]> { continuation in
+        struct Wire: HTTP.Transport {
+            struct Unanswered: Swift.Error {}
+
+            var chunks: AsyncThrowingStream<[Byte], any Swift.Error>
+
+            func send(_ request: HTTP.Router.Request) async throws(Unanswered) -> HTTP.Router.Response { throw Unanswered() }
+
+            func stream(
+                _ request: HTTP.Router.Request
+            ) async throws(Unanswered) -> HTTP.Message.Response<AsyncThrowingStream<[Byte], any Swift.Error>> {
+                .init(
+                    status: .ok,
+                    headers: [HTTP.Field(name: .contentType, value: .init(unchecked: "text/event-stream"))],
+                    content: chunks
+                )
+            }
+        }
+
+        static func wired(_ chunks: AsyncThrowingStream<[Byte], any Swift.Error>) -> OpenAI.API.Chat.Completions {
+            OpenAI.API(over: Wire(chunks: chunks)).chat.completions
+        }
+
+        static func streaming(_ pieces: [[Byte]], error: (any Swift.Error)? = nil) -> OpenAI.API.Chat.Completions {
+            Self.wired(
+                AsyncThrowingStream { continuation in
                     for piece in pieces { continuation.yield(piece) }
-                    continuation.finish()
+                    continuation.finish(throwing: error)
                 }
             )
         }
 
-        static func streaming(
-            _ pieces: [[Byte]],
-            sent: Sent = Sent()
-        ) -> OpenAI.Streams {
-            Self.streams(sent: sent) { Self.chunks(pieces) }
-        }
-
-        static func streamed(_ streams: OpenAI.Streams) -> Language.Model {
-            completions.model(over: api(.success(completion)), streaming: streams)
+        static func streamed(_ streams: OpenAI.API.Chat.Completions) -> Language.Model {
+            completions.model(over: streams)
         }
 
         @Test(.timeLimit(.minutes(1)), arguments: [1, 7, 64, 100_000])
@@ -101,10 +109,9 @@
 
         @Test(.timeLimit(.minutes(1))) func `a streamed request asks for a stream with its usage`() async throws {
             let sent = Sent()
-            let model = Self.completions.model(over: Self.streaming(try Self.body(Self.events, size: 64), sent: sent)) { _ in }
+            let model = Self.completions.model(over: Self.streams(.success(.init(Self.events)), sent: sent)) { _ in }
             _ = try await model(Self.turn)
             var expected = Self.completions.request(Self.turn)
-            expected.stream = true
             expected.streamOptions = .init(includeUsage: true)
             #expect(await sent.requests == [expected])
             #expect(Self.completions.request(streaming: Self.turn) == expected)
@@ -115,11 +122,11 @@
             #expect(await updates.next() == .available)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a stream that ends without done reads to its end`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a stream that is cut before its end fails as unreachable, with the tokens spent`() async throws {
             let model = Self.completions.model(
-                over: Self.streaming(try Self.body(Array(Self.events.dropLast()), size: 5))
+                over: Self.streaming(try Self.body(Self.events, ended: false, size: 5))
             ) { _ in }
-            #expect(try await model(Self.turn) == Self.reply)
+            await #expect(throws: Language.Model.Error(.unreachable, tokens: 42)) { try await model(Self.turn) }
         }
 
         @Test(.timeLimit(.minutes(1))) func `a refused stream fails with its status`() async throws {
@@ -129,31 +136,21 @@
 
         @Test(.timeLimit(.minutes(1))) func `a malformed event fails`() async throws {
             let chunks =
-                try Self.body(Array(Self.events.prefix(2)), size: 64) + [[Byte](utf8: "data: {oops\n\n")]
+                try Self.body(Array(Self.events.prefix(2)), ended: false, size: 64) + [[Byte](utf8: "data: {oops\n\n")]
             let model = Self.completions.model(over: Self.streaming(chunks)) { _ in }
             await #expect(throws: Language.Model.Error(.malformed)) { try await model(Self.turn) }
         }
 
         @Test(.timeLimit(.minutes(1))) func `tool-call deltas without a name fail`() async throws {
-            let events: [OpenAI.Streams.Event] = [
-                .chunk(Self.chunk(.init(toolCalls: [.init(index: 0, id: "call_a", function: .init(arguments: "{}"))]))),
-                .done,
-            ]
+            let events = [Self.chunk(.init(toolCalls: [.init(index: 0, id: "call_a", function: .init(arguments: "{}"))]))]
             let model = Self.completions.model(over: Self.streaming(try Self.body(events, size: 64))) { _ in }
             await #expect(throws: Language.Model.Error(.malformed)) { try await model(Self.turn) }
         }
 
         @Test(.timeLimit(.minutes(1))) func `a body that breaks fails as unreachable, with the usage read before`() async throws {
             struct Broken: Swift.Error {}
-            let first = try Self.body(Array(Self.events.prefix(1)), size: 64)
-            let client = Self.streams {
-                OpenAI.Streams.Chunks(
-                    AsyncThrowingStream<[Byte], any Swift.Error> { continuation in
-                        for piece in first { continuation.yield(piece) }
-                        continuation.finish(throwing: Broken())
-                    }
-                )
-            }
+            let first = try Self.body(Array(Self.events.prefix(1)), ended: false, size: 64)
+            let client = Self.streaming(first, error: Broken())
             let model = Self.completions.model(over: client) { _ in }
             await #expect(throws: Language.Model.Error(.unreachable)) { try await model(Self.turn) }
         }
@@ -171,12 +168,13 @@
         }
 
         @Test(.timeLimit(.minutes(1))) func `the laws hold for the model in both forms`() async throws {
-            let usable = Self.streaming(try Self.body(Self.events, size: 64))
-            let refused = Self.streams(.failure(.refused(nil, .init(401))))
-            let answers = Self.api(.success(Self.completion))
-            let refusals = Self.api(.failure(.refused(nil, .init(401))))
-            for (completions, streams) in [(answers, usable), (refusals, refused)] {
-                let model = Self.completions.model(over: completions, streaming: streams)
+            let answers = Self.streams(.success(.init(Self.events)), completion: .success(Self.completion))
+            let refusals = Self.streams(
+                .failure(.refused(nil, .init(401))),
+                completion: .failure(.refused(nil, .init(401)))
+            )
+            for completions in [answers, refusals] {
+                let model = Self.completions.model(over: completions)
                 #expect(await Language.Model.Laws.agreement(model, Self.turn))
                 #expect(await Language.Model.Laws.tokens(model, Self.turn))
                 #expect(await Language.Model.Laws.end(model, Self.turn))
@@ -194,7 +192,7 @@
 
         @Test(.timeLimit(.minutes(1))) func `an error in the middle comes after the pieces before it, with the tokens spent`() async throws {
             let usage = Self.events[5]
-            let body = try Self.body([Self.events[0], usage], size: 64) + [[Byte](utf8: "data: {oops\n\n")]
+            let body = try Self.body([Self.events[0], usage], ended: false, size: 64) + [[Byte](utf8: "data: {oops\n\n")]
             let model = Self.streamed(Self.streaming(body))
             var texts: [String] = []
             do throws(Language.Model.Error) {
@@ -207,9 +205,9 @@
         }
 
         @Test(.timeLimit(.minutes(1))) func `a reader that stops asks for no more chunks`() async throws {
-            let (stream, continuation) = AsyncStream<[Byte]>.makeStream()
-            for piece in try Self.body(Array(Self.events.prefix(1)), size: 100_000) { continuation.yield(piece) }
-            let model = Self.streamed(Self.streams { OpenAI.Streams.Chunks(stream) })
+            let (stream, continuation) = AsyncThrowingStream<[Byte], any Swift.Error>.makeStream()
+            for piece in try Self.body(Array(Self.events.prefix(1)), ended: false, size: 100_000) { continuation.yield(piece) }
+            let model = Self.streamed(Self.wired(stream))
             for try await piece in model.stream(Self.turn) {
                 #expect(piece == Self.split[0])
                 break
@@ -217,9 +215,9 @@
         }
 
         @Test(.timeLimit(.minutes(1))) func `a cancelled reader gets the error of a cancelled call`() async throws {
-            let (stream, continuation) = AsyncStream<[Byte]>.makeStream()
-            for piece in try Self.body(Array(Self.events.prefix(1)), size: 100_000) { continuation.yield(piece) }
-            let model = Self.streamed(Self.streams { OpenAI.Streams.Chunks(stream) })
+            let (stream, continuation) = AsyncThrowingStream<[Byte], any Swift.Error>.makeStream()
+            for piece in try Self.body(Array(Self.events.prefix(1)), ended: false, size: 100_000) { continuation.yield(piece) }
+            let model = Self.streamed(Self.wired(stream))
             let (started, began) = AsyncStream<Void>.makeStream()
             let task = Task {
                 for try await _ in model.stream(Self.turn) { began.yield() }

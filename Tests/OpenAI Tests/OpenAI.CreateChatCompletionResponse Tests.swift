@@ -25,7 +25,6 @@ extension OpenAI.CreateChatCompletionResponse.Test.Unit {
         #expect(choice.message.content == nil)
         let call = OpenAI.ChatCompletionMessageToolCall(
             id: "call_abc123",
-            type: "function",
             function: .init(name: "get_current_weather", arguments: "{\n\"location\": \"Boston, MA\"\n}")
         )
         #expect(choice.message.toolCalls == [.chatCompletionMessageToolCall(call)])

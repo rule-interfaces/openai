@@ -1,38 +1,29 @@
-extension OpenAI.Path {
-    public struct Assistant: Sendable {
-        let contract: OpenAI.API
-        let assistantId: String
-        public func get() async throws(OpenAI.Failure) -> OpenAI.AssistantObject { try await self.contract.assistants.get(assistantId: self.assistantId) }
-        public func update(
-            model: OpenAI.API.Assistants.Request.Update.Model? = nil,
-            reasoningEffort: OpenAI.API.Assistants.Request.Update.ReasoningEffort? = nil,
-            name: String? = nil,
-            description: String? = nil,
-            instructions: String? = nil,
-            tools: [OpenAI.API.Assistants.Request.Update.Tools]? = nil,
-            toolResources: OpenAI.API.Assistants.Request.Update.ToolResources? = nil,
-            metadata: [String: String]? = nil,
-            temperature: Double? = nil,
-            topP: Double? = nil,
-            responseFormat: OpenAI.AssistantsApiResponseFormatOption? = nil
-        ) async throws(OpenAI.Failure) -> OpenAI.AssistantObject {
-            try await self.contract.assistants.update(
-                assistantId: self.assistantId,
-                OpenAI.API.Assistants.Request.Update(
-                    model: model,
-                    reasoningEffort: reasoningEffort,
-                    name: name,
-                    description: description,
-                    instructions: instructions,
-                    tools: tools,
-                    toolResources: toolResources,
-                    metadata: metadata,
-                    temperature: temperature,
-                    topP: topP,
-                    responseFormat: responseFormat
-                )
-            )
-        }
-        public func delete() async throws(OpenAI.Failure) -> OpenAI.DeleteAssistantResponse { try await self.contract.assistants.delete(assistantId: self.assistantId) }
+public import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
+
+extension OpenAI.Path.Agents.Session.Turn {
+    public struct Items: Sendable {
+        package let contract: OpenAIContracts.API
+        package let sessionId: String
+        package let turnId: String
+    }
+}
+
+extension OpenAI.Path.Agents.Session.Turn {
+    public var items: OpenAI.Path.Agents.Session.Turn.Items { .init(contract: contract, sessionId: sessionId, turnId: turnId) }
+}
+
+extension OpenAI.Path.Agents.Session.Turn.Items {
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts4.Agents.Sessions.Turns.Items.Request.ListQuery.Order? = nil,
+        after: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.SessionItemListResource {
+        try await self.contract.agents.sessions.turns.items.list(
+            sessionId: self.sessionId,
+            turnId: self.turnId,
+            OpenAIContracts4.Agents.Sessions.Turns.Items.Request.ListQuery(limit: limit, order: order, after: after)
+        )
     }
 }

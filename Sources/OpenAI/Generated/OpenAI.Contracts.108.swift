@@ -1,27 +1,38 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_4
 
-extension OpenAI.API.Projects {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Users: Users.Interface, Sendable {
-        public protocol Interface {
-            var roles: OpenAI.API.Projects.Users.Roles { get }
-        }
+extension OpenAI.Path.Organization.Project {
+    public struct SpendAlerts: Sendable {
+        package let contract: OpenAIContracts.API
+        package let projectId: String
     }
 }
 
-extension OpenAI.API.Projects.Users: HTTP.Interface {}
-
-extension OpenAI.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Projects: Projects.Interface, Sendable {
-        public protocol Interface {
-            var groups: OpenAI.API.Projects.Groups { get }
-            var roles: OpenAI.API.Projects.Roles { get }
-            var users: OpenAI.API.Projects.Users { get }
-        }
-    }
+extension OpenAI.Path.Organization.Project {
+    public var spendAlerts: OpenAI.Path.Organization.Project.SpendAlerts { .init(contract: contract, projectId: projectId) }
 }
 
-extension OpenAI.API.Projects: HTTP.Interface {}
+extension OpenAI.Path.Organization.Project.SpendAlerts {
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts1.Organization.Projects.SpendAlerts.Request.ListQuery.Order? = nil,
+        after: String? = nil,
+        before: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ProjectSpendAlertListResource {
+        try await self.contract.organization.projects.spendAlerts.list(
+            projectId: self.projectId,
+            OpenAIContracts1.Organization.Projects.SpendAlerts.Request.ListQuery(limit: limit, order: order, after: after, before: before)
+        )
+    }
+
+    public func create(thresholdAmount: Int64, notificationChannel: OpenAI.SpendAlertNotificationChannel) async throws(OpenAI.Failure) -> OpenAI.ProjectSpendAlert {
+        try await self.contract.organization.projects.spendAlerts.create(
+            projectId: self.projectId,
+            OpenAIContracts1.Organization.Projects.SpendAlerts.Request.Create(thresholdAmount: thresholdAmount, notificationChannel: notificationChannel)
+        )
+    }
+}

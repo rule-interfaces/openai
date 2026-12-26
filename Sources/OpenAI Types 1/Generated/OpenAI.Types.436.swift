@@ -1,0 +1,17 @@
+public import JSON
+public import JSON_Macros
+
+extension OpenAI {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct BetaTopLogProb: Hashable, Sendable, JSON.Coded {
+        public var token: String
+        public var logprob: Double
+        public var bytes: [Int64]
+
+        public init(token: String, logprob: Double, bytes: [Int64]) {
+            self.token = token
+            self.logprob = logprob
+            self.bytes = bytes
+        }
+    }
+}

@@ -1,59 +1,40 @@
-public import Form
-public import Form_Macros
 public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import HTTP_Router_Reply
+public import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_3
 
-extension OpenAI.API.Organization.Projects {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Certificates: Certificates.Interface, Sendable {
-        public protocol Interface {
-            var activate: OpenAI.API.Organization.Projects.Certificates.Activate { get }
-            var deactivate: OpenAI.API.Organization.Projects.Certificates.Deactivate { get }
-            func list(projectId: String, _ query: OpenAI.API.Organization.Projects.Certificates.Request.ListQuery) async throws(OpenAI.Failure) -> OpenAI.ListProjectCertificatesResponse
-        }
+extension OpenAI.Path.Organization {
+    public struct Invites: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Organization.Projects.Certificates: HTTP.Interface {}
+extension OpenAI.Path.Organization {
+    public var invites: OpenAI.Path.Organization.Invites { .init(contract: contract) }
+}
 
-extension OpenAI.API.Organization.Projects.Certificates.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/projects"
-        \.projectId
-        "certificates"
-        HTTP.Query.form(OpenAI.API.Organization.Projects.Certificates.Request.ListQuery.self)
+extension OpenAI.Path.Organization.Invites {
+    public func list(limit: Int64? = nil, after: String? = nil) async throws(OpenAI.Failure) -> OpenAI.InviteListResponse {
+        try await self.contract.organization.invites.list(OpenAIContracts1.Organization.Invites.Request.ListQuery(limit: limit, after: after))
     }
-}
 
-extension OpenAI.API.Organization.Projects.Certificates {
-    public enum Request {}
-}
-
-extension OpenAI.API.Organization.Projects.Certificates.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var limit: Int64?
-        public var after: String?
-        public var order: OpenAI.API.Organization.Projects.Certificates.Request.ListQuery.Order?
-
-        public init(limit: Int64? = nil, after: String? = nil, order: OpenAI.API.Organization.Projects.Certificates.Request.ListQuery.Order? = nil) {
-            self.limit = limit
-            self.after = after
-            self.order = order
-        }
+    public func create(
+        email: String,
+        role: OpenAIContracts1.Organization.Invites.Request.Create.Role,
+        projects: [OpenAIContracts1.Organization.Invites.Request.Create.Projects]? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.Invite {
+        try await self.contract.organization.invites.create(OpenAIContracts1.Organization.Invites.Request.Create(email: email, role: role, projects: projects)).body
     }
-}
 
-extension OpenAI.API.Organization.Projects.Certificates.Request.ListQuery {
-    public enum Order: String, Hashable, Sendable, Form.Coded {
-        case asc
-        case desc
+    public func createReply(
+        email: String,
+        role: OpenAIContracts1.Organization.Invites.Request.Create.Role,
+        projects: [OpenAIContracts1.Organization.Invites.Request.Create.Projects]? = nil
+    ) async throws(OpenAI.Failure) -> HTTP.Reply.Message<HTTP.Reply.Nothing, OpenAI.Invite> {
+        try await self.contract.organization.invites.create(OpenAIContracts1.Organization.Invites.Request.Create(email: email, role: role, projects: projects))
     }
 }

@@ -1,90 +1,23 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import OpenAI_Contracts_2
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
 
-extension OpenAI.API.Organization.Usage {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct AudioSpeeches: AudioSpeeches.Interface, Sendable {
-        public protocol Interface {
-            func get(_ query: OpenAI.API.Organization.Usage.AudioSpeeches.Request.GetQuery) async throws(OpenAI.Failure) -> OpenAI.UsageResponse
-        }
+extension OpenAI.Path.Organization {
+    public struct ServiceTierSettings: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Organization.Usage.AudioSpeeches: HTTP.Interface {}
-
-extension OpenAI.API.Organization.Usage.AudioSpeeches.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/usage/audio_speeches"
-        HTTP.Query.form(OpenAI.API.Organization.Usage.AudioSpeeches.Request.GetQuery.self)
-    }
+extension OpenAI.Path.Organization {
+    public var serviceTierSettings: OpenAI.Path.Organization.ServiceTierSettings { .init(contract: contract) }
 }
 
-extension OpenAI.API.Organization.Usage.AudioSpeeches {
-    public enum Request {}
-}
+extension OpenAI.Path.Organization.ServiceTierSettings {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.OrganizationServiceTierSettingsResource { try await self.contract.organization.serviceTierSettings.get() }
 
-extension OpenAI.API.Organization.Usage.AudioSpeeches.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var startTime: Int64
-        public var endTime: Int64?
-        public var bucketWidth: OpenAI.API.Organization.Usage.AudioSpeeches.Request.GetQuery.BucketWidth?
-        public var projectIds: [String]?
-        public var userIds: [String]?
-        public var apiKeyIds: [String]?
-        public var models: [String]?
-        public var groupBy: [OpenAI.API.Organization.Usage.AudioSpeeches.Request.GetQuery.GroupBy]?
-        public var limit: Int64?
-        public var page: String?
-
-        public init(
-            startTime: Int64,
-            endTime: Int64? = nil,
-            bucketWidth: OpenAI.API.Organization.Usage.AudioSpeeches.Request.GetQuery.BucketWidth? = nil,
-            projectIds: [String]? = nil,
-            userIds: [String]? = nil,
-            apiKeyIds: [String]? = nil,
-            models: [String]? = nil,
-            groupBy: [OpenAI.API.Organization.Usage.AudioSpeeches.Request.GetQuery.GroupBy]? = nil,
-            limit: Int64? = nil,
-            page: String? = nil
-        ) {
-            self.startTime = startTime
-            self.endTime = endTime
-            self.bucketWidth = bucketWidth
-            self.projectIds = projectIds
-            self.userIds = userIds
-            self.apiKeyIds = apiKeyIds
-            self.models = models
-            self.groupBy = groupBy
-            self.limit = limit
-            self.page = page
-        }
-    }
-}
-
-extension OpenAI.API.Organization.Usage.AudioSpeeches.Request.GetQuery {
-    public enum BucketWidth: String, Hashable, Sendable, Form.Coded {
-        case _1M = "1m"
-        case _1H = "1h"
-        case _1D = "1d"
-    }
-}
-
-extension OpenAI.API.Organization.Usage.AudioSpeeches.Request.GetQuery {
-    public enum GroupBy: String, Hashable, Sendable, Form.Coded {
-        case projectId = "project_id"
-        case userId = "user_id"
-        case apiKeyId = "api_key_id"
-        case model
+    public func update(enabledTiers: OpenAIContracts2.Organization.ServiceTierSettings.Request.Update.EnabledTiers) async throws(OpenAI.Failure) -> OpenAI.OrganizationServiceTierSettingsResource {
+        try await self.contract.organization.serviceTierSettings.update(OpenAIContracts2.Organization.ServiceTierSettings.Request.Update(enabledTiers: enabledTiers))
     }
 }

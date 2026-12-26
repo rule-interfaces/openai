@@ -1,46 +1,126 @@
-public import Byte
 public import HTTP
-import HTTP_Router
-public import HTTP_Router_Interface
-public import HTTP_Router_Reply
-import IETF_RFC_9110
-public import Interface
+public import HTTP_Router_Stream
+public import OpenAI_Contracts_3
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_4
 
-extension OpenAI.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Images: Images.Interface, Sendable {
-        public protocol Interface {
-            var edits: OpenAI.API.Images.Edits { get }
-            var generations: OpenAI.API.Images.Generations { get }
-            var variations: OpenAI.API.Images.Variations { get }
-        }
+extension OpenAI.Path.Images {
+    public struct Edits: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Images: HTTP.Interface {}
-
-extension OpenAI.API.Live.Sessions {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Content: Content.Interface, Sendable {
-        public protocol Interface {
-            func get(sessionId: String) async throws(OpenAI.Failure) -> [Byte]
-        }
-    }
+extension OpenAI.Path.Images {
+    public var edits: OpenAI.Path.Images.Edits { .init(contract: contract) }
 }
 
-extension OpenAI.API.Live.Sessions.Content: HTTP.Interface {}
-
-extension OpenAI.API.Live.Sessions.Content.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/live/sessions"
-        \.sessionId
-        "content"
-        HTTP.Header.Exact<HTTP.Router.Request>(.accept, .init(unchecked: "audio/wav"))
+extension OpenAI.Path.Images.Edits {
+    public func create(
+        prompt: String,
+        frameCount: Int64? = nil,
+        frameDurationMs: Int64? = nil,
+        complexity: OpenAIContracts3.Images.Edits.Request.Create.Complexity? = nil,
+        model: OpenAIContracts3.Images.Edits.Request.Create.Model? = nil,
+        images: [OpenAI.ImageRefParam]? = nil,
+        previousRequestId: String? = nil,
+        store: Bool? = nil,
+        encryptedEditState: String? = nil,
+        mask: OpenAI.ImageRefParam? = nil,
+        markup: OpenAI.ImageRefParam? = nil,
+        n: Int64? = nil,
+        quality: OpenAIContracts3.Images.Edits.Request.Create.Quality? = nil,
+        inputFidelity: OpenAIContracts3.Images.Edits.Request.Create.InputFidelity? = nil,
+        size: OpenAIContracts3.Images.Edits.Request.Create.Size? = nil,
+        safetyIdentifier: String? = nil,
+        user: String? = nil,
+        outputFormat: OpenAIContracts3.Images.Edits.Request.Create.OutputFormat? = nil,
+        svg: OpenAI.SvgParam? = nil,
+        outputCompression: Int64? = nil,
+        moderation: OpenAIContracts3.Images.Edits.Request.Create.Moderation? = nil,
+        background: OpenAIContracts3.Images.Edits.Request.Create.Background? = nil,
+        partialImages: Int64? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ImagesResponse {
+        try await self.contract.images.edits.create(
+            OpenAIContracts3.Images.Edits.Request.Create(
+                prompt: prompt,
+                frameCount: frameCount,
+                frameDurationMs: frameDurationMs,
+                complexity: complexity,
+                model: model,
+                images: images,
+                previousRequestId: previousRequestId,
+                store: store,
+                encryptedEditState: encryptedEditState,
+                mask: mask,
+                markup: markup,
+                n: n,
+                quality: quality,
+                inputFidelity: inputFidelity,
+                size: size,
+                safetyIdentifier: safetyIdentifier,
+                user: user,
+                outputFormat: outputFormat,
+                svg: svg,
+                outputCompression: outputCompression,
+                moderation: moderation,
+                background: background,
+                partialImages: partialImages
+            )
+        )
     }
 
-    public static var reply: HTTP.Reply.Answer<HTTP.Reply.Octets, OpenAI.Failure.Refusal> {
-        .init(HTTP.Reply.Octets(type: "audio", subtype: "wav"), or: OpenAI.Failure.refusal)
+    public func createStream(
+        prompt: String,
+        frameCount: Int64? = nil,
+        frameDurationMs: Int64? = nil,
+        complexity: OpenAIContracts3.Images.Edits.Request.Create.Complexity? = nil,
+        model: OpenAIContracts3.Images.Edits.Request.Create.Model? = nil,
+        images: [OpenAI.ImageRefParam]? = nil,
+        previousRequestId: String? = nil,
+        store: Bool? = nil,
+        encryptedEditState: String? = nil,
+        mask: OpenAI.ImageRefParam? = nil,
+        markup: OpenAI.ImageRefParam? = nil,
+        n: Int64? = nil,
+        quality: OpenAIContracts3.Images.Edits.Request.Create.Quality? = nil,
+        inputFidelity: OpenAIContracts3.Images.Edits.Request.Create.InputFidelity? = nil,
+        size: OpenAIContracts3.Images.Edits.Request.Create.Size? = nil,
+        safetyIdentifier: String? = nil,
+        user: String? = nil,
+        outputFormat: OpenAIContracts3.Images.Edits.Request.Create.OutputFormat? = nil,
+        svg: OpenAI.SvgParam? = nil,
+        outputCompression: Int64? = nil,
+        moderation: OpenAIContracts3.Images.Edits.Request.Create.Moderation? = nil,
+        background: OpenAIContracts3.Images.Edits.Request.Create.Background? = nil,
+        partialImages: Int64? = nil
+    ) async throws(OpenAI.Failure) -> HTTP.Stream<OpenAI.ImageEditStreamEvent, OpenAI.Failure> {
+        try await self.contract.images.edits.createStream(
+            OpenAIContracts3.Images.Edits.Request.Create(
+                prompt: prompt,
+                frameCount: frameCount,
+                frameDurationMs: frameDurationMs,
+                complexity: complexity,
+                model: model,
+                images: images,
+                previousRequestId: previousRequestId,
+                store: store,
+                encryptedEditState: encryptedEditState,
+                mask: mask,
+                markup: markup,
+                n: n,
+                quality: quality,
+                inputFidelity: inputFidelity,
+                size: size,
+                safetyIdentifier: safetyIdentifier,
+                user: user,
+                outputFormat: outputFormat,
+                svg: svg,
+                outputCompression: outputCompression,
+                moderation: moderation,
+                background: background,
+                partialImages: partialImages
+            )
+        )
     }
 }

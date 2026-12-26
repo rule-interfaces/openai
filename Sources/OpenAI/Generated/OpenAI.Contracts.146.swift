@@ -1,131 +1,96 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import HTTP_Router_Stream
+public import OpenAI_Contracts_3
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_3
+public import OpenAI_Types_4
+public import OpenAI_Types_5
 
-extension OpenAI.API.Agents {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Environments: Environments.Interface, Sendable {
-        public protocol Interface {
-            var files: OpenAI.API.Agents.Environments.Files { get }
-            var templates: OpenAI.API.Agents.Environments.Templates { get }
-            func list(_ query: OpenAI.API.Agents.Environments.Request.ListQuery) async throws(OpenAI.Failure) -> OpenAI.AgentEnvironmentListResource
-            func create(
-                _ headers: OpenAI.API.Agents.Environments.Request.CreateHeaders,
-                _ request: OpenAI.API.Agents.Environments.Request.Create
-            ) async throws(OpenAI.Failure) -> OpenAI.PublicEnvironmentResource
-            func get(environmentId: String) async throws(OpenAI.Failure) -> OpenAI.PublicEnvironmentResource
-        }
+extension OpenAI.Path.Threads {
+    public struct Runs: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Agents.Environments: HTTP.Interface {}
+extension OpenAI.Path.Threads {
+    public var runs: OpenAI.Path.Threads.Runs { .init(contract: contract) }
+}
 
-extension OpenAI.API.Agents.Environments.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/agents/environments"
-        HTTP.Query.form(OpenAI.API.Agents.Environments.Request.ListQuery.self)
+extension OpenAI.Path.Threads.Runs {
+    public func create(
+        assistantId: String,
+        thread: OpenAI.CreateThreadRequest? = nil,
+        model: OpenAIContracts3.Threads.Runs.Request.CreateRequest.Model? = nil,
+        instructions: String? = nil,
+        tools: [OpenAIContracts3.Threads.Runs.Request.CreateRequest.Tools]? = nil,
+        toolResources: OpenAIContracts3.Threads.Runs.Request.CreateRequest.ToolResources? = nil,
+        metadata: [String: String]? = nil,
+        temperature: Double? = nil,
+        topP: Double? = nil,
+        maxPromptTokens: Int64? = nil,
+        maxCompletionTokens: Int64? = nil,
+        truncationStrategy: OpenAIContracts3.Threads.Runs.Request.CreateRequest.TruncationStrategy? = nil,
+        toolChoice: OpenAIContracts3.Threads.Runs.Request.CreateRequest.ToolChoice? = nil,
+        parallelToolCalls: Bool? = nil,
+        responseFormat: OpenAI.AssistantsApiResponseFormatOption? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.RunObject {
+        try await self.contract.threads.runs.create(
+            OpenAIContracts3.Threads.Runs.Request.CreateRequest(
+                assistantId: assistantId,
+                thread: thread,
+                model: model,
+                instructions: instructions,
+                tools: tools,
+                toolResources: toolResources,
+                metadata: metadata,
+                temperature: temperature,
+                topP: topP,
+                maxPromptTokens: maxPromptTokens,
+                maxCompletionTokens: maxCompletionTokens,
+                truncationStrategy: truncationStrategy,
+                toolChoice: toolChoice,
+                parallelToolCalls: parallelToolCalls,
+                responseFormat: responseFormat
+            )
+        )
     }
-}
 
-extension OpenAI.API.Agents.Environments.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/agents/environments"
-        HTTP.Header.record(OpenAI.API.Agents.Environments.Request.CreateHeaders.self)
-        HTTP.Body.json(OpenAI.API.Agents.Environments.Request.Create.self)
-    }
-}
-
-extension OpenAI.API.Agents.Environments.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/agents/environments"
-        \.environmentId
-    }
-}
-
-extension OpenAI.API.Agents.Environments {
-    public enum Request {}
-}
-
-extension OpenAI.API.Agents.Environments.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var limit: Int64?
-        public var order: OpenAI.API.Agents.Environments.Request.ListQuery.Order?
-        public var after: String?
-        public var type: String?
-
-        public init(limit: Int64? = nil, order: OpenAI.API.Agents.Environments.Request.ListQuery.Order? = nil, after: String? = nil, type: String? = nil) {
-            self.limit = limit
-            self.order = order
-            self.after = after
-            self.type = type
-        }
-    }
-}
-
-extension OpenAI.API.Agents.Environments.Request {
-    public struct CreateHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var idempotencyKey: String?
-
-        public init(idempotencyKey: String? = nil) {
-            self.idempotencyKey = idempotencyKey
-        }
-
-        public static var names: [String] { ["Idempotency-Key"] }
-        public static var lists: [String] { [] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(idempotencyKey: values.idempotencyKey)
-        }
-
-        public var values: Values { .init(idempotencyKey: idempotencyKey) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("Idempotency-Key")
-            public var idempotencyKey: String?
-
-            public init(idempotencyKey: String? = nil) {
-                self.idempotencyKey = idempotencyKey
-            }
-        }
-    }
-}
-
-extension OpenAI.API.Agents.Environments.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var environment: OpenAI.CreateEnvironmentParamOpenaiHosted
-        public var vaultIds: [String]?
-
-        public init(environment: OpenAI.CreateEnvironmentParamOpenaiHosted, vaultIds: [String]? = nil) {
-            self.environment = environment
-            self.vaultIds = vaultIds
-        }
-    }
-}
-
-extension OpenAI.API.Agents.Environments.Request.ListQuery {
-    public enum Order: String, Hashable, Sendable, Form.Coded {
-        case asc
-        case desc
+    public func createStream(
+        assistantId: String,
+        thread: OpenAI.CreateThreadRequest? = nil,
+        model: OpenAIContracts3.Threads.Runs.Request.CreateRequest.Model? = nil,
+        instructions: String? = nil,
+        tools: [OpenAIContracts3.Threads.Runs.Request.CreateRequest.Tools]? = nil,
+        toolResources: OpenAIContracts3.Threads.Runs.Request.CreateRequest.ToolResources? = nil,
+        metadata: [String: String]? = nil,
+        temperature: Double? = nil,
+        topP: Double? = nil,
+        maxPromptTokens: Int64? = nil,
+        maxCompletionTokens: Int64? = nil,
+        truncationStrategy: OpenAIContracts3.Threads.Runs.Request.CreateRequest.TruncationStrategy? = nil,
+        toolChoice: OpenAIContracts3.Threads.Runs.Request.CreateRequest.ToolChoice? = nil,
+        parallelToolCalls: Bool? = nil,
+        responseFormat: OpenAI.AssistantsApiResponseFormatOption? = nil
+    ) async throws(OpenAI.Failure) -> HTTP.Stream<OpenAI.AssistantStreamEvent, OpenAI.Failure> {
+        try await self.contract.threads.runs.createStream(
+            OpenAIContracts3.Threads.Runs.Request.CreateRequest(
+                assistantId: assistantId,
+                thread: thread,
+                model: model,
+                instructions: instructions,
+                tools: tools,
+                toolResources: toolResources,
+                metadata: metadata,
+                temperature: temperature,
+                topP: topP,
+                maxPromptTokens: maxPromptTokens,
+                maxCompletionTokens: maxCompletionTokens,
+                truncationStrategy: truncationStrategy,
+                toolChoice: toolChoice,
+                parallelToolCalls: parallelToolCalls,
+                responseFormat: responseFormat
+            )
+        )
     }
 }

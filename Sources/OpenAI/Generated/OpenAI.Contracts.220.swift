@@ -1,24 +1,24 @@
+public import OpenAI_Contracts_3
+public import OpenAI_Types
+public import OpenAI_Types_1
+
 extension OpenAI.Path {
-    public struct WebhookEndpoint: Sendable {
-        let contract: OpenAI.API
-        let webhookEndpointId: String
-        public func get() async throws(OpenAI.Failure) -> OpenAI.WebhookEndpointBody { try await self.contract.webhookEndpoints.get(webhookEndpointId: self.webhookEndpointId) }
-        public func update(
-            name: String? = nil,
-            url: String? = nil,
-            eventTypes: [OpenAI.API.WebhookEndpoints.Request.Update.EventTypes]? = nil
-        ) async throws(OpenAI.Failure) -> OpenAI.WebhookEndpointBody {
-            try await self.contract.webhookEndpoints.update(webhookEndpointId: self.webhookEndpointId, OpenAI.API.WebhookEndpoints.Request.Update(name: name, url: url, eventTypes: eventTypes))
-        }
-        public func delete() async throws(OpenAI.Failure) -> OpenAI.DeletedWebhookEndpointResource { try await self.contract.webhookEndpoints.delete(webhookEndpointId: self.webhookEndpointId) }
-        public func rotateSecret(keepOldSecretActiveFor24Hours: Bool? = nil) async throws(OpenAI.Failure) -> OpenAI.WebhookEndpointWithSecretResource {
-            try await self.contract.webhookEndpoints.rotateSecret(
-                webhookEndpointId: self.webhookEndpointId,
-                OpenAI.API.WebhookEndpoints.Request.RotateSecret(keepOldSecretActiveFor24Hours: keepOldSecretActiveFor24Hours)
-            )
-        }
-        public func test(eventType: OpenAI.API.WebhookEndpoints.Request.Test.EventType) async throws(OpenAI.Failure) -> OpenAI.WebhookEndpointTestResultResource {
-            try await self.contract.webhookEndpoints.test(webhookEndpointId: self.webhookEndpointId, OpenAI.API.WebhookEndpoints.Request.Test(eventType: eventType))
-        }
+    public struct Eval: Sendable {
+        package let contract: OpenAIContracts.API
+        package let evalId: String
     }
+}
+
+extension OpenAI.Path {
+    public func eval(_ evalId: String) -> OpenAI.Path.Eval { .init(contract: contract, evalId: evalId) }
+}
+
+extension OpenAI.Path.Eval {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.Eval { try await self.contract.evals.get(evalId: self.evalId) }
+
+    public func update(name: String? = nil, metadata: [String: String]? = nil) async throws(OpenAI.Failure) -> OpenAI.Eval {
+        try await self.contract.evals.update(evalId: self.evalId, OpenAIContracts3.Evals.Request.Update(name: name, metadata: metadata))
+    }
+
+    public func delete() async throws(OpenAI.Failure) -> OpenAIContracts3.Evals.Reply.Delete { try await self.contract.evals.delete(evalId: self.evalId) }
 }

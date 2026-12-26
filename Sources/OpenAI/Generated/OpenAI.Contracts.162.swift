@@ -1,59 +1,30 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_3
+public import OpenAI_Types_4
 
-extension OpenAI.API.Agents.Sessions.Turns {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Items: Items.Interface, Sendable {
-        public protocol Interface {
-            func list(sessionId: String, turnId: String, _ query: OpenAI.API.Agents.Sessions.Turns.Items.Request.ListQuery) async throws(OpenAI.Failure) -> OpenAI.SessionItemListResource
-        }
+extension OpenAI.Path.Chatkit {
+    public struct Sessions: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Agents.Sessions.Turns.Items: HTTP.Interface {}
-
-extension OpenAI.API.Agents.Sessions.Turns.Items.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/agents/sessions"
-        \.sessionId
-        "turns"
-        \.turnId
-        "items"
-        HTTP.Query.form(OpenAI.API.Agents.Sessions.Turns.Items.Request.ListQuery.self)
-    }
+extension OpenAI.Path.Chatkit {
+    public var sessions: OpenAI.Path.Chatkit.Sessions { .init(contract: contract) }
 }
 
-extension OpenAI.API.Agents.Sessions.Turns.Items {
-    public enum Request {}
-}
-
-extension OpenAI.API.Agents.Sessions.Turns.Items.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var limit: Int64?
-        public var order: OpenAI.API.Agents.Sessions.Turns.Items.Request.ListQuery.Order?
-        public var after: String?
-
-        public init(limit: Int64? = nil, order: OpenAI.API.Agents.Sessions.Turns.Items.Request.ListQuery.Order? = nil, after: String? = nil) {
-            self.limit = limit
-            self.order = order
-            self.after = after
-        }
-    }
-}
-
-extension OpenAI.API.Agents.Sessions.Turns.Items.Request.ListQuery {
-    public enum Order: String, Hashable, Sendable, Form.Coded {
-        case asc
-        case desc
+extension OpenAI.Path.Chatkit.Sessions {
+    public func create(
+        workflow: OpenAI.WorkflowParam,
+        user: String,
+        expiresAfter: OpenAI.ExpiresAfterParam? = nil,
+        rateLimits: OpenAI.RateLimitsParam? = nil,
+        chatkitConfiguration: OpenAI.ChatkitConfigurationParam? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ChatSessionResource {
+        try await self.contract.chatkit.sessions.create(
+            OpenAIContracts4.Chatkit.Sessions.Request.Create(workflow: workflow, user: user, expiresAfter: expiresAfter, rateLimits: rateLimits, chatkitConfiguration: chatkitConfiguration)
+        )
     }
 }

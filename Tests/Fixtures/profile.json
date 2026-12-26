@@ -1,1 +1,77 @@
-{"namespace": "OpenAI", "oneModule": true, "records": ["CreateChatCompletionStreamResponse", "Error"], "types": {"Error": "ErrorDetail", "Error-2": "VideoError"}}
+{
+  "namespace": "OpenAI",
+  "records": [
+    "CreateChatCompletionStreamResponse",
+    "Error"
+  ],
+  "types": {
+    "Error": "ErrorDetail",
+    "Error-2": "VideoError"
+  },
+  "streams": {
+    "POST /audio/speech": {
+      "end": {
+        "type": "speech.audio.done"
+      },
+      "switch": {
+        "stream_format": "sse"
+      }
+    },
+    "POST /audio/transcriptions": {
+      "end": {
+        "type": "transcript.text.done"
+      }
+    },
+    "POST /chat/completions": {
+      "end": "[DONE]"
+    },
+    "POST /completions": {
+      "end": "[DONE]"
+    },
+    "POST /responses": {
+      "end": {
+        "type": [
+          "response.completed",
+          "response.failed",
+          "response.incomplete"
+        ]
+      }
+    },
+    "GET /responses/{response_id}": {
+      "end": {
+        "type": [
+          "response.completed",
+          "response.failed",
+          "response.incomplete"
+        ]
+      }
+    },
+    "POST /responses?beta=true": {
+      "end": {
+        "type": [
+          "response.completed",
+          "response.failed",
+          "response.incomplete"
+        ]
+      }
+    },
+    "GET /responses/{response_id}?beta=true": {
+      "end": {
+        "type": [
+          "response.completed",
+          "response.failed",
+          "response.incomplete"
+        ]
+      }
+    },
+    "POST /threads/runs": {
+      "end": "[DONE]"
+    },
+    "POST /threads/{thread_id}/runs": {
+      "end": "[DONE]"
+    },
+    "POST /threads/{thread_id}/runs/{run_id}/submit_tool_outputs": {
+      "end": "[DONE]"
+    }
+  }
+}

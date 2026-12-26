@@ -1,25 +1,24 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
 
-extension OpenAI.API.Organization {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct WebhookEventTypes: WebhookEventTypes.Interface, Sendable {
-        public protocol Interface {
-            func list() async throws(OpenAI.Failure) -> OpenAI.OrganizationWebhookEventTypeListResource
-        }
+extension OpenAI.Path.Organization.Project {
+    public struct DataRetention: Sendable {
+        package let contract: OpenAIContracts.API
+        package let projectId: String
     }
 }
 
-extension OpenAI.API.Organization.WebhookEventTypes: HTTP.Interface {}
+extension OpenAI.Path.Organization.Project {
+    public var dataRetention: OpenAI.Path.Organization.Project.DataRetention { .init(contract: contract, projectId: projectId) }
+}
 
-extension OpenAI.API.Organization.WebhookEventTypes.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/webhook_event_types"
+extension OpenAI.Path.Organization.Project.DataRetention {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.ProjectDataRetention { try await self.contract.organization.projects.dataRetention.get(projectId: self.projectId) }
+
+    public func update(retentionType: OpenAIContracts1.Organization.Projects.DataRetention.Request.Update.RetentionType) async throws(OpenAI.Failure) -> OpenAI.ProjectDataRetention {
+        try await self.contract.organization.projects.dataRetention.update(projectId: self.projectId, OpenAIContracts1.Organization.Projects.DataRetention.Request.Update(retentionType: retentionType))
     }
 }

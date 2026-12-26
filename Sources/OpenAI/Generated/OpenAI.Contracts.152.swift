@@ -1,66 +1,11 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import OpenAI_Types_1
 
-extension OpenAI.API.Agents.Sessions.Subagents.Turns {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Items: Items.Interface, Sendable {
-        public protocol Interface {
-            func list(
-                sessionId: String,
-                subagentId: String,
-                turnId: String,
-                _ query: OpenAI.API.Agents.Sessions.Subagents.Turns.Items.Request.ListQuery
-            ) async throws(OpenAI.Failure) -> OpenAI.SessionItemListResource
-        }
+extension OpenAI.Path.Safety {
+    public struct Alerts: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Agents.Sessions.Subagents.Turns.Items: HTTP.Interface {}
-
-extension OpenAI.API.Agents.Sessions.Subagents.Turns.Items.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/agents/sessions"
-        \.sessionId
-        "subagents"
-        \.subagentId
-        "turns"
-        \.turnId
-        "items"
-        HTTP.Query.form(OpenAI.API.Agents.Sessions.Subagents.Turns.Items.Request.ListQuery.self)
-    }
-}
-
-extension OpenAI.API.Agents.Sessions.Subagents.Turns.Items {
-    public enum Request {}
-}
-
-extension OpenAI.API.Agents.Sessions.Subagents.Turns.Items.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var limit: Int64?
-        public var order: OpenAI.API.Agents.Sessions.Subagents.Turns.Items.Request.ListQuery.Order?
-        public var after: String?
-
-        public init(limit: Int64? = nil, order: OpenAI.API.Agents.Sessions.Subagents.Turns.Items.Request.ListQuery.Order? = nil, after: String? = nil) {
-            self.limit = limit
-            self.order = order
-            self.after = after
-        }
-    }
-}
-
-extension OpenAI.API.Agents.Sessions.Subagents.Turns.Items.Request.ListQuery {
-    public enum Order: String, Hashable, Sendable, Form.Coded {
-        case asc
-        case desc
-    }
+extension OpenAI.Path.Safety {
+    public var alerts: OpenAI.Path.Safety.Alerts { .init(contract: contract) }
 }

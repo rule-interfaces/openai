@@ -1,101 +1,45 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import OpenAI_Contracts_3
+public import OpenAI_Types
+public import OpenAI_Types_1
 
-extension OpenAI.API.FineTuning.Checkpoints {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Permissions: Permissions.Interface, Sendable {
-        public protocol Interface {
-            func list(
-                fineTunedModelCheckpoint: String,
-                _ query: OpenAI.API.FineTuning.Checkpoints.Permissions.Request.ListQuery
-            ) async throws(OpenAI.Failure) -> OpenAI.ListFineTuningCheckpointPermissionResponse
-            func create(
-                fineTunedModelCheckpoint: String,
-                _ request: OpenAI.API.FineTuning.Checkpoints.Permissions.Request.Create
-            ) async throws(OpenAI.Failure) -> OpenAI.ListFineTuningCheckpointPermissionResponse
-            func delete(fineTunedModelCheckpoint: String, permissionId: String) async throws(OpenAI.Failure) -> OpenAI.DeleteFineTuningCheckpointPermissionResponse
-        }
+extension OpenAI.Path.FineTuning {
+    public struct Jobs: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.FineTuning.Checkpoints.Permissions: HTTP.Interface {}
+extension OpenAI.Path.FineTuning {
+    public var jobs: OpenAI.Path.FineTuning.Jobs { .init(contract: contract) }
+}
 
-extension OpenAI.API.FineTuning.Checkpoints.Permissions.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/fine_tuning/checkpoints"
-        \.fineTunedModelCheckpoint
-        "permissions"
-        HTTP.Query.form(OpenAI.API.FineTuning.Checkpoints.Permissions.Request.ListQuery.self)
+extension OpenAI.Path.FineTuning.Jobs {
+    public func list(after: String? = nil, limit: Int64? = nil, metadata: [String: String]? = nil) async throws(OpenAI.Failure) -> OpenAI.ListPaginatedFineTuningJobsResponse {
+        try await self.contract.fineTuning.jobs.list(OpenAIContracts3.FineTuning.Jobs.Request.ListQuery(after: after, limit: limit, metadata: metadata))
     }
-}
 
-extension OpenAI.API.FineTuning.Checkpoints.Permissions.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/fine_tuning/checkpoints"
-        \.fineTunedModelCheckpoint
-        "permissions"
-        HTTP.Body.json(OpenAI.API.FineTuning.Checkpoints.Permissions.Request.Create.self)
-    }
-}
-
-extension OpenAI.API.FineTuning.Checkpoints.Permissions.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v1/fine_tuning/checkpoints"
-        \.fineTunedModelCheckpoint
-        "permissions"
-        \.permissionId
-    }
-}
-
-extension OpenAI.API.FineTuning.Checkpoints.Permissions {
-    public enum Request {}
-}
-
-extension OpenAI.API.FineTuning.Checkpoints.Permissions.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var projectId: String?
-        public var after: String?
-        public var limit: Int64?
-        public var order: OpenAI.API.FineTuning.Checkpoints.Permissions.Request.ListQuery.Order?
-
-        public init(projectId: String? = nil, after: String? = nil, limit: Int64? = nil, order: OpenAI.API.FineTuning.Checkpoints.Permissions.Request.ListQuery.Order? = nil) {
-            self.projectId = projectId
-            self.after = after
-            self.limit = limit
-            self.order = order
-        }
-    }
-}
-
-extension OpenAI.API.FineTuning.Checkpoints.Permissions.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var projectIds: [String]
-
-        public init(projectIds: [String]) {
-            self.projectIds = projectIds
-        }
-    }
-}
-
-extension OpenAI.API.FineTuning.Checkpoints.Permissions.Request.ListQuery {
-    public enum Order: String, Hashable, Sendable, Form.Coded {
-        case ascending
-        case descending
+    public func create(
+        model: OpenAIContracts3.FineTuning.Jobs.Request.Create.Model,
+        trainingFile: String,
+        hyperparameters: OpenAIContracts3.FineTuning.Jobs.Request.Create.Hyperparameters? = nil,
+        suffix: String? = nil,
+        validationFile: String? = nil,
+        integrations: [OpenAIContracts3.FineTuning.Jobs.Request.Create.Integrations]? = nil,
+        seed: Int64? = nil,
+        method: OpenAI.FineTuneMethod? = nil,
+        metadata: [String: String]? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.FineTuningJob {
+        try await self.contract.fineTuning.jobs.create(
+            OpenAIContracts3.FineTuning.Jobs.Request.Create(
+                model: model,
+                trainingFile: trainingFile,
+                hyperparameters: hyperparameters,
+                suffix: suffix,
+                validationFile: validationFile,
+                integrations: integrations,
+                seed: seed,
+                method: method,
+                metadata: metadata
+            )
+        )
     }
 }

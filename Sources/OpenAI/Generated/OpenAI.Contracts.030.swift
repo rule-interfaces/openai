@@ -1,26 +1,11 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import OpenAI_Types_1
 
-extension OpenAI.API.FineTuning.Alpha {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Graders: Graders.Interface, Sendable {
-        public protocol Interface {
-            var run: OpenAI.API.FineTuning.Alpha.Graders.Run { get }
-            var validate: OpenAI.API.FineTuning.Alpha.Graders.Validate { get }
-        }
+extension OpenAI.Path.FineTuning {
+    public struct Checkpoints: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.FineTuning.Alpha.Graders: HTTP.Interface {}
-
-extension OpenAI.API.FineTuning {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Alpha: Alpha.Interface, Sendable {
-        public protocol Interface {
-            var graders: OpenAI.API.FineTuning.Alpha.Graders { get }
-        }
-    }
+extension OpenAI.Path.FineTuning {
+    public var checkpoints: OpenAI.Path.FineTuning.Checkpoints { .init(contract: contract) }
 }
-
-extension OpenAI.API.FineTuning.Alpha: HTTP.Interface {}

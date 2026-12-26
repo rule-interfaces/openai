@@ -1,17 +1,29 @@
-public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Multipart
+public import OpenAI_Contracts_2
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_3
 
-extension OpenAI.Path {
-    public struct Upload: Sendable {
-        let contract: OpenAI.API
-        let uploadId: String
-        public func cancel() async throws(OpenAI.Failure) -> OpenAI.Upload { try await self.contract.uploads.cancel(uploadId: self.uploadId) }
-        public func complete(partIds: [String], md5: String? = nil) async throws(OpenAI.Failure) -> OpenAI.Upload {
-            try await self.contract.uploads.complete(uploadId: self.uploadId, OpenAI.API.Uploads.Request.Complete(partIds: partIds, md5: md5))
-        }
-        public func parts(data: HTTP.Body.Multipart.File) async throws(OpenAI.Failure) -> OpenAI.UploadPart {
-            try await self.contract.uploads.parts(uploadId: self.uploadId, OpenAI.API.Uploads.Request.Parts(data: data))
-        }
+extension OpenAI.Path.Container {
+    public struct Files: Sendable {
+        package let contract: OpenAIContracts.API
+        package let containerId: String
+    }
+}
+
+extension OpenAI.Path.Container {
+    public var files: OpenAI.Path.Container.Files { .init(contract: contract, containerId: containerId) }
+}
+
+extension OpenAI.Path.Container.Files {
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts2.Containers.Files.Request.ListQuery.Order? = nil,
+        after: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ContainerFileListResource {
+        try await self.contract.containers.files.list(containerId: self.containerId, OpenAIContracts2.Containers.Files.Request.ListQuery(limit: limit, order: order, after: after))
+    }
+
+    public func create(fileId: String? = nil, file: String? = nil) async throws(OpenAI.Failure) -> OpenAI.ContainerFileResource {
+        try await self.contract.containers.files.create(containerId: self.containerId, OpenAIContracts2.Containers.Files.Request.Create(fileId: fileId, file: file))
     }
 }

@@ -1,57 +1,25 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import OpenAI_Contracts_2
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
 
-extension OpenAI.API.Chat.Completions {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Messages: Messages.Interface, Sendable {
-        public protocol Interface {
-            func list(completionId: String, _ query: OpenAI.API.Chat.Completions.Messages.Request.ListQuery) async throws(OpenAI.Failure) -> OpenAI.ChatCompletionMessageList
-        }
+extension OpenAI.Path.Audio {
+    public struct Consent: Sendable {
+        package let contract: OpenAIContracts.API
+        package let consentId: String
     }
 }
 
-extension OpenAI.API.Chat.Completions.Messages: HTTP.Interface {}
-
-extension OpenAI.API.Chat.Completions.Messages.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/chat/completions"
-        \.completionId
-        "messages"
-        HTTP.Query.form(OpenAI.API.Chat.Completions.Messages.Request.ListQuery.self)
-    }
+extension OpenAI.Path.Audio {
+    public func consent(_ consentId: String) -> OpenAI.Path.Audio.Consent { .init(contract: contract, consentId: consentId) }
 }
 
-extension OpenAI.API.Chat.Completions.Messages {
-    public enum Request {}
-}
+extension OpenAI.Path.Audio.Consent {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.VoiceConsentResource { try await self.contract.audio.voiceConsents.get(consentId: self.consentId) }
 
-extension OpenAI.API.Chat.Completions.Messages.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var after: String?
-        public var limit: Int64?
-        public var order: OpenAI.API.Chat.Completions.Messages.Request.ListQuery.Order?
-
-        public init(after: String? = nil, limit: Int64? = nil, order: OpenAI.API.Chat.Completions.Messages.Request.ListQuery.Order? = nil) {
-            self.after = after
-            self.limit = limit
-            self.order = order
-        }
+    public func update(name: String) async throws(OpenAI.Failure) -> OpenAI.VoiceConsentResource {
+        try await self.contract.audio.voiceConsents.update(consentId: self.consentId, OpenAIContracts2.Audio.VoiceConsents.Request.Update(name: name))
     }
-}
 
-extension OpenAI.API.Chat.Completions.Messages.Request.ListQuery {
-    public enum Order: String, Hashable, Sendable, Form.Coded {
-        case asc
-        case desc
-    }
+    public func delete() async throws(OpenAI.Failure) -> OpenAI.VoiceConsentDeletedResource { try await self.contract.audio.voiceConsents.delete(consentId: self.consentId) }
 }

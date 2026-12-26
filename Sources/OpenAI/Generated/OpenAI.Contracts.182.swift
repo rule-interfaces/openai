@@ -1,22 +1,29 @@
-public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Multipart
+public import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
 
-extension OpenAI.Path {
-    public struct Files: Sendable {
-        let contract: OpenAI.API
-        public func get(
-            purpose: String? = nil,
-            limit: Int64? = nil,
-            order: OpenAI.API.Files.Request.GetQueryQuery.Order? = nil,
-            after: String? = nil
-        ) async throws(OpenAI.Failure) -> OpenAI.ListFilesResponse {
-            try await self.contract.files.get(OpenAI.API.Files.Request.GetQueryQuery(purpose: purpose, limit: limit, order: order, after: after))
-        }
-        public func create(
-            file: HTTP.Body.Multipart.File,
-            purpose: OpenAI.API.Files.Request.Create.Values.Purpose,
-            expiresAfter: OpenAI.API.Files.Request.Create.Values.ExpiresAfter? = nil
-        ) async throws(OpenAI.Failure) -> OpenAI.OpenAIFile { try await self.contract.files.create(OpenAI.API.Files.Request.Create(file: file, purpose: purpose, expiresAfter: expiresAfter)) }
+extension OpenAI.Path.Agents.Automation {
+    public struct Invocations: Sendable {
+        package let contract: OpenAIContracts.API
+        package let automationId: String
     }
+}
+
+extension OpenAI.Path.Agents.Automation {
+    public var invocations: OpenAI.Path.Agents.Automation.Invocations { .init(contract: contract, automationId: automationId) }
+}
+
+extension OpenAI.Path.Agents.Automation.Invocations {
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts4.Agents.Automations.Invocations.Request.ListQuery.Order? = nil,
+        after: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAIContracts4.Agents.Automations.Invocations.Reply.List {
+        try await self.contract.agents.automations.invocations.list(
+            automationId: self.automationId,
+            OpenAIContracts4.Agents.Automations.Invocations.Request.ListQuery(limit: limit, order: order, after: after)
+        )
+    }
+
+    public func create() async throws(OpenAI.Failure) -> OpenAI.AutomationInvocationResource { try await self.contract.agents.automations.invocations.create(automationId: self.automationId) }
 }

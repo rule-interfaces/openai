@@ -1,48 +1,23 @@
-extension OpenAI.Path {
-    public struct Completions: Sendable {
-        let contract: OpenAI.API
-        public func create(
-            model: OpenAI.API.Completions.Request.Create.Model,
-            prompt: OpenAI.API.Completions.Request.Create.Prompt? = nil,
-            bestOf: Int64? = nil,
-            echo: Bool? = nil,
-            frequencyPenalty: Double? = nil,
-            logitBias: [String: Int64]? = nil,
-            logprobs: Int64? = nil,
-            maxTokens: Int64? = nil,
-            n: Int64? = nil,
-            presencePenalty: Double? = nil,
-            seed: Int64? = nil,
-            stop: OpenAI.StopConfiguration? = nil,
-            stream: Bool? = nil,
-            streamOptions: OpenAI.API.Completions.Request.Create.StreamOptions? = nil,
-            suffix: String? = nil,
-            temperature: Double? = nil,
-            topP: Double? = nil,
-            user: String? = nil
-        ) async throws(OpenAI.Failure) -> OpenAI.CreateCompletionResponse {
-            try await self.contract.completions.create(
-                OpenAI.API.Completions.Request.Create(
-                    model: model,
-                    prompt: prompt,
-                    bestOf: bestOf,
-                    echo: echo,
-                    frequencyPenalty: frequencyPenalty,
-                    logitBias: logitBias,
-                    logprobs: logprobs,
-                    maxTokens: maxTokens,
-                    n: n,
-                    presencePenalty: presencePenalty,
-                    seed: seed,
-                    stop: stop,
-                    stream: stream,
-                    streamOptions: streamOptions,
-                    suffix: suffix,
-                    temperature: temperature,
-                    topP: topP,
-                    user: user
-                )
-            )
-        }
+import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+
+extension OpenAI.Path.Agents.MemoryStores {
+    public struct Item: Sendable {
+        package let contract: OpenAIContracts.API
+        package let storeId: String
+    }
+}
+
+extension OpenAI.Path.Agents.MemoryStores {
+    public func callAsFunction(_ storeId: String) -> OpenAI.Path.Agents.MemoryStores.Item { .init(contract: contract, storeId: storeId) }
+}
+
+extension OpenAI.Path.Agents.MemoryStores.Item {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.MemoryStoreResource { try await self.contract.agents.memoryStores.get(storeId: self.storeId) }
+
+    public func update(name: String? = nil, metadata: [String: String]? = nil) async throws(OpenAI.Failure) -> OpenAI.MemoryStoreResource {
+        try await self.contract.agents.memoryStores.update(storeId: self.storeId, OpenAIContracts4.Agents.MemoryStores.Request.Update(name: name, metadata: metadata))
     }
 }

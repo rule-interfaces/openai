@@ -67,20 +67,18 @@
                     choices: [.init(finishReason: .stop, index: 0, message: message)],
                     created: 1_796_119_200,
                     model: "gpt-test",
-                    object: "chat.completion",
                     usage: usage
                 )
             }
 
             static func call(_ id: String, _ arguments: String) -> OpenAI.ChatCompletionResponseMessage.ToolCalls {
                 .chatCompletionMessageToolCall(
-                    .init(id: id, type: "function", function: .init(name: "lookup", arguments: arguments))
+                    .init(id: id, function: .init(name: "lookup", arguments: arguments))
                 )
             }
 
             static let completion = completion(
                 .init(
-                    role: "assistant",
                     content: "Let me look.",
                     toolCalls: [call("call_a", #"{"word":"tarn"}"#), call("call_b", #"{"word":"cirque"}"#)]
                 ),
@@ -111,23 +109,27 @@
                 }.chat.completions
             }
 
+            typealias Chunks = HTTP.Stream<OpenAI.CreateChatCompletionStreamResponse, OpenAI.Failure>
+
             static func streams(
-                _ answer: Result<Void, OpenAI.Failure> = .success(()),
-                sent: Sent = Sent(),
-                chunks: @escaping @Sendable () -> OpenAI.Streams.Chunks = { .init([]) }
-            ) -> OpenAI.Streams {
-                OpenAI.Streams(chat: { input throws(OpenAI.Failure) in
-                    await sent.append(input.request)
-                    try answer.get()
-                    return chunks()
-                })
+                _ answer: Result<Chunks, OpenAI.Failure>,
+                completion: Result<OpenAI.CreateChatCompletionResponse, OpenAI.Failure> = .failure(.unreadable),
+                sent: Sent = Sent()
+            ) -> OpenAI.API.Chat.Completions {
+                OpenAI.API.creating(
+                    { _ throws(OpenAI.Failure) in try completion.get() },
+                    streaming: { request throws(OpenAI.Failure) in
+                        await sent.append(request)
+                        return try answer.get()
+                    }
+                ).chat.completions
             }
 
             static func model(
                 _ answer: Result<OpenAI.CreateChatCompletionResponse, OpenAI.Failure>,
                 sent: Sent = Sent()
             ) -> Language.Model {
-                completions.model(over: api(answer, sent: sent), streaming: streams())
+                completions.model(over: api(answer, sent: sent))
             }
         }
     }
@@ -150,7 +152,7 @@
         @Test func `a turn with no tools sends no tools`() {
             let request = Self.completions.request(.init(entries: [.person("Hi.")]))
             #expect(request.tools == nil)
-            #expect(request.messages == [.chatCompletionRequestUserMessage(.init(content: .text("Hi."), role: "user"))])
+            #expect(request.messages == [.chatCompletionRequestUserMessage(.init(content: .text("Hi.")))])
         }
 
         @Test func `a turn with a shape sends it as a strict JSON schema response format`() throws {
@@ -163,7 +165,6 @@
             let turn = Language.Model.Turn(entries: [.person("Who sent it?")], shape: try JSON_Schema(schema.value))
             let request = Self.completions.request(turn)
             let format = OpenAI.ResponseFormatJsonSchema(
-                type: "json_schema",
                 jsonSchema: .init(name: "reply", schema: schema, strict: true)
             )
             #expect(request.responseFormat == .responseFormatJsonSchema(format))
@@ -172,7 +173,7 @@
 
         @Test(.timeLimit(.minutes(1))) func `a shaped answer reads back as its value`() async throws {
             let shape = try JSON_Schema(["type": "object", "required": .array(.init(["sender"]))])
-            let completion = Self.completion(.init(role: "assistant", content: #"{"sender":"Ada"}"#))
+            let completion = Self.completion(.init(content: #"{"sender":"Ada"}"#))
             let model = Self.model(.success(completion))
             #expect(try await model(.init(entries: [.person("Who sent it?")]), shape: shape) == ["sender": "Ada"])
         }
@@ -183,18 +184,17 @@
         }
 
         @Test(.timeLimit(.minutes(1))) func `an answer with text only and no usage reads back`() async throws {
-            let model = Self.model(.success(Self.completion(.init(role: "assistant", content: "A mountain lake."))))
+            let model = Self.model(.success(Self.completion(.init(content: "A mountain lake."))))
             #expect(try await model(Self.turn) == .init(text: "A mountain lake."))
         }
 
         @Test func `an answer with no content reads back with empty text`() throws {
-            #expect(try Self.completions.reply(Self.completion(.init(role: "assistant"))).text.isEmpty)
+            #expect(try Self.completions.reply(Self.completion(.init())).text.isEmpty)
         }
 
         @Test func `an answer with a call the turn did not offer is malformed`() {
-            let custom = OpenAI.ChatCompletionMessageCustomToolCall(id: "c", type: "custom", custom: .init(name: "f", input: "x"))
+            let custom = OpenAI.ChatCompletionMessageCustomToolCall(id: "c", custom: .init(name: "f", input: "x"))
             let message = OpenAI.ChatCompletionResponseMessage(
-                role: "assistant",
                 toolCalls: [.chatCompletionMessageCustomToolCall(custom)]
             )
             #expect(throws: Language.Model.Error(.malformed)) {

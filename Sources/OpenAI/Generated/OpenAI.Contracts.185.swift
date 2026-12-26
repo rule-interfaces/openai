@@ -1,44 +1,33 @@
-public import Byte
+public import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_3
 
-extension OpenAI.Path {
-    public struct Live: Sendable {
-        let contract: OpenAI.API
-        public var sessions: OpenAI.Path.Live.Sessions { .init(contract: contract) }
-        public func session(_ sessionId: String) -> OpenAI.Path.Live.Session { .init(contract: contract, sessionId: sessionId) }
+extension OpenAI.Path.Agents.Environment {
+    public struct Files: Sendable {
+        package let contract: OpenAIContracts.API
+        package let environmentId: String
+    }
+}
 
-        public struct Sessions: Sendable {
-            let contract: OpenAI.API
-            public func create(
-                session: OpenAI.LiveMediaSessionCreateParams,
-                transport: OpenAI.API.Live.Sessions.Request.Create.Transport
-            ) async throws(OpenAI.Failure) -> OpenAI.LiveSessionCreateResponse {
-                try await self.contract.live.sessions.create(OpenAI.API.Live.Sessions.Request.Create(session: session, transport: transport))
-            }
-        }
+extension OpenAI.Path.Agents.Environment {
+    public var files: OpenAI.Path.Agents.Environment.Files { .init(contract: contract, environmentId: environmentId) }
+}
 
-        public struct Session: Sendable {
-            let contract: OpenAI.API
-            let sessionId: String
-            public var content: OpenAI.Path.Live.Session.Content { .init(contract: contract, sessionId: sessionId) }
-            public func accept(session: OpenAI.LiveCallAcceptSession) async throws(OpenAI.Failure) {
-                try await self.contract.live.sessions.accept(sessionId: self.sessionId, OpenAI.API.Live.Sessions.Request.Accept(session: session))
-            }
-            public func fork(transport: OpenAI.LiveWebRTCTransport, session: OpenAI.LiveMediaSessionForkParams? = nil) async throws(OpenAI.Failure) -> OpenAI.LiveCreateResponse {
-                try await self.contract.live.sessions.fork(sessionId: self.sessionId, OpenAI.API.Live.Sessions.Request.Fork(transport: transport, session: session))
-            }
-            public func hangup() async throws(OpenAI.Failure) { try await self.contract.live.sessions.hangup(sessionId: self.sessionId) }
-            public func refer(targetUri: String) async throws(OpenAI.Failure) {
-                try await self.contract.live.sessions.refer(sessionId: self.sessionId, OpenAI.API.Live.Sessions.Request.Refer(targetUri: targetUri))
-            }
-            public func reject(statusCode: Int64) async throws(OpenAI.Failure) {
-                try await self.contract.live.sessions.reject(sessionId: self.sessionId, OpenAI.API.Live.Sessions.Request.Reject(statusCode: statusCode))
-            }
+extension OpenAI.Path.Agents.Environment.Files {
+    public func get(
+        path: String? = nil,
+        limit: Int64? = nil,
+        order: OpenAIContracts4.Agents.Environments.Files.Request.GetQuery.Order? = nil,
+        page: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.EnvironmentFileListResource {
+        try await self.contract.agents.environments.files.get(
+            environmentId: self.environmentId,
+            OpenAIContracts4.Agents.Environments.Files.Request.GetQuery(path: path, limit: limit, order: order, page: page)
+        )
+    }
 
-            public struct Content: Sendable {
-                let contract: OpenAI.API
-                let sessionId: String
-                public func get() async throws(OpenAI.Failure) -> [Byte] { try await self.contract.live.sessions.content.get(sessionId: self.sessionId) }
-            }
-        }
+    public func update(_ request: OpenAI.HostedEnvironmentFileParam) async throws(OpenAI.Failure) -> OpenAI.EnvironmentFileResource {
+        try await self.contract.agents.environments.files.update(environmentId: self.environmentId, request)
     }
 }

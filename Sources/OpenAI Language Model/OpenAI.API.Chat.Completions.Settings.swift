@@ -30,7 +30,7 @@
             var messages: [OpenAI.ChatCompletionRequestMessage] = []
             if !turn.instructions.isEmpty {
                 messages.append(
-                    .chatCompletionRequestSystemMessage(.init(content: .text(turn.instructions), role: "system"))
+                    .chatCompletionRequestSystemMessage(.init(content: .text(turn.instructions)))
                 )
             }
             messages += turn.entries.map(Self.message)
@@ -41,12 +41,10 @@
                 responseFormat: turn.shape.map { shape in
                     .responseFormatJsonSchema(
                         .init(
-                            type: "json_schema",
                             jsonSchema: .init(name: "reply", schema: JSON(shape.value), strict: true)
                         )
                     )
                 },
-                stream: stream ? true : nil,
                 streamOptions: stream ? .init(includeUsage: true) : nil,
                 tools: turn.tools.isEmpty ? nil : turn.tools.map(Self.tool)
             )
@@ -65,12 +63,11 @@
         static func message(_ entry: Language.Model.Entry) -> OpenAI.ChatCompletionRequestMessage {
             switch entry {
             case .person(let text):
-                .chatCompletionRequestUserMessage(.init(content: .text(text), role: "user"))
+                .chatCompletionRequestUserMessage(.init(content: .text(text)))
 
             case .model(let text, let uses):
                 .chatCompletionRequestAssistantMessage(
                     .init(
-                        role: "assistant",
                         content: text.isEmpty ? nil : .text(text),
                         toolCalls: uses.isEmpty
                             ? nil
@@ -78,7 +75,6 @@
                                 .chatCompletionMessageToolCall(
                                     .init(
                                         id: use.id,
-                                        type: "function",
                                         function: .init(name: use.name, arguments: use.arguments)
                                     )
                                 )
@@ -88,7 +84,7 @@
 
             case .result(let result):
                 .chatCompletionRequestToolMessage(
-                    .init(role: "tool", content: .text(result.text), toolCallId: result.id)
+                    .init(content: .text(result.text), toolCallId: result.id)
                 )
             }
         }
@@ -100,7 +96,6 @@
             let required = tool.parameters.filter(\.required).map { JSON.string($0.name) }
             return .chatCompletionTool(
                 .init(
-                    type: "function",
                     function: .init(
                         name: tool.name,
                         description: tool.description,
@@ -113,8 +108,7 @@
 
     extension OpenAI.API.Chat.Completions.Settings {
         public func model(
-            over completions: OpenAI.API.Chat.Completions,
-            streaming streams: OpenAI.Streams
+            over completions: OpenAI.API.Chat.Completions
         ) -> Language.Model {
             Language.Model(
                 { input throws(Language.Model.Error) in
@@ -126,7 +120,7 @@
                     }
                     return try reply(completion)
                 },
-                stream: { input in pieces(input.turn, over: streams) },
+                stream: { input in pieces(input.turn, over: completions) },
                 availabilities: { _ in .fixed(.available) }
             )
         }
@@ -175,11 +169,11 @@
 
     extension OpenAI.API.Chat.Completions.Settings {
         public func model(
-            over streams: OpenAI.Streams,
+            over completions: OpenAI.API.Chat.Completions,
             text: @escaping @Sendable (String) async -> Void
         ) -> Language.Model {
             Language.Model { input throws(Language.Model.Error) in
-                try await pieces(input.turn, over: streams).reply { piece in
+                try await pieces(input.turn, over: completions).reply { piece in
                     if !piece.text.isEmpty { await text(piece.text) }
                 }
             }
@@ -187,14 +181,14 @@
 
         public func pieces(
             _ turn: Language.Model.Turn,
-            over streams: OpenAI.Streams
+            over completions: OpenAI.API.Chat.Completions
         ) -> Language.Model.Pieces {
             Language.Model.Pieces {
                 var reader: OpenAI.API.Chat.Completions.Settings.Reader?
                 return { () async throws(Language.Model.Error) -> Language.Model.Reply? in
                     if reader == nil {
                         do throws(OpenAI.Failure) {
-                            reader = .init(try await streams.chat(request(streaming: turn)))
+                            reader = .init(try await completions.createStream(request(streaming: turn)))
                         } catch {
                             throw Self.failure(error)
                         }

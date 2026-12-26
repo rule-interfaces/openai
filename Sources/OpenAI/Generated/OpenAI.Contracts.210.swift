@@ -1,17 +1,35 @@
-public import Byte
+public import OpenAI_Contracts_2
+public import OpenAI_Types
+public import OpenAI_Types_1
 
-extension OpenAI.Path {
-    public struct File: Sendable {
-        let contract: OpenAI.API
-        let fileId: String
-        public var content: OpenAI.Path.File.Content { .init(contract: contract, fileId: fileId) }
-        public func get() async throws(OpenAI.Failure) -> OpenAI.OpenAIFile { try await self.contract.files.get(fileId: self.fileId) }
-        public func delete() async throws(OpenAI.Failure) -> OpenAI.DeleteFileResponse { try await self.contract.files.delete(fileId: self.fileId) }
+extension OpenAI.Path.Response {
+    public struct InputItems: Sendable {
+        package let contract: OpenAIContracts.API
+        package let responseId: String
+    }
+}
 
-        public struct Content: Sendable {
-            let contract: OpenAI.API
-            let fileId: String
-            public func get() async throws(OpenAI.Failure) -> [Byte] { try await self.contract.files.content.get(fileId: self.fileId) }
-        }
+extension OpenAI.Path.Response {
+    public var inputItems: OpenAI.Path.Response.InputItems { .init(contract: contract, responseId: responseId) }
+}
+
+extension OpenAI.Path.Response.InputItems {
+    public func listBeta(
+        _ query: OpenAIContracts2.Responses.InputItems.Request.ListBetaQuery,
+        _ headers: OpenAIContracts2.Responses.InputItems.Request.ListBetaHeaders
+    ) async throws(OpenAI.Failure) -> OpenAI.BetaResponseItemList {
+        try await self.contract.responses.inputItems.listBeta(responseId: self.responseId, query, headers)
+    }
+
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts2.Responses.InputItems.Request.ListQuery.Order? = nil,
+        after: String? = nil,
+        include: [OpenAIContracts2.Responses.InputItems.Request.ListQuery.Include]? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ResponseItemList {
+        try await self.contract.responses.inputItems.list(
+            responseId: self.responseId,
+            OpenAIContracts2.Responses.InputItems.Request.ListQuery(limit: limit, order: order, after: after, include: include)
+        )
     }
 }

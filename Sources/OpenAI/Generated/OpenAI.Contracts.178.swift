@@ -1,25 +1,26 @@
-extension OpenAI.Path {
-    public struct Containers: Sendable {
-        let contract: OpenAI.API
-        public func list(
-            limit: Int64? = nil,
-            order: OpenAI.API.Containers.Request.ListQuery.Order? = nil,
-            after: String? = nil,
-            name: String? = nil
-        ) async throws(OpenAI.Failure) -> OpenAI.ContainerListResource {
-            try await self.contract.containers.list(OpenAI.API.Containers.Request.ListQuery(limit: limit, order: order, after: after, name: name))
-        }
-        public func create(
-            name: String,
-            fileIds: [String]? = nil,
-            expiresAfter: OpenAI.API.Containers.Request.Create.ExpiresAfter? = nil,
-            skills: [OpenAI.API.Containers.Request.Create.Skills]? = nil,
-            memoryLimit: OpenAI.API.Containers.Request.Create.MemoryLimit? = nil,
-            networkPolicy: OpenAI.API.Containers.Request.Create.NetworkPolicy? = nil
-        ) async throws(OpenAI.Failure) -> OpenAI.ContainerResource {
-            try await self.contract.containers.create(
-                OpenAI.API.Containers.Request.Create(name: name, fileIds: fileIds, expiresAfter: expiresAfter, skills: skills, memoryLimit: memoryLimit, networkPolicy: networkPolicy)
-            )
-        }
+import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_3
+
+extension OpenAI.Path.Agents.MemoryStores.Item {
+    public struct Notes: Sendable {
+        package let contract: OpenAIContracts.API
+        package let storeId: String
+    }
+}
+
+extension OpenAI.Path.Agents.MemoryStores.Item {
+    public var notes: OpenAI.Path.Agents.MemoryStores.Item.Notes { .init(contract: contract, storeId: storeId) }
+}
+
+extension OpenAI.Path.Agents.MemoryStores.Item.Notes {
+    public func list(limit: Int64? = nil, after: String? = nil) async throws(OpenAI.Failure) -> OpenAI.MemoryNoteList {
+        try await self.contract.agents.memoryStores.notes.list(storeId: self.storeId, OpenAIContracts4.Agents.MemoryStores.Notes.Request.ListQuery(limit: limit, after: after))
+    }
+
+    public func create(path: String, content: String) async throws(OpenAI.Failure) -> OpenAI.MemoryNoteResource {
+        try await self.contract.agents.memoryStores.notes.create(storeId: self.storeId, OpenAIContracts4.Agents.MemoryStores.Notes.Request.Create(path: path, content: content))
     }
 }

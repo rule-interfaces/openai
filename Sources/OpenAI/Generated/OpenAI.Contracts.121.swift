@@ -1,108 +1,41 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
 
-extension OpenAI.API.VectorStores {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct FileBatches: FileBatches.Interface, Sendable {
-        public protocol Interface {
-            var files: OpenAI.API.VectorStores.FileBatches.Files { get }
-            func create(vectorStoreId: String, _ request: OpenAI.API.VectorStores.FileBatches.Request.Create) async throws(OpenAI.Failure) -> OpenAI.VectorStoreFileBatchObject
-            func get(vectorStoreId: String, batchId: String) async throws(OpenAI.Failure) -> OpenAI.VectorStoreFileBatchObject
-            func cancel(vectorStoreId: String, batchId: String) async throws(OpenAI.Failure) -> OpenAI.VectorStoreFileBatchObject
-        }
+extension OpenAI.Path.Organization.Project {
+    public struct RateLimit: Sendable {
+        package let contract: OpenAIContracts.API
+        package let projectId: String
+        package let rateLimitId: String
     }
 }
 
-extension OpenAI.API.VectorStores.FileBatches: HTTP.Interface {}
-
-extension OpenAI.API.VectorStores.FileBatches.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/vector_stores"
-        \.vectorStoreId
-        "file_batches"
-        HTTP.Body.json(OpenAI.API.VectorStores.FileBatches.Request.Create.self)
-    }
+extension OpenAI.Path.Organization.Project {
+    public func rateLimit(_ rateLimitId: String) -> OpenAI.Path.Organization.Project.RateLimit { .init(contract: contract, projectId: projectId, rateLimitId: rateLimitId) }
 }
 
-extension OpenAI.API.VectorStores.FileBatches.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/vector_stores"
-        \.vectorStoreId
-        "file_batches"
-        \.batchId
-    }
-}
-
-extension OpenAI.API.VectorStores.FileBatches.Cancel: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/vector_stores"
-        \.vectorStoreId
-        "file_batches"
-        \.batchId
-        "cancel"
-    }
-}
-
-extension OpenAI.API.VectorStores.FileBatches {
-    public enum Request {}
-}
-
-extension OpenAI.API.VectorStores.FileBatches.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var fileIds: [String]?
-        public var files: [OpenAI.CreateVectorStoreFileRequest]?
-        public var chunkingStrategy: OpenAI.ChunkingStrategyRequestParam?
-        public var attributes: [String: OpenAI.API.VectorStores.FileBatches.Request.Create.Attributes]?
-
-        public init(
-            fileIds: [String]? = nil,
-            files: [OpenAI.CreateVectorStoreFileRequest]? = nil,
-            chunkingStrategy: OpenAI.ChunkingStrategyRequestParam? = nil,
-            attributes: [String: OpenAI.API.VectorStores.FileBatches.Request.Create.Attributes]? = nil
-        ) {
-            self.fileIds = fileIds
-            self.files = files
-            self.chunkingStrategy = chunkingStrategy
-            self.attributes = attributes
-        }
-    }
-}
-
-extension OpenAI.API.VectorStores.FileBatches.Request.Create {
-    public enum Attributes: Hashable, Sendable, JSON.Coded {
-        indirect case text(String)
-        indirect case number(Double)
-        indirect case flag(Bool)
-        case other(JSON)
-        public static var coder: OpenAI.Alternatives<Self> {
-            .init(
-                read: { (json: JSON) throws(JSON.Error) in
-                    if json.isString { return .text(try String.coder.parse(json: json)) }
-                    if json.isNumber { return .number(try Double.coder.parse(json: json)) }
-                    if json.isBool { return .flag(try Bool.coder.parse(json: json)) }
-                    return .other(json)
-                },
-                write: { (value: Self) throws(JSON.Error) in
-                    switch value {
-                    case .text(let value): try String.coder.json(value)
-                    case .number(let value): try Double.coder.json(value)
-                    case .flag(let value): try Bool.coder.json(value)
-                    case .other(let value): value
-                    }
-                }
+extension OpenAI.Path.Organization.Project.RateLimit {
+    public func update(
+        maxRequestsPer1Minute: Int64? = nil,
+        maxTokensPer1Minute: Int64? = nil,
+        maxImagesPer1Minute: Int64? = nil,
+        maxAudioMegabytesPer1Minute: Int64? = nil,
+        maxRequestsPer1Day: Int64? = nil,
+        batch1DayMaxInputTokens: Int64? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ProjectRateLimit {
+        try await self.contract.organization.projects.rateLimits.update(
+            projectId: self.projectId,
+            rateLimitId: self.rateLimitId,
+            OpenAIContracts1.Organization.Projects.RateLimits.Request.Update(
+                maxRequestsPer1Minute: maxRequestsPer1Minute,
+                maxTokensPer1Minute: maxTokensPer1Minute,
+                maxImagesPer1Minute: maxImagesPer1Minute,
+                maxAudioMegabytesPer1Minute: maxAudioMegabytesPer1Minute,
+                maxRequestsPer1Day: maxRequestsPer1Day,
+                batch1DayMaxInputTokens: batch1DayMaxInputTokens
             )
-        }
+        )
     }
 }

@@ -1,51 +1,25 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
 
-extension OpenAI.API.Organization {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct TextWatermarking: TextWatermarking.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(OpenAI.Failure) -> OpenAI.OrganizationTextWatermarkingResource
-            func update(_ request: OpenAI.API.Organization.TextWatermarking.Request.Update) async throws(OpenAI.Failure) -> OpenAI.OrganizationTextWatermarkingResource
-        }
+extension OpenAI.Path.Organization {
+    public struct Group: Sendable {
+        package let contract: OpenAIContracts.API
+        package let groupId: String
     }
 }
 
-extension OpenAI.API.Organization.TextWatermarking: HTTP.Interface {}
-
-extension OpenAI.API.Organization.TextWatermarking.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/text_watermarking"
-    }
+extension OpenAI.Path.Organization {
+    public func group(_ groupId: String) -> OpenAI.Path.Organization.Group { .init(contract: contract, groupId: groupId) }
 }
 
-extension OpenAI.API.Organization.TextWatermarking.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/organization/text_watermarking"
-        HTTP.Body.json(OpenAI.API.Organization.TextWatermarking.Request.Update.self)
+extension OpenAI.Path.Organization.Group {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.GroupResponse { try await self.contract.organization.groups.get(groupId: self.groupId) }
+
+    public func update(name: String) async throws(OpenAI.Failure) -> OpenAI.GroupResourceWithSuccess {
+        try await self.contract.organization.groups.update(groupId: self.groupId, OpenAIContracts1.Organization.Groups.Request.Update(name: name))
     }
-}
 
-extension OpenAI.API.Organization.TextWatermarking {
-    public enum Request {}
-}
-
-extension OpenAI.API.Organization.TextWatermarking.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Update: Hashable, Sendable, JSON.Coded {
-        public var enabledModelIds: [String]?
-
-        public init(enabledModelIds: [String]? = nil) {
-            self.enabledModelIds = enabledModelIds
-        }
-    }
+    public func delete() async throws(OpenAI.Failure) -> OpenAI.GroupDeletedResource { try await self.contract.organization.groups.delete(groupId: self.groupId) }
 }

@@ -1,54 +1,52 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
+public import OpenAI_Contracts_2
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_4
 
-extension OpenAI.API.Videos {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Content: Content.Interface, Sendable {
-        public protocol Interface {
-            func get(videoId: String, _ query: OpenAI.API.Videos.Content.Request.GetQuery) async throws(OpenAI.Failure) -> String
-        }
+extension OpenAI.Path.Organization {
+    public struct WorkloadIdentityProvider: Sendable {
+        package let contract: OpenAIContracts.API
+        package let workloadIdentityProviderId: String
     }
 }
 
-extension OpenAI.API.Videos.Content: HTTP.Interface {}
-
-extension OpenAI.API.Videos.Content.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/videos"
-        \.videoId
-        "content"
-        HTTP.Query.form(OpenAI.API.Videos.Content.Request.GetQuery.self)
+extension OpenAI.Path.Organization {
+    public func workloadIdentityProvider(_ workloadIdentityProviderId: String) -> OpenAI.Path.Organization.WorkloadIdentityProvider {
+        .init(contract: contract, workloadIdentityProviderId: workloadIdentityProviderId)
     }
 }
 
-extension OpenAI.API.Videos.Content {
-    public enum Request {}
-}
-
-extension OpenAI.API.Videos.Content.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var variant: OpenAI.API.Videos.Content.Request.GetQuery.Variant?
-
-        public init(variant: OpenAI.API.Videos.Content.Request.GetQuery.Variant? = nil) {
-            self.variant = variant
-        }
+extension OpenAI.Path.Organization.WorkloadIdentityProvider {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.PlatformProvider {
+        try await self.contract.organization.workloadIdentityProviders.get(workloadIdentityProviderId: self.workloadIdentityProviderId)
     }
-}
 
-extension OpenAI.API.Videos.Content.Request.GetQuery {
-    public enum Variant: String, Hashable, Sendable, Form.Coded {
-        case video
-        case thumbnail
-        case spritesheet
+    public func update(
+        name: String? = nil,
+        issuer: String? = nil,
+        audience: String? = nil,
+        verification: OpenAIContracts2.Organization.WorkloadIdentityProviders.Request.Update.Verification? = nil,
+        description: String? = nil,
+        attributeTransformations: [OpenAI.TransformationParam]? = nil,
+        enabled: Bool? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.PlatformProvider {
+        try await self.contract.organization.workloadIdentityProviders.update(
+            workloadIdentityProviderId: self.workloadIdentityProviderId,
+            OpenAIContracts2.Organization.WorkloadIdentityProviders.Request.Update(
+                name: name,
+                issuer: issuer,
+                audience: audience,
+                verification: verification,
+                description: description,
+                attributeTransformations: attributeTransformations,
+                enabled: enabled
+            )
+        )
+    }
+
+    public func delete() async throws(OpenAI.Failure) -> OpenAI.PlatformProviderDeletedResource {
+        try await self.contract.organization.workloadIdentityProviders.delete(workloadIdentityProviderId: self.workloadIdentityProviderId)
     }
 }

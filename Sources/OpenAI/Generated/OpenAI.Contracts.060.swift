@@ -1,69 +1,32 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_3
+public import OpenAI_Types_4
 
-extension OpenAI.API.Organization.Projects {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct HostedToolPermissions: HostedToolPermissions.Interface, Sendable {
-        public protocol Interface {
-            func get(projectId: String) async throws(OpenAI.Failure) -> OpenAI.ProjectHostedToolPermissions
-            func update(projectId: String, _ request: OpenAI.API.Organization.Projects.HostedToolPermissions.Request.Update) async throws(OpenAI.Failure) -> OpenAI.ProjectHostedToolPermissions
-        }
+extension OpenAI.Path.Organization {
+    public struct SpendAlerts: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Organization.Projects.HostedToolPermissions: HTTP.Interface {}
+extension OpenAI.Path.Organization {
+    public var spendAlerts: OpenAI.Path.Organization.SpendAlerts { .init(contract: contract) }
+}
 
-extension OpenAI.API.Organization.Projects.HostedToolPermissions.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/projects"
-        \.projectId
-        "hosted_tool_permissions"
+extension OpenAI.Path.Organization.SpendAlerts {
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts1.Organization.SpendAlerts.Request.ListQuery.Order? = nil,
+        after: String? = nil,
+        before: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendAlertListResource {
+        try await self.contract.organization.spendAlerts.list(OpenAIContracts1.Organization.SpendAlerts.Request.ListQuery(limit: limit, order: order, after: after, before: before))
     }
-}
 
-extension OpenAI.API.Organization.Projects.HostedToolPermissions.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/organization/projects"
-        \.projectId
-        "hosted_tool_permissions"
-        HTTP.Body.json(OpenAI.API.Organization.Projects.HostedToolPermissions.Request.Update.self)
-    }
-}
-
-extension OpenAI.API.Organization.Projects.HostedToolPermissions {
-    public enum Request {}
-}
-
-extension OpenAI.API.Organization.Projects.HostedToolPermissions.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Update: Hashable, Sendable, JSON.Coded {
-        public var fileSearch: OpenAI.HostedToolPermissionUpdate?
-        public var webSearch: OpenAI.HostedToolPermissionUpdate?
-        public var imageGeneration: OpenAI.HostedToolPermissionUpdate?
-        public var mcp: OpenAI.HostedToolPermissionUpdate?
-        public var codeInterpreter: OpenAI.HostedToolPermissionUpdate?
-
-        public init(
-            fileSearch: OpenAI.HostedToolPermissionUpdate? = nil,
-            webSearch: OpenAI.HostedToolPermissionUpdate? = nil,
-            imageGeneration: OpenAI.HostedToolPermissionUpdate? = nil,
-            mcp: OpenAI.HostedToolPermissionUpdate? = nil,
-            codeInterpreter: OpenAI.HostedToolPermissionUpdate? = nil
-        ) {
-            self.fileSearch = fileSearch
-            self.webSearch = webSearch
-            self.imageGeneration = imageGeneration
-            self.mcp = mcp
-            self.codeInterpreter = codeInterpreter
-        }
+    public func create(thresholdAmount: Int64, notificationChannel: OpenAI.SpendAlertNotificationChannel) async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendAlert {
+        try await self.contract.organization.spendAlerts.create(OpenAIContracts1.Organization.SpendAlerts.Request.Create(thresholdAmount: thresholdAmount, notificationChannel: notificationChannel))
     }
 }

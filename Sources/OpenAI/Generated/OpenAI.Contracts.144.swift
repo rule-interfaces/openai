@@ -1,71 +1,62 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import OpenAI_Contracts_3
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
 
-extension OpenAI.API.Agents.Environments {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Files: Files.Interface, Sendable {
-        public protocol Interface {
-            func get(environmentId: String, _ query: OpenAI.API.Agents.Environments.Files.Request.GetQuery) async throws(OpenAI.Failure) -> OpenAI.EnvironmentFileListResource
-            func update(environmentId: String, _ request: OpenAI.HostedEnvironmentFileParam) async throws(OpenAI.Failure) -> OpenAI.EnvironmentFileResource
-        }
+extension OpenAI.Path.Realtime {
+    public struct Call: Sendable {
+        package let contract: OpenAIContracts.API
+        package let callId: String
     }
 }
 
-extension OpenAI.API.Agents.Environments.Files: HTTP.Interface {}
+extension OpenAI.Path.Realtime {
+    public func call(_ callId: String) -> OpenAI.Path.Realtime.Call { .init(contract: contract, callId: callId) }
+}
 
-extension OpenAI.API.Agents.Environments.Files.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/agents/environments"
-        \.environmentId
-        "files"
-        HTTP.Query.form(OpenAI.API.Agents.Environments.Files.Request.GetQuery.self)
+extension OpenAI.Path.Realtime.Call {
+    public func accept(
+        outputModalities: [OpenAIContracts3.Realtime.Calls.Request.Accept.OutputModalities]? = nil,
+        model: OpenAIContracts3.Realtime.Calls.Request.Accept.Model? = nil,
+        instructions: String? = nil,
+        audio: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio? = nil,
+        include: [String]? = nil,
+        tracing: OpenAIContracts3.Realtime.Calls.Request.Accept.Tracing? = nil,
+        tools: [OpenAIContracts3.Realtime.Calls.Request.Accept.Tools]? = nil,
+        toolChoice: OpenAIContracts3.Realtime.Calls.Request.Accept.ToolChoice? = nil,
+        parallelToolCalls: Bool? = nil,
+        reasoning: OpenAI.RealtimeReasoning? = nil,
+        maxOutputTokens: OpenAIContracts3.Realtime.Calls.Request.Accept.MaxOutputTokens? = nil,
+        truncation: OpenAI.RealtimeTruncation? = nil,
+        prompt: OpenAIContracts3.Realtime.Calls.Request.Accept.Prompt? = nil
+    ) async throws(OpenAI.Failure) {
+        try await self.contract.realtime.calls.accept(
+            callId: self.callId,
+            OpenAIContracts3.Realtime.Calls.Request.Accept(
+                outputModalities: outputModalities,
+                model: model,
+                instructions: instructions,
+                audio: audio,
+                include: include,
+                tracing: tracing,
+                tools: tools,
+                toolChoice: toolChoice,
+                parallelToolCalls: parallelToolCalls,
+                reasoning: reasoning,
+                maxOutputTokens: maxOutputTokens,
+                truncation: truncation,
+                prompt: prompt
+            )
+        )
     }
-}
 
-extension OpenAI.API.Agents.Environments.Files.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/agents/environments"
-        \.environmentId
-        "files"
-        HTTP.Body.json(OpenAI.HostedEnvironmentFileParam.self)
+    public func hangup() async throws(OpenAI.Failure) { try await self.contract.realtime.calls.hangup(callId: self.callId) }
+
+    public func refer(targetUri: String) async throws(OpenAI.Failure) {
+        try await self.contract.realtime.calls.refer(callId: self.callId, OpenAIContracts3.Realtime.Calls.Request.Refer(targetUri: targetUri))
     }
-}
 
-extension OpenAI.API.Agents.Environments.Files {
-    public enum Request {}
-}
-
-extension OpenAI.API.Agents.Environments.Files.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var path: String?
-        public var limit: Int64?
-        public var order: OpenAI.API.Agents.Environments.Files.Request.GetQuery.Order?
-        public var page: String?
-
-        public init(path: String? = nil, limit: Int64? = nil, order: OpenAI.API.Agents.Environments.Files.Request.GetQuery.Order? = nil, page: String? = nil) {
-            self.path = path
-            self.limit = limit
-            self.order = order
-            self.page = page
-        }
-    }
-}
-
-extension OpenAI.API.Agents.Environments.Files.Request.GetQuery {
-    public enum Order: String, Hashable, Sendable, Form.Coded {
-        case asc
-        case desc
+    public func reject(statusCode: Int64? = nil) async throws(OpenAI.Failure) {
+        try await self.contract.realtime.calls.reject(callId: self.callId, OpenAIContracts3.Realtime.Calls.Request.Reject(statusCode: statusCode))
     }
 }

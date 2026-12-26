@@ -1,89 +1,38 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import OpenAI_Contracts_2
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_3
 
-extension OpenAI.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Conversations: Conversations.Interface, Sendable {
-        public protocol Interface {
-            var items: OpenAI.API.Conversations.Items { get }
-            func create(_ request: OpenAI.API.Conversations.Request.Create) async throws(OpenAI.Failure) -> OpenAI.ConversationResource
-            func get(conversationId: String) async throws(OpenAI.Failure) -> OpenAI.ConversationResource
-            func update(conversationId: String, _ request: OpenAI.API.Conversations.Request.Update) async throws(OpenAI.Failure) -> OpenAI.ConversationResource
-            func delete(conversationId: String) async throws(OpenAI.Failure) -> OpenAI.DeletedConversationResource
-        }
+extension OpenAI.Path {
+    public struct Containers: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Conversations: HTTP.Interface {}
+extension OpenAI.Path {
+    public var containers: OpenAI.Path.Containers { .init(contract: contract) }
+}
 
-extension OpenAI.API.Conversations.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/conversations"
-        HTTP.Body.json(OpenAI.API.Conversations.Request.Create.self)
+extension OpenAI.Path.Containers {
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts2.Containers.Request.ListQuery.Order? = nil,
+        after: String? = nil,
+        name: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ContainerListResource {
+        try await self.contract.containers.list(OpenAIContracts2.Containers.Request.ListQuery(limit: limit, order: order, after: after, name: name))
     }
-}
 
-extension OpenAI.API.Conversations.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/conversations"
-        \.conversationId
-    }
-}
-
-extension OpenAI.API.Conversations.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/conversations"
-        \.conversationId
-        HTTP.Body.json(OpenAI.API.Conversations.Request.Update.self)
-    }
-}
-
-extension OpenAI.API.Conversations.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v1/conversations"
-        \.conversationId
-    }
-}
-
-extension OpenAI.API.Conversations {
-    public enum Request {}
-}
-
-extension OpenAI.API.Conversations.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var metadata: [String: String]?
-        public var safetyIdentifier: String?
-        public var items: [OpenAI.ConversationInputItem]?
-
-        public init(metadata: [String: String]? = nil, safetyIdentifier: String? = nil, items: [OpenAI.ConversationInputItem]? = nil) {
-            self.metadata = metadata
-            self.safetyIdentifier = safetyIdentifier
-            self.items = items
-        }
-    }
-}
-
-extension OpenAI.API.Conversations.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Update: Hashable, Sendable, JSON.Coded {
-        public var metadata: [String: String]?
-
-        public init(metadata: [String: String]? = nil) {
-            self.metadata = metadata
-        }
+    public func create(
+        name: String,
+        fileIds: [String]? = nil,
+        expiresAfter: OpenAIContracts2.Containers.Request.Create.ExpiresAfter? = nil,
+        skills: [OpenAIContracts2.Containers.Request.Create.Skills]? = nil,
+        memoryLimit: OpenAIContracts2.Containers.Request.Create.MemoryLimit? = nil,
+        networkPolicy: OpenAIContracts2.Containers.Request.Create.NetworkPolicy? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ContainerResource {
+        try await self.contract.containers.create(
+            OpenAIContracts2.Containers.Request.Create(name: name, fileIds: fileIds, expiresAfter: expiresAfter, skills: skills, memoryLimit: memoryLimit, networkPolicy: networkPolicy)
+        )
     }
 }

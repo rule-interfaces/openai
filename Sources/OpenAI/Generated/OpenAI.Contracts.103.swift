@@ -1,76 +1,31 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_4
 
-extension OpenAI.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Organization: Organization.Interface, Sendable {
-        public protocol Interface {
-            var adminApiKeys: OpenAI.API.Organization.AdminApiKeys { get }
-            var auditLogs: OpenAI.API.Organization.AuditLogs { get }
-            var certificates: OpenAI.API.Organization.Certificates { get }
-            var costs: OpenAI.API.Organization.Costs { get }
-            var dataRetention: OpenAI.API.Organization.DataRetention { get }
-            var groups: OpenAI.API.Organization.Groups { get }
-            var invites: OpenAI.API.Organization.Invites { get }
-            var projects: OpenAI.API.Organization.Projects { get }
-            var roles: OpenAI.API.Organization.Roles { get }
-            var spendAlerts: OpenAI.API.Organization.SpendAlerts { get }
-            var usage: OpenAI.API.Organization.Usage { get }
-            var users: OpenAI.API.Organization.Users { get }
-            var externalKeys: OpenAI.API.Organization.ExternalKeys { get }
-            var textWatermarking: OpenAI.API.Organization.TextWatermarking { get }
-            var serviceTierSettings: OpenAI.API.Organization.ServiceTierSettings { get }
-            var apiKeySettings: OpenAI.API.Organization.ApiKeySettings { get }
-            var workloadIdentityProviders: OpenAI.API.Organization.WorkloadIdentityProviders { get }
-            var externalStorage: OpenAI.API.Organization.ExternalStorage { get }
-            var spendLimit: OpenAI.API.Organization.SpendLimit { get }
-            var apiKeyExpiryPolicy: OpenAI.API.Organization.ApiKeyExpiryPolicy { get }
-            var health: OpenAI.API.Organization.Health { get }
-            var webhookEndpoints: OpenAI.API.Organization.WebhookEndpoints { get }
-            var webhookEventTypes: OpenAI.API.Organization.WebhookEventTypes { get }
-            func get() async throws(OpenAI.Failure) -> OpenAI.TypedOrganizationResource
-            func update(_ request: OpenAI.API.Organization.Request.Update) async throws(OpenAI.Failure) -> OpenAI.TypedOrganizationResource
-        }
+extension OpenAI.Path.Organization.Project {
+    public struct Groups: Sendable {
+        package let contract: OpenAIContracts.API
+        package let projectId: String
     }
 }
 
-extension OpenAI.API.Organization: HTTP.Interface {}
+extension OpenAI.Path.Organization.Project {
+    public var groups: OpenAI.Path.Organization.Project.Groups { .init(contract: contract, projectId: projectId) }
+}
 
-extension OpenAI.API.Organization.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization"
+extension OpenAI.Path.Organization.Project.Groups {
+    public func list(
+        limit: Int64? = nil,
+        after: String? = nil,
+        order: OpenAIContracts1.Organization.Projects.Groups.Request.ListQuery.Order? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ProjectGroupListResource {
+        try await self.contract.organization.projects.groups.list(projectId: self.projectId, OpenAIContracts1.Organization.Projects.Groups.Request.ListQuery(limit: limit, after: after, order: order))
     }
-}
 
-extension OpenAI.API.Organization.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/organization"
-        HTTP.Body.json(OpenAI.API.Organization.Request.Update.self)
-    }
-}
-
-extension OpenAI.API.Organization {
-    public enum Request {}
-}
-
-extension OpenAI.API.Organization.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Update: Hashable, Sendable, JSON.Coded {
-        public var title: String?
-        public var description: String?
-
-        public init(title: String? = nil, description: String? = nil) {
-            self.title = title
-            self.description = description
-        }
+    public func create(groupId: String, role: String) async throws(OpenAI.Failure) -> OpenAI.ProjectGroup {
+        try await self.contract.organization.projects.groups.create(projectId: self.projectId, OpenAIContracts1.Organization.Projects.Groups.Request.Create(groupId: groupId, role: role))
     }
 }

@@ -1,25 +1,26 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
 
-extension OpenAI.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct WebhookEventTypes: WebhookEventTypes.Interface, Sendable {
-        public protocol Interface {
-            func list() async throws(OpenAI.Failure) -> OpenAI.WebhookEventTypeListResource
-        }
+extension OpenAI.Path.Agents {
+    public struct Automations: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.WebhookEventTypes: HTTP.Interface {}
+extension OpenAI.Path.Agents {
+    public var automations: OpenAI.Path.Agents.Automations { .init(contract: contract) }
+}
 
-extension OpenAI.API.WebhookEventTypes.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/webhook_event_types"
+extension OpenAI.Path.Agents.Automations {
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts4.Agents.Automations.Request.ListQuery.Order? = nil,
+        after: String? = nil,
+        sessionId: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAIContracts4.Agents.Automations.Reply.List {
+        try await self.contract.agents.automations.list(OpenAIContracts4.Agents.Automations.Request.ListQuery(limit: limit, order: order, after: after, sessionId: sessionId))
     }
+
+    public func create(_ request: OpenAI.CreateAutomationParams) async throws(OpenAI.Failure) -> OpenAI.AutomationResource { try await self.contract.agents.automations.create(request) }
 }

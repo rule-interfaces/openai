@@ -47,16 +47,11 @@ extension OpenAI.ErrorDetail.Test.Unit {
         #expect(response.status == .init(401))
     }
 
-    @Test(.timeLimit(.minutes(1)))
-    func `an unreachable server and an unreadable answer are told apart`() async {
+    @Test
+    func `an unreachable server and an unreadable answer are told apart`() {
         struct Offline: Swift.Error {}
         #expect(OpenAI.Failure.unreachable(Offline()) == .unreachable)
         #expect(OpenAI.Failure.unreadable(.malformed) == .unreadable)
-
-        let broken = AsyncThrowingStream<[Byte], any Swift.Error> { $0.finish(throwing: Offline()) }
-        await #expect(throws: OpenAI.Failure.unreachable) {
-            for try await _ in OpenAI.Streams.Chunks(broken) {}
-        }
     }
 }
 

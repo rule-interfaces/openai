@@ -1,90 +1,26 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import OpenAI_Contracts_2
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_4
 
-extension OpenAI.API.Organization.Usage {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Embeddings: Embeddings.Interface, Sendable {
-        public protocol Interface {
-            func get(_ query: OpenAI.API.Organization.Usage.Embeddings.Request.GetQuery) async throws(OpenAI.Failure) -> OpenAI.UsageResponse
-        }
+extension OpenAI.Path.Organization {
+    public struct SpendLimit: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Organization.Usage.Embeddings: HTTP.Interface {}
-
-extension OpenAI.API.Organization.Usage.Embeddings.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/usage/embeddings"
-        HTTP.Query.form(OpenAI.API.Organization.Usage.Embeddings.Request.GetQuery.self)
-    }
+extension OpenAI.Path.Organization {
+    public var spendLimit: OpenAI.Path.Organization.SpendLimit { .init(contract: contract) }
 }
 
-extension OpenAI.API.Organization.Usage.Embeddings {
-    public enum Request {}
-}
+extension OpenAI.Path.Organization.SpendLimit {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendLimitResource { try await self.contract.organization.spendLimit.get() }
 
-extension OpenAI.API.Organization.Usage.Embeddings.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var startTime: Int64
-        public var endTime: Int64?
-        public var bucketWidth: OpenAI.API.Organization.Usage.Embeddings.Request.GetQuery.BucketWidth?
-        public var projectIds: [String]?
-        public var userIds: [String]?
-        public var apiKeyIds: [String]?
-        public var models: [String]?
-        public var groupBy: [OpenAI.API.Organization.Usage.Embeddings.Request.GetQuery.GroupBy]?
-        public var limit: Int64?
-        public var page: String?
-
-        public init(
-            startTime: Int64,
-            endTime: Int64? = nil,
-            bucketWidth: OpenAI.API.Organization.Usage.Embeddings.Request.GetQuery.BucketWidth? = nil,
-            projectIds: [String]? = nil,
-            userIds: [String]? = nil,
-            apiKeyIds: [String]? = nil,
-            models: [String]? = nil,
-            groupBy: [OpenAI.API.Organization.Usage.Embeddings.Request.GetQuery.GroupBy]? = nil,
-            limit: Int64? = nil,
-            page: String? = nil
-        ) {
-            self.startTime = startTime
-            self.endTime = endTime
-            self.bucketWidth = bucketWidth
-            self.projectIds = projectIds
-            self.userIds = userIds
-            self.apiKeyIds = apiKeyIds
-            self.models = models
-            self.groupBy = groupBy
-            self.limit = limit
-            self.page = page
-        }
+    public func update(thresholdAmount: Int64, notificationChannel: OpenAI.SpendLimitEmailNotificationChannelParams? = nil) async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendLimitResource {
+        try await self.contract.organization.spendLimit.update(OpenAIContracts2.Organization.SpendLimit.Request.Update(thresholdAmount: thresholdAmount, notificationChannel: notificationChannel))
     }
-}
 
-extension OpenAI.API.Organization.Usage.Embeddings.Request.GetQuery {
-    public enum BucketWidth: String, Hashable, Sendable, Form.Coded {
-        case _1M = "1m"
-        case _1H = "1h"
-        case _1D = "1d"
-    }
-}
-
-extension OpenAI.API.Organization.Usage.Embeddings.Request.GetQuery {
-    public enum GroupBy: String, Hashable, Sendable, Form.Coded {
-        case projectId = "project_id"
-        case userId = "user_id"
-        case apiKeyId = "api_key_id"
-        case model
-    }
+    public func delete() async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendLimitDeletedResource { try await self.contract.organization.spendLimit.delete() }
 }

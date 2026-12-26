@@ -1,38 +1,30 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_3
 
-extension OpenAI.API.Safety {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Alerts: Alerts.Interface, Sendable {
-        public protocol Interface {
-            func get(id: String) async throws(OpenAI.Failure) -> OpenAI.SafetyAlertResource
-        }
+extension OpenAI.Path.Organization {
+    public struct Alert: Sendable {
+        package let contract: OpenAIContracts.API
+        package let alertId: String
     }
 }
 
-extension OpenAI.API.Safety.Alerts: HTTP.Interface {}
-
-extension OpenAI.API.Safety.Alerts.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/safety/alerts"
-        \.id
-    }
+extension OpenAI.Path.Organization {
+    public func alert(_ alertId: String) -> OpenAI.Path.Organization.Alert { .init(contract: contract, alertId: alertId) }
 }
 
-extension OpenAI.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Safety: Safety.Interface, Sendable {
-        public protocol Interface {
-            var casesValue: OpenAI.API.Safety.CasesValue { get }
-            var alerts: OpenAI.API.Safety.Alerts { get }
-        }
-    }
-}
+extension OpenAI.Path.Organization.Alert {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendAlert { try await self.contract.organization.spendAlerts.get(alertId: self.alertId) }
 
-extension OpenAI.API.Safety: HTTP.Interface {}
+    public func update(thresholdAmount: Int64, notificationChannel: OpenAI.SpendAlertNotificationChannel) async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendAlert {
+        try await self.contract.organization.spendAlerts.update(
+            alertId: self.alertId,
+            OpenAIContracts1.Organization.SpendAlerts.Request.Update(thresholdAmount: thresholdAmount, notificationChannel: notificationChannel)
+        )
+    }
+
+    public func delete() async throws(OpenAI.Failure) -> OpenAI.OrganizationSpendAlertDeletedResource { try await self.contract.organization.spendAlerts.delete(alertId: self.alertId) }
+}

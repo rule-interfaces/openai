@@ -1,33 +1,31 @@
-public import Byte
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_Reply
-import IETF_RFC_9110
-public import Interface
+public import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_2
+public import OpenAI_Types_5
 
-extension OpenAI.API.Agents.Sessions.Artifacts {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Content: Content.Interface, Sendable {
-        public protocol Interface {
-            func get(sessionId: String, artifactId: String) async throws(OpenAI.Failure) -> [Byte]
-        }
+extension OpenAI.Path {
+    public struct Videos: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Agents.Sessions.Artifacts.Content: HTTP.Interface {}
+extension OpenAI.Path {
+    public var videos: OpenAI.Path.Videos { .init(contract: contract) }
+}
 
-extension OpenAI.API.Agents.Sessions.Artifacts.Content.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/agents/sessions"
-        \.sessionId
-        "artifacts"
-        \.artifactId
-        "content"
+extension OpenAI.Path.Videos {
+    public func list(limit: Int64? = nil, order: OpenAIContracts4.Videos.Request.ListQuery.Order? = nil, after: String? = nil) async throws(OpenAI.Failure) -> OpenAI.VideoListResource {
+        try await self.contract.videos.list(OpenAIContracts4.Videos.Request.ListQuery(limit: limit, order: order, after: after))
     }
 
-    public static var reply: HTTP.Reply.Answer<HTTP.Reply.Octets, OpenAI.Failure.Refusal> {
-        .init(HTTP.Reply.Octets(), or: OpenAI.Failure.refusal)
+    public func create(
+        prompt: String,
+        model: OpenAI.VideoModel? = nil,
+        inputReference: OpenAI.ImageRefParam2? = nil,
+        seconds: OpenAIContracts4.Videos.Request.Create.Seconds? = nil,
+        size: OpenAIContracts4.Videos.Request.Create.Size? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.VideoResource {
+        try await self.contract.videos.create(OpenAIContracts4.Videos.Request.Create(prompt: prompt, model: model, inputReference: inputReference, seconds: seconds, size: size))
     }
 }

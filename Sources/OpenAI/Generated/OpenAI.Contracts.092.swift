@@ -1,101 +1,31 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+public import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_3
+public import OpenAI_Types_4
 
-extension OpenAI.API.Organization {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct ServiceTierSettings: ServiceTierSettings.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(OpenAI.Failure) -> OpenAI.OrganizationServiceTierSettingsResource
-            func update(_ request: OpenAI.API.Organization.ServiceTierSettings.Request.Update) async throws(OpenAI.Failure) -> OpenAI.OrganizationServiceTierSettingsResource
-        }
+extension OpenAI.Path.Organization.Group {
+    public struct Roles: Sendable {
+        package let contract: OpenAIContracts.API
+        package let groupId: String
     }
 }
 
-extension OpenAI.API.Organization.ServiceTierSettings: HTTP.Interface {}
+extension OpenAI.Path.Organization.Group {
+    public var roles: OpenAI.Path.Organization.Group.Roles { .init(contract: contract, groupId: groupId) }
+}
 
-extension OpenAI.API.Organization.ServiceTierSettings.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/service_tier_settings"
+extension OpenAI.Path.Organization.Group.Roles {
+    public func list(
+        limit: Int64? = nil,
+        after: String? = nil,
+        order: OpenAIContracts1.Organization.Groups.Roles.Request.ListQuery.Order? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.RoleListResource {
+        try await self.contract.organization.groups.roles.list(groupId: self.groupId, OpenAIContracts1.Organization.Groups.Roles.Request.ListQuery(limit: limit, after: after, order: order))
     }
-}
 
-extension OpenAI.API.Organization.ServiceTierSettings.Update: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/organization/service_tier_settings"
-        HTTP.Body.json(OpenAI.API.Organization.ServiceTierSettings.Request.Update.self)
-    }
-}
-
-extension OpenAI.API.Organization.ServiceTierSettings {
-    public enum Request {}
-}
-
-extension OpenAI.API.Organization.ServiceTierSettings.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Update: Hashable, Sendable, JSON.Coded {
-        public var enabledTiers: OpenAI.API.Organization.ServiceTierSettings.Request.Update.EnabledTiers
-
-        public init(enabledTiers: OpenAI.API.Organization.ServiceTierSettings.Request.Update.EnabledTiers) {
-            self.enabledTiers = enabledTiers
-        }
-    }
-}
-
-extension OpenAI.API.Organization.ServiceTierSettings.Request.Update.EnabledTiers {
-    public enum List: Hashable, Sendable, JSON.Coded, RawRepresentable {
-        case flex
-        case fast
-        case ultrafast
-        case other(String)
-        public init(rawValue: String) {
-            self =
-                switch rawValue {
-                case "flex": .flex
-                case "fast": .fast
-                case "ultrafast": .ultrafast
-                default: .other(rawValue)
-                }
-        }
-        public var rawValue: String {
-            switch self {
-            case .flex: "flex"
-            case .fast: "fast"
-            case .ultrafast: "ultrafast"
-            case .other(let value): value
-            }
-        }
-    }
-}
-
-extension OpenAI.API.Organization.ServiceTierSettings.Request.Update {
-    public enum EnabledTiers: Hashable, Sendable, JSON.Coded {
-        indirect case all(String)
-        indirect case list([OpenAI.API.Organization.ServiceTierSettings.Request.Update.EnabledTiers.List])
-        case other(JSON)
-        public static var coder: OpenAI.Alternatives<Self> {
-            .init(
-                read: { (json: JSON) throws(JSON.Error) in
-                    if json.isString && [.string("all")].contains(json) { return .all(try String.coder.parse(json: json)) }
-                    if json.isArray { return .list(try JSON.Array(OpenAI.API.Organization.ServiceTierSettings.Request.Update.EnabledTiers.List.coder).parse(json: json)) }
-                    return .other(json)
-                },
-                write: { (value: Self) throws(JSON.Error) in
-                    switch value {
-                    case .all(let value): try String.coder.json(value)
-                    case .list(let value): try JSON.Array(OpenAI.API.Organization.ServiceTierSettings.Request.Update.EnabledTiers.List.coder).json(value)
-                    case .other(let value): value
-                    }
-                }
-            )
-        }
+    public func create(roleId: String) async throws(OpenAI.Failure) -> OpenAI.GroupRoleAssignment {
+        try await self.contract.organization.groups.roles.create(groupId: self.groupId, OpenAIContracts1.Organization.Groups.Roles.Request.Create(roleId: roleId))
     }
 }

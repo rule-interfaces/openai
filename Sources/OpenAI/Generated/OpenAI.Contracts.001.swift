@@ -1,285 +1,177 @@
-import Coder_Macros
-public import Form
-public import Form_Macros
 public import HTTP
-public import HTTP_Router
-public import HTTP_Router_Form
 public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
 public import Interface
-public import JSON
-public import JSON_Macros
+public import OpenAI_Contracts_2
+public import OpenAI_Contracts_3
+public import OpenAI_Contracts_4
+public import OpenAI_Contracts_5
 
-extension OpenAI.API.Responses {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Compact: Compact.Interface, Sendable {
+extension OpenAIContracts {
+    @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
+    public struct API: API.Interface, Sendable {
         public protocol Interface {
-            func createBeta(
-                _ headers: OpenAI.API.Responses.Compact.Request.CreateBetaHeaders,
-                _ request: OpenAI.API.Responses.Compact.Request.CreateBeta
-            ) async throws(OpenAI.Failure) -> OpenAI.BetaCompactResource
-            func create(_ request: OpenAI.API.Responses.Compact.Request.Create) async throws(OpenAI.Failure) -> OpenAI.CompactResource
+            var responses: OpenAIContracts2.Responses { get }
+            var assistants: OpenAIContracts2.Assistants { get }
+            var audio: OpenAIContracts2.Audio { get }
+            var batches: OpenAIContracts2.Batches { get }
+            var chat: OpenAIContracts2.Chat { get }
+            var completions: OpenAIContracts2.Completions { get }
+            var containers: OpenAIContracts2.Containers { get }
+            var conversations: OpenAIContracts2.Conversations { get }
+            var embeddings: OpenAIContracts2.Embeddings { get }
+            var evals: OpenAIContracts3.Evals { get }
+            var files: OpenAIContracts3.Files { get }
+            var fineTuning: OpenAIContracts3.FineTuning { get }
+            var images: OpenAIContracts3.Images { get }
+            var live: OpenAIContracts3.Live { get }
+            var models: OpenAIContracts3.Models { get }
+            var moderations: OpenAIContracts3.Moderations { get }
+            var organization: OpenAIContracts5.Organization { get }
+            var projects: OpenAIContracts3.Projects { get }
+            var realtime: OpenAIContracts3.Realtime { get }
+            var threads: OpenAIContracts3.Threads { get }
+            var uploads: OpenAIContracts3.Uploads { get }
+            var vectorStores: OpenAIContracts3.VectorStores { get }
+            var safety: OpenAIContracts4.Safety { get }
+            var contentProvenanceChecks: OpenAIContracts4.ContentProvenanceChecks { get }
+            var videos: OpenAIContracts4.Videos { get }
+            var skills: OpenAIContracts4.Skills { get }
+            var chatkit: OpenAIContracts4.Chatkit { get }
+            var decisions: OpenAIContracts4.Decisions { get }
+            var agents: OpenAIContracts4.Agents { get }
+            var vaults: OpenAIContracts4.Vaults { get }
+            var webhookEndpoints: OpenAIContracts4.WebhookEndpoints { get }
+            var webhookEventTypes: OpenAIContracts4.WebhookEventTypes { get }
         }
     }
 }
 
-extension OpenAI.API.Responses.Compact: HTTP.Interface {}
+extension OpenAIContracts.API: HTTP.Interface {}
 
-extension OpenAI.API.Responses.Compact.CreateBeta: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/responses/compact"
-        HTTP.Query.Pair("beta", "true")
-        HTTP.Header.record(OpenAI.API.Responses.Compact.Request.CreateBetaHeaders.self)
-        HTTP.Body.json(OpenAI.API.Responses.Compact.Request.CreateBeta.self)
-    }
+extension OpenAIContracts.API {
+    public typealias Responses = OpenAIContracts2.Responses
 }
 
-extension OpenAI.API.Responses.Compact.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/responses/compact"
-        HTTP.Body.json(OpenAI.API.Responses.Compact.Request.Create.self)
-    }
+extension OpenAIContracts.API {
+    public typealias Assistants = OpenAIContracts2.Assistants
 }
 
-extension OpenAI.API.Responses.Compact {
-    public enum Request {}
+extension OpenAIContracts.API {
+    public typealias Audio = OpenAIContracts2.Audio
 }
 
-extension OpenAI.API.Responses.Compact.Request {
-    public struct CreateBetaHeaders: Hashable, Sendable, HTTP.Header.Record {
-        public var openaiBeta: [String]?
-
-        public init(openaiBeta: [String]? = nil) {
-            self.openaiBeta = openaiBeta
-        }
-
-        public static var names: [String] { ["openai-beta"] }
-        public static var lists: [String] { ["openai-beta"] }
-        public static var prefixes: [String] { [] }
-
-        public init(values: Values, prefixed: [String: [String: String]]) {
-            self.init(openaiBeta: values.openaiBeta)
-        }
-
-        public var values: Values { .init(openaiBeta: openaiBeta) }
-
-        public var prefixed: [String: [String: String]] { [:] }
-
-        @Form(keys: .snake, arrays: .repeated)
-        public struct Values: Hashable, Sendable, Form.Coded {
-            @Named("openai-beta")
-            public var openaiBeta: [String]?
-
-            public init(openaiBeta: [String]? = nil) {
-                self.openaiBeta = openaiBeta
-            }
-        }
-    }
+extension OpenAIContracts.API {
+    public typealias Batches = OpenAIContracts2.Batches
 }
 
-extension OpenAI.API.Responses.Compact.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct CreateBeta: Hashable, Sendable, JSON.Coded {
-        public var model: OpenAI.BetaModelIdsCompaction?
-        public var input: OpenAI.BetaInputParam?
-        public var previousResponseId: String?
-        public var instructions: String?
-        public var safetyIdentifier: String?
-        public var tools: [OpenAI.BetaTool]?
-        public var reasoning: OpenAI.BetaReasoning?
-        public var image: OpenAI.BetaImageOptionsParam?
-        public var promptCacheKey: String?
-        public var promptCacheRetention: OpenAI.API.Responses.Compact.Request.CreateBeta.PromptCacheRetention?
-        public var promptCacheOptions: OpenAI.BetaPromptCacheOptionsParam?
-        public var serviceTier: OpenAI.API.Responses.Compact.Request.CreateBeta.ServiceTier?
-
-        public init(
-            model: OpenAI.BetaModelIdsCompaction? = nil,
-            input: OpenAI.BetaInputParam? = nil,
-            previousResponseId: String? = nil,
-            instructions: String? = nil,
-            safetyIdentifier: String? = nil,
-            tools: [OpenAI.BetaTool]? = nil,
-            reasoning: OpenAI.BetaReasoning? = nil,
-            image: OpenAI.BetaImageOptionsParam? = nil,
-            promptCacheKey: String? = nil,
-            promptCacheRetention: OpenAI.API.Responses.Compact.Request.CreateBeta.PromptCacheRetention? = nil,
-            promptCacheOptions: OpenAI.BetaPromptCacheOptionsParam? = nil,
-            serviceTier: OpenAI.API.Responses.Compact.Request.CreateBeta.ServiceTier? = nil
-        ) {
-            self.model = model
-            self.input = input
-            self.previousResponseId = previousResponseId
-            self.instructions = instructions
-            self.safetyIdentifier = safetyIdentifier
-            self.tools = tools
-            self.reasoning = reasoning
-            self.image = image
-            self.promptCacheKey = promptCacheKey
-            self.promptCacheRetention = promptCacheRetention
-            self.promptCacheOptions = promptCacheOptions
-            self.serviceTier = serviceTier
-        }
-    }
+extension OpenAIContracts.API {
+    public typealias Chat = OpenAIContracts2.Chat
 }
 
-extension OpenAI.API.Responses.Compact.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var model: OpenAI.ModelIdsCompaction?
-        public var input: OpenAI.InputParam?
-        public var previousResponseId: String?
-        public var instructions: String?
-        public var safetyIdentifier: String?
-        public var tools: [OpenAI.Tool]?
-        public var reasoning: OpenAI.Reasoning?
-        public var image: OpenAI.ImageOptionsParam?
-        public var promptCacheKey: String?
-        public var promptCacheRetention: OpenAI.API.Responses.Compact.Request.Create.PromptCacheRetention?
-        public var promptCacheOptions: OpenAI.PromptCacheOptionsParam?
-        public var serviceTier: OpenAI.API.Responses.Compact.Request.Create.ServiceTier?
-
-        public init(
-            model: OpenAI.ModelIdsCompaction? = nil,
-            input: OpenAI.InputParam? = nil,
-            previousResponseId: String? = nil,
-            instructions: String? = nil,
-            safetyIdentifier: String? = nil,
-            tools: [OpenAI.Tool]? = nil,
-            reasoning: OpenAI.Reasoning? = nil,
-            image: OpenAI.ImageOptionsParam? = nil,
-            promptCacheKey: String? = nil,
-            promptCacheRetention: OpenAI.API.Responses.Compact.Request.Create.PromptCacheRetention? = nil,
-            promptCacheOptions: OpenAI.PromptCacheOptionsParam? = nil,
-            serviceTier: OpenAI.API.Responses.Compact.Request.Create.ServiceTier? = nil
-        ) {
-            self.model = model
-            self.input = input
-            self.previousResponseId = previousResponseId
-            self.instructions = instructions
-            self.safetyIdentifier = safetyIdentifier
-            self.tools = tools
-            self.reasoning = reasoning
-            self.image = image
-            self.promptCacheKey = promptCacheKey
-            self.promptCacheRetention = promptCacheRetention
-            self.promptCacheOptions = promptCacheOptions
-            self.serviceTier = serviceTier
-        }
-    }
+extension OpenAIContracts.API {
+    public typealias Completions = OpenAIContracts2.Completions
 }
 
-extension OpenAI.API.Responses.Compact.Request.CreateBeta {
-    public enum PromptCacheRetention: Hashable, Sendable, JSON.Coded, RawRepresentable {
-        case inMemory
-        case _24H
-        case other(String)
-        public init(rawValue: String) {
-            self =
-                switch rawValue {
-                case "in_memory": .inMemory
-                case "24h": ._24H
-                default: .other(rawValue)
-                }
-        }
-        public var rawValue: String {
-            switch self {
-            case .inMemory: "in_memory"
-            case ._24H: "24h"
-            case .other(let value): value
-            }
-        }
-    }
+extension OpenAIContracts.API {
+    public typealias Containers = OpenAIContracts2.Containers
 }
 
-extension OpenAI.API.Responses.Compact.Request.CreateBeta {
-    public enum ServiceTier: Hashable, Sendable, JSON.Coded, RawRepresentable {
-        case auto
-        case `default`
-        case fast
-        case flex
-        case priority
-        case other(String)
-        public init(rawValue: String) {
-            self =
-                switch rawValue {
-                case "auto": .auto
-                case "default": .`default`
-                case "fast": .fast
-                case "flex": .flex
-                case "priority": .priority
-                default: .other(rawValue)
-                }
-        }
-        public var rawValue: String {
-            switch self {
-            case .auto: "auto"
-            case .`default`: "default"
-            case .fast: "fast"
-            case .flex: "flex"
-            case .priority: "priority"
-            case .other(let value): value
-            }
-        }
-    }
+extension OpenAIContracts.API {
+    public typealias Conversations = OpenAIContracts2.Conversations
 }
 
-extension OpenAI.API.Responses.Compact.Request.Create {
-    public enum PromptCacheRetention: Hashable, Sendable, JSON.Coded, RawRepresentable {
-        case inMemory
-        case _24H
-        case other(String)
-        public init(rawValue: String) {
-            self =
-                switch rawValue {
-                case "in_memory": .inMemory
-                case "24h": ._24H
-                default: .other(rawValue)
-                }
-        }
-        public var rawValue: String {
-            switch self {
-            case .inMemory: "in_memory"
-            case ._24H: "24h"
-            case .other(let value): value
-            }
-        }
-    }
+extension OpenAIContracts.API {
+    public typealias Embeddings = OpenAIContracts2.Embeddings
 }
 
-extension OpenAI.API.Responses.Compact.Request.Create {
-    public enum ServiceTier: Hashable, Sendable, JSON.Coded, RawRepresentable {
-        case auto
-        case `default`
-        case fast
-        case flex
-        case priority
-        case other(String)
-        public init(rawValue: String) {
-            self =
-                switch rawValue {
-                case "auto": .auto
-                case "default": .`default`
-                case "fast": .fast
-                case "flex": .flex
-                case "priority": .priority
-                default: .other(rawValue)
-                }
-        }
-        public var rawValue: String {
-            switch self {
-            case .auto: "auto"
-            case .`default`: "default"
-            case .fast: "fast"
-            case .flex: "flex"
-            case .priority: "priority"
-            case .other(let value): value
-            }
-        }
-    }
+extension OpenAIContracts.API {
+    public typealias Evals = OpenAIContracts3.Evals
+}
+
+extension OpenAIContracts.API {
+    public typealias Files = OpenAIContracts3.Files
+}
+
+extension OpenAIContracts.API {
+    public typealias FineTuning = OpenAIContracts3.FineTuning
+}
+
+extension OpenAIContracts.API {
+    public typealias Images = OpenAIContracts3.Images
+}
+
+extension OpenAIContracts.API {
+    public typealias Live = OpenAIContracts3.Live
+}
+
+extension OpenAIContracts.API {
+    public typealias Models = OpenAIContracts3.Models
+}
+
+extension OpenAIContracts.API {
+    public typealias Moderations = OpenAIContracts3.Moderations
+}
+
+extension OpenAIContracts.API {
+    public typealias Organization = OpenAIContracts5.Organization
+}
+
+extension OpenAIContracts.API {
+    public typealias Projects = OpenAIContracts3.Projects
+}
+
+extension OpenAIContracts.API {
+    public typealias Realtime = OpenAIContracts3.Realtime
+}
+
+extension OpenAIContracts.API {
+    public typealias Threads = OpenAIContracts3.Threads
+}
+
+extension OpenAIContracts.API {
+    public typealias Uploads = OpenAIContracts3.Uploads
+}
+
+extension OpenAIContracts.API {
+    public typealias VectorStores = OpenAIContracts3.VectorStores
+}
+
+extension OpenAIContracts.API {
+    public typealias Safety = OpenAIContracts4.Safety
+}
+
+extension OpenAIContracts.API {
+    public typealias ContentProvenanceChecks = OpenAIContracts4.ContentProvenanceChecks
+}
+
+extension OpenAIContracts.API {
+    public typealias Videos = OpenAIContracts4.Videos
+}
+
+extension OpenAIContracts.API {
+    public typealias Skills = OpenAIContracts4.Skills
+}
+
+extension OpenAIContracts.API {
+    public typealias Chatkit = OpenAIContracts4.Chatkit
+}
+
+extension OpenAIContracts.API {
+    public typealias Decisions = OpenAIContracts4.Decisions
+}
+
+extension OpenAIContracts.API {
+    public typealias Agents = OpenAIContracts4.Agents
+}
+
+extension OpenAIContracts.API {
+    public typealias Vaults = OpenAIContracts4.Vaults
+}
+
+extension OpenAIContracts.API {
+    public typealias WebhookEndpoints = OpenAIContracts4.WebhookEndpoints
+}
+
+extension OpenAIContracts.API {
+    public typealias WebhookEventTypes = OpenAIContracts4.WebhookEventTypes
 }

@@ -1,110 +1,27 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
 
-extension OpenAI.API.Organization {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct ExternalKeys: ExternalKeys.Interface, Sendable {
-        public protocol Interface {
-            func list(_ query: OpenAI.API.Organization.ExternalKeys.Request.ListQuery) async throws(OpenAI.Failure) -> OpenAI.ListExternalKeysResource
-            func create(_ request: OpenAI.V1OrganizationExternalKeysPostRequest) async throws(OpenAI.Failure) -> OpenAI.ExternalKeyResource
-            func get(externalKeyId: String) async throws(OpenAI.Failure) -> OpenAI.ExternalKeyResource
-            func delete(externalKeyId: String) async throws(OpenAI.Failure) -> OpenAI.ExternalKeyResource
-            func validate(externalKeyId: String) async throws(OpenAI.Failure) -> OpenAI.ValidateExternalKeyResource
-        }
+extension OpenAI.Path.Organization {
+    public struct Certificate: Sendable {
+        package let contract: OpenAIContracts.API
+        package let certificateId: String
     }
 }
 
-extension OpenAI.API.Organization.ExternalKeys: HTTP.Interface {}
-
-extension OpenAI.API.Organization.ExternalKeys.List: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/external_keys"
-        HTTP.Query.form(OpenAI.API.Organization.ExternalKeys.Request.ListQuery.self)
-    }
+extension OpenAI.Path.Organization {
+    public func certificate(_ certificateId: String) -> OpenAI.Path.Organization.Certificate { .init(contract: contract, certificateId: certificateId) }
 }
 
-extension OpenAI.API.Organization.ExternalKeys.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/organization/external_keys"
-        HTTP.Body.json(OpenAI.V1OrganizationExternalKeysPostRequest.self)
+extension OpenAI.Path.Organization.Certificate {
+    public func get(include: [String]? = nil) async throws(OpenAI.Failure) -> OpenAI.Certificate {
+        try await self.contract.organization.certificates.get(certificateId: self.certificateId, OpenAIContracts1.Organization.Certificates.Request.GetQuery(include: include))
     }
-}
 
-extension OpenAI.API.Organization.ExternalKeys.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/external_keys"
-        \.externalKeyId
+    public func update(name: String? = nil) async throws(OpenAI.Failure) -> OpenAI.Certificate {
+        try await self.contract.organization.certificates.update(certificateId: self.certificateId, OpenAIContracts1.Organization.Certificates.Request.Update(name: name))
     }
-}
 
-extension OpenAI.API.Organization.ExternalKeys.Delete: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .delete
-        "v1/organization/external_keys"
-        \.externalKeyId
-    }
-}
-
-extension OpenAI.API.Organization.ExternalKeys.Validate: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/organization/external_keys"
-        \.externalKeyId
-        "validate"
-    }
-}
-
-extension OpenAI.API.Organization.ExternalKeys {
-    public enum Request {}
-}
-
-extension OpenAI.API.Organization.ExternalKeys.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct ListQuery: Hashable, Sendable, Form.Coded {
-        public var limit: Int64?
-        public var order: OpenAI.API.Organization.ExternalKeys.Request.ListQuery.Order?
-        public var after: String?
-        public var purpose: OpenAI.API.Organization.ExternalKeys.Request.ListQuery.Purpose?
-
-        public init(
-            limit: Int64? = nil,
-            order: OpenAI.API.Organization.ExternalKeys.Request.ListQuery.Order? = nil,
-            after: String? = nil,
-            purpose: OpenAI.API.Organization.ExternalKeys.Request.ListQuery.Purpose? = nil
-        ) {
-            self.limit = limit
-            self.order = order
-            self.after = after
-            self.purpose = purpose
-        }
-    }
-}
-
-extension OpenAI.API.Organization.ExternalKeys.Request.ListQuery {
-    public enum Order: String, Hashable, Sendable, Form.Coded {
-        case asc
-        case desc
-    }
-}
-
-extension OpenAI.API.Organization.ExternalKeys.Request.ListQuery {
-    public enum Purpose: String, Hashable, Sendable, Form.Coded {
-        case ekm
-        case pspDecryption = "psp_decryption"
-    }
+    public func delete() async throws(OpenAI.Failure) -> OpenAI.DeleteCertificateResponse { try await self.contract.organization.certificates.delete(certificateId: self.certificateId) }
 }

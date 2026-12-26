@@ -1,20 +1,20 @@
-extension OpenAI.Path {
-    public struct Video: Sendable {
-        let contract: OpenAI.API
-        let videoId: String
-        public var content: OpenAI.Path.Video.Content { .init(contract: contract, videoId: videoId) }
-        public func get() async throws(OpenAI.Failure) -> OpenAI.VideoResource { try await self.contract.videos.get(videoId: self.videoId) }
-        public func delete() async throws(OpenAI.Failure) -> OpenAI.DeletedVideoResource { try await self.contract.videos.delete(videoId: self.videoId) }
-        public func remix(prompt: String) async throws(OpenAI.Failure) -> OpenAI.VideoResource {
-            try await self.contract.videos.remix(videoId: self.videoId, OpenAI.API.Videos.Request.Remix(prompt: prompt))
-        }
+public import Byte
+import OpenAI_Contracts_2
+public import OpenAI_Types
+public import OpenAI_Types_1
 
-        public struct Content: Sendable {
-            let contract: OpenAI.API
-            let videoId: String
-            public func get(variant: OpenAI.API.Videos.Content.Request.GetQuery.Variant? = nil) async throws(OpenAI.Failure) -> String {
-                try await self.contract.videos.content.get(videoId: self.videoId, OpenAI.API.Videos.Content.Request.GetQuery(variant: variant))
-            }
-        }
+extension OpenAI.Path.Container.File {
+    public struct Content: Sendable {
+        package let contract: OpenAIContracts.API
+        package let containerId: String
+        package let fileId: String
     }
+}
+
+extension OpenAI.Path.Container.File {
+    public var content: OpenAI.Path.Container.File.Content { .init(contract: contract, containerId: containerId, fileId: fileId) }
+}
+
+extension OpenAI.Path.Container.File.Content {
+    public func get() async throws(OpenAI.Failure) -> [Byte] { try await self.contract.containers.files.content.get(containerId: self.containerId, fileId: self.fileId) }
 }

@@ -1,45 +1,30 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_5
 
-extension OpenAI.API.Organization {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct ApiKeyExpiryPolicy: ApiKeyExpiryPolicy.Interface, Sendable {
-        public protocol Interface {
-            func get() async throws(OpenAI.Failure) -> OpenAI.OrganizationApiKeyExpiryPolicyResource
-        }
+extension OpenAI.Path.Organization.Project {
+    public struct ApiKeys: Sendable {
+        package let contract: OpenAIContracts.API
+        package let projectId: String
     }
 }
 
-extension OpenAI.API.Organization.ApiKeyExpiryPolicy: HTTP.Interface {}
-
-extension OpenAI.API.Organization.ApiKeyExpiryPolicy.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/api_key_expiry_policy"
-    }
+extension OpenAI.Path.Organization.Project {
+    public var apiKeys: OpenAI.Path.Organization.Project.ApiKeys { .init(contract: contract, projectId: projectId) }
 }
 
-extension OpenAI.API.Organization.Health {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Alerts: Alerts.Interface, Sendable {
-        public protocol Interface {
-            func get(alertId: String) async throws(OpenAI.Failure) -> OpenAI.HealthAlertResource
-        }
-    }
-}
-
-extension OpenAI.API.Organization.Health.Alerts: HTTP.Interface {}
-
-extension OpenAI.API.Organization.Health.Alerts.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/health/alerts"
-        \.alertId
+extension OpenAI.Path.Organization.Project.ApiKeys {
+    public func list(
+        limit: Int64? = nil,
+        after: String? = nil,
+        ownerProjectAccess: OpenAIContracts1.Organization.Projects.ApiKeys.Request.ListQuery.OwnerProjectAccess? = nil,
+        status: OpenAIContracts1.Organization.Projects.ApiKeys.Request.ListQuery.Status? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.ProjectApiKeyListResponse {
+        try await self.contract.organization.projects.apiKeys.list(
+            projectId: self.projectId,
+            OpenAIContracts1.Organization.Projects.ApiKeys.Request.ListQuery(limit: limit, after: after, ownerProjectAccess: ownerProjectAccess, status: status)
+        )
     }
 }

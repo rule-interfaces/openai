@@ -1,28 +1,39 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_5
 
-extension OpenAI.API.Organization.Projects.Health {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Alerts: Alerts.Interface, Sendable {
-        public protocol Interface {
-            func get(projectId: String, alertId: String) async throws(OpenAI.Failure) -> OpenAI.HealthAlertResource
-        }
+extension OpenAI.Path.Organization.Usage {
+    public struct VectorStores: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Organization.Projects.Health.Alerts: HTTP.Interface {}
+extension OpenAI.Path.Organization.Usage {
+    public var vectorStores: OpenAI.Path.Organization.Usage.VectorStores { .init(contract: contract) }
+}
 
-extension OpenAI.API.Organization.Projects.Health.Alerts.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/organization/projects"
-        \.projectId
-        "health/alerts"
-        \.alertId
+extension OpenAI.Path.Organization.Usage.VectorStores {
+    public func get(
+        startTime: Int64,
+        endTime: Int64? = nil,
+        bucketWidth: OpenAIContracts1.Organization.Usage.VectorStores.Request.GetQuery.BucketWidth? = nil,
+        projectIds: [String]? = nil,
+        groupBy: [String]? = nil,
+        limit: Int64? = nil,
+        page: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.UsageResponse {
+        try await self.contract.organization.usage.vectorStores.get(
+            OpenAIContracts1.Organization.Usage.VectorStores.Request.GetQuery(
+                startTime: startTime,
+                endTime: endTime,
+                bucketWidth: bucketWidth,
+                projectIds: projectIds,
+                groupBy: groupBy,
+                limit: limit,
+                page: page
+            )
+        )
     }
 }

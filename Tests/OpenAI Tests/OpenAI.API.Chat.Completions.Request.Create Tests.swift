@@ -11,10 +11,10 @@ extension OpenAI.API.Chat.Completions.Request.Create {
 
 extension OpenAI.API.Chat.Completions.Request.Create.Test.Unit {
     @Test(arguments: [
-        Reference.Default.request, Reference.Streaming.request, Reference.Functions.request, Reference.Image.request,
+        Reference.Default.request, Reference.Functions.request, Reference.Image.request,
         Reference.Logprobs.request,
     ])
-    func `every reference request decodes, and encodes back to the same JSON`(example: String) throws {
+    func `every whole reference request decodes, and encodes back to the same JSON`(example: String) throws {
         let request = try OpenAI.API.Chat.Completions.Request.Create.coder.parse(example)
         #expect(try known(written(request)) == known(example))
     }
@@ -24,9 +24,9 @@ extension OpenAI.API.Chat.Completions.Request.Create.Test.Unit {
         let expected = OpenAI.API.Chat.Completions.Request.Create(
             messages: [
                 .chatCompletionRequestDeveloperMessage(
-                    .init(content: .text("You are a helpful assistant."), role: "developer")
+                    .init(content: .text("You are a helpful assistant."))
                 ),
-                .chatCompletionRequestUserMessage(.init(content: .text("Hello!"), role: "user")),
+                .chatCompletionRequestUserMessage(.init(content: .text("Hello!"))),
             ],
             model: .text("gpt-6.2-astra")
         )

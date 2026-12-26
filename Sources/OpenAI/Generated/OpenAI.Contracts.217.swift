@@ -1,51 +1,24 @@
+import OpenAI_Contracts_2
+public import OpenAI_Types
+public import OpenAI_Types_1
+
 extension OpenAI.Path {
-    public struct Skill: Sendable {
-        let contract: OpenAI.API
-        let skillId: String
-        public var content: OpenAI.Path.Skill.Content { .init(contract: contract, skillId: skillId) }
-        public var versions: OpenAI.Path.Skill.Versions { .init(contract: contract, skillId: skillId) }
-        public func version(_ version: String) -> OpenAI.Path.Skill.Version { .init(contract: contract, skillId: skillId, version: version) }
-        public func get() async throws(OpenAI.Failure) -> OpenAI.SkillResource { try await self.contract.skills.get(skillId: self.skillId) }
-        public func update(defaultVersion: String) async throws(OpenAI.Failure) -> OpenAI.SkillResource {
-            try await self.contract.skills.update(skillId: self.skillId, OpenAI.API.Skills.Request.Update(defaultVersion: defaultVersion))
-        }
-        public func delete() async throws(OpenAI.Failure) -> OpenAI.DeletedSkillResource { try await self.contract.skills.delete(skillId: self.skillId) }
-
-        public struct Content: Sendable {
-            let contract: OpenAI.API
-            let skillId: String
-            public func get() async throws(OpenAI.Failure) -> String { try await self.contract.skills.content.get(skillId: self.skillId) }
-        }
-
-        public struct Versions: Sendable {
-            let contract: OpenAI.API
-            let skillId: String
-            public func list(
-                limit: Int64? = nil,
-                order: OpenAI.API.Skills.Versions.Request.ListQuery.Order? = nil,
-                after: String? = nil
-            ) async throws(OpenAI.Failure) -> OpenAI.SkillVersionListResource {
-                try await self.contract.skills.versions.list(skillId: self.skillId, OpenAI.API.Skills.Versions.Request.ListQuery(limit: limit, order: order, after: after))
-            }
-            public func create(files: OpenAI.API.Skills.Versions.Request.Create.Files, default: Bool? = nil) async throws(OpenAI.Failure) -> OpenAI.SkillVersionResource {
-                try await self.contract.skills.versions.create(skillId: self.skillId, OpenAI.API.Skills.Versions.Request.Create(files: files, default: `default`))
-            }
-        }
-
-        public struct Version: Sendable {
-            let contract: OpenAI.API
-            let skillId: String
-            let version: String
-            public var content: OpenAI.Path.Skill.Version.Content { .init(contract: contract, skillId: skillId, version: version) }
-            public func get() async throws(OpenAI.Failure) -> OpenAI.SkillVersionResource { try await self.contract.skills.versions.get(skillId: self.skillId, version: self.version) }
-            public func delete() async throws(OpenAI.Failure) -> OpenAI.DeletedSkillVersionResource { try await self.contract.skills.versions.delete(skillId: self.skillId, version: self.version) }
-
-            public struct Content: Sendable {
-                let contract: OpenAI.API
-                let skillId: String
-                let version: String
-                public func get() async throws(OpenAI.Failure) -> String { try await self.contract.skills.versions.content.get(skillId: self.skillId, version: self.version) }
-            }
-        }
+    public struct Conversation: Sendable {
+        package let contract: OpenAIContracts.API
+        package let conversationId: String
     }
+}
+
+extension OpenAI.Path {
+    public func conversation(_ conversationId: String) -> OpenAI.Path.Conversation { .init(contract: contract, conversationId: conversationId) }
+}
+
+extension OpenAI.Path.Conversation {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.ConversationResource { try await self.contract.conversations.get(conversationId: self.conversationId) }
+
+    public func update(metadata: [String: String]? = nil) async throws(OpenAI.Failure) -> OpenAI.ConversationResource {
+        try await self.contract.conversations.update(conversationId: self.conversationId, OpenAIContracts2.Conversations.Request.Update(metadata: metadata))
+    }
+
+    public func delete() async throws(OpenAI.Failure) -> OpenAI.DeletedConversationResource { try await self.contract.conversations.delete(conversationId: self.conversationId) }
 }

@@ -4,12 +4,12 @@
 
     extension OpenAI.API.Chat.Completions.Settings {
         struct Reader {
-            var chunks: OpenAI.Streams.Chunks.Iterator
+            var chunks: HTTP.Stream<OpenAI.CreateChatCompletionStreamResponse, OpenAI.Failure>.Iterator
             var deltas: [OpenAI.ChatCompletionMessageToolCallChunk] = []
             var tokens: Language.Model.Tokens?
             var ended = false
 
-            init(_ chunks: OpenAI.Streams.Chunks) {
+            init(_ chunks: HTTP.Stream<OpenAI.CreateChatCompletionStreamResponse, OpenAI.Failure>) {
                 self.chunks = chunks.makeAsyncIterator()
             }
         }
@@ -43,7 +43,7 @@
 
         private mutating func uses() throws(Language.Model.Error) -> [Language.Model.Use] {
             defer { deltas = [] }
-            do throws(OpenAI.Streams.Incomplete) {
+            do throws(OpenAI.ChatCompletionMessageToolCallChunk.Incomplete) {
                 return try OpenAI.ChatCompletionMessageToolCallChunk.join(deltas)
                     .map(OpenAI.API.Chat.Completions.Settings.use)
             } catch {

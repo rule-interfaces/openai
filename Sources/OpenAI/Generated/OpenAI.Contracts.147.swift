@@ -1,48 +1,26 @@
-public import Form
-public import Form_Macros
-public import HTTP
-import HTTP_Router_Form
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-import JSON
+public import OpenAI_Contracts_3
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_4
 
-extension OpenAI.API.Agents.HistoryStores {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Sessions: Sessions.Interface, Sendable {
-        public protocol Interface {
-            func get(storeId: String, _ query: OpenAI.API.Agents.HistoryStores.Sessions.Request.GetQuery) async throws(OpenAI.Failure) -> OpenAI.HistoryStoreSessionList
-        }
+extension OpenAI.Path {
+    public struct Uploads: Sendable {
+        package let contract: OpenAIContracts.API
     }
 }
 
-extension OpenAI.API.Agents.HistoryStores.Sessions: HTTP.Interface {}
-
-extension OpenAI.API.Agents.HistoryStores.Sessions.Get: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .get
-        "v1/agents/history_stores"
-        \.storeId
-        "sessions"
-        HTTP.Query.form(OpenAI.API.Agents.HistoryStores.Sessions.Request.GetQuery.self)
-    }
+extension OpenAI.Path {
+    public var uploads: OpenAI.Path.Uploads { .init(contract: contract) }
 }
 
-extension OpenAI.API.Agents.HistoryStores.Sessions {
-    public enum Request {}
-}
-
-extension OpenAI.API.Agents.HistoryStores.Sessions.Request {
-    @Form(keys: .snake, arrays: .repeated)
-    public struct GetQuery: Hashable, Sendable, Form.Coded {
-        public var limit: Int64?
-        public var page: String?
-
-        public init(limit: Int64? = nil, page: String? = nil) {
-            self.limit = limit
-            self.page = page
-        }
+extension OpenAI.Path.Uploads {
+    public func create(
+        filename: String,
+        purpose: OpenAIContracts3.Uploads.Request.Create.Purpose,
+        bytes: Int64,
+        mimeType: String,
+        expiresAfter: OpenAI.FileExpirationAfter? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.Upload {
+        try await self.contract.uploads.create(OpenAIContracts3.Uploads.Request.Create(filename: filename, purpose: purpose, bytes: bytes, mimeType: mimeType, expiresAfter: expiresAfter))
     }
 }

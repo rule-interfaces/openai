@@ -1,45 +1,25 @@
-public import Byte
+public import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_3
+public import OpenAI_Types_4
 
 extension OpenAI.Path {
-    public struct Container: Sendable {
-        let contract: OpenAI.API
-        let containerId: String
-        public var files: OpenAI.Path.Container.Files { .init(contract: contract, containerId: containerId) }
-        public func file(_ fileId: String) -> OpenAI.Path.Container.File { .init(contract: contract, containerId: containerId, fileId: fileId) }
-        public func get() async throws(OpenAI.Failure) -> OpenAI.ContainerResource { try await self.contract.containers.get(containerId: self.containerId) }
-        public func delete() async throws(OpenAI.Failure) -> OpenAI.API.Containers.Reply.Delete { try await self.contract.containers.delete(containerId: self.containerId) }
+    public struct WebhookEndpoints: Sendable {
+        package let contract: OpenAIContracts.API
+    }
+}
 
-        public struct Files: Sendable {
-            let contract: OpenAI.API
-            let containerId: String
-            public func list(
-                limit: Int64? = nil,
-                order: OpenAI.API.Containers.Files.Request.ListQuery.Order? = nil,
-                after: String? = nil
-            ) async throws(OpenAI.Failure) -> OpenAI.ContainerFileListResource {
-                try await self.contract.containers.files.list(containerId: self.containerId, OpenAI.API.Containers.Files.Request.ListQuery(limit: limit, order: order, after: after))
-            }
-            public func create(fileId: String? = nil, file: String? = nil) async throws(OpenAI.Failure) -> OpenAI.ContainerFileResource {
-                try await self.contract.containers.files.create(containerId: self.containerId, OpenAI.API.Containers.Files.Request.Create(fileId: fileId, file: file))
-            }
-        }
+extension OpenAI.Path {
+    public var webhookEndpoints: OpenAI.Path.WebhookEndpoints { .init(contract: contract) }
+}
 
-        public struct File: Sendable {
-            let contract: OpenAI.API
-            let containerId: String
-            let fileId: String
-            public var content: OpenAI.Path.Container.File.Content { .init(contract: contract, containerId: containerId, fileId: fileId) }
-            public func get() async throws(OpenAI.Failure) -> OpenAI.ContainerFileResource { try await self.contract.containers.files.get(containerId: self.containerId, fileId: self.fileId) }
-            public func delete() async throws(OpenAI.Failure) -> OpenAI.API.Containers.Files.Reply.Delete {
-                try await self.contract.containers.files.delete(containerId: self.containerId, fileId: self.fileId)
-            }
+extension OpenAI.Path.WebhookEndpoints {
+    public func list(limit: Int64? = nil, after: String? = nil) async throws(OpenAI.Failure) -> OpenAI.WebhookEndpointListResource {
+        try await self.contract.webhookEndpoints.list(OpenAIContracts4.WebhookEndpoints.Request.ListQuery(limit: limit, after: after))
+    }
 
-            public struct Content: Sendable {
-                let contract: OpenAI.API
-                let containerId: String
-                let fileId: String
-                public func get() async throws(OpenAI.Failure) -> [Byte] { try await self.contract.containers.files.content.get(containerId: self.containerId, fileId: self.fileId) }
-            }
-        }
+    public func create(name: String, url: String, eventTypes: [OpenAIContracts4.WebhookEndpoints.Request.Create.EventTypes]) async throws(OpenAI.Failure) -> OpenAI.WebhookEndpointWithSecretResource {
+        try await self.contract.webhookEndpoints.create(OpenAIContracts4.WebhookEndpoints.Request.Create(name: name, url: url, eventTypes: eventTypes))
     }
 }

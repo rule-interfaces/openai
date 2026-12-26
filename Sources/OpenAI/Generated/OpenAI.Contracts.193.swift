@@ -1,25 +1,25 @@
-extension OpenAI.Path {
-    public struct VectorStores: Sendable {
-        let contract: OpenAI.API
-        public func get(
-            limit: Int64? = nil,
-            order: OpenAI.API.VectorStores.Request.GetQueryQuery.Order? = nil,
-            after: String? = nil,
-            before: String? = nil
-        ) async throws(OpenAI.Failure) -> OpenAI.ListVectorStoresResponse {
-            try await self.contract.vectorStores.get(OpenAI.API.VectorStores.Request.GetQueryQuery(limit: limit, order: order, after: after, before: before))
-        }
-        public func create(
-            fileIds: [String]? = nil,
-            name: String? = nil,
-            description: String? = nil,
-            expiresAfter: OpenAI.VectorStoreExpirationAfter? = nil,
-            chunkingStrategy: OpenAI.API.VectorStores.Request.Create.ChunkingStrategy? = nil,
-            metadata: [String: String]? = nil
-        ) async throws(OpenAI.Failure) -> OpenAI.VectorStoreObject {
-            try await self.contract.vectorStores.create(
-                OpenAI.API.VectorStores.Request.Create(fileIds: fileIds, name: name, description: description, expiresAfter: expiresAfter, chunkingStrategy: chunkingStrategy, metadata: metadata)
-            )
-        }
+public import OpenAI_Contracts_4
+public import OpenAI_Types
+public import OpenAI_Types_1
+public import OpenAI_Types_5
+
+extension OpenAI.Path.Agents.Session {
+    public struct Turns: Sendable {
+        package let contract: OpenAIContracts.API
+        package let sessionId: String
+    }
+}
+
+extension OpenAI.Path.Agents.Session {
+    public var turns: OpenAI.Path.Agents.Session.Turns { .init(contract: contract, sessionId: sessionId) }
+}
+
+extension OpenAI.Path.Agents.Session.Turns {
+    public func list(
+        limit: Int64? = nil,
+        order: OpenAIContracts4.Agents.Sessions.Turns.Request.ListQuery.Order? = nil,
+        after: String? = nil
+    ) async throws(OpenAI.Failure) -> OpenAI.SessionTurnListResource {
+        try await self.contract.agents.sessions.turns.list(sessionId: self.sessionId, OpenAIContracts4.Agents.Sessions.Turns.Request.ListQuery(limit: limit, order: order, after: after))
     }
 }

@@ -1,44 +1,22 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import HTTP_Router_JSON
-import IETF_RFC_9110
-public import Interface
-public import JSON
-public import JSON_Macros
+import OpenAI_Contracts_1
+import OpenAI_Contracts_5
+public import OpenAI_Types
+public import OpenAI_Types_1
 
-extension OpenAI.API.Videos {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Edits: Edits.Interface, Sendable {
-        public protocol Interface {
-            func create(_ request: OpenAI.API.Videos.Edits.Request.Create) async throws(OpenAI.Failure) -> OpenAI.VideoResource
-        }
+extension OpenAI.Path.Organization.User {
+    public struct Role: Sendable {
+        package let contract: OpenAIContracts.API
+        package let userId: String
+        package let roleId: String
     }
 }
 
-extension OpenAI.API.Videos.Edits: HTTP.Interface {}
-
-extension OpenAI.API.Videos.Edits.Create: HTTP.Operation {
-    @HTTP.Route<Input>.Builder
-    public static var route: HTTP.Route<Input> {
-        .post
-        "v1/videos/edits"
-        HTTP.Body.json(OpenAI.API.Videos.Edits.Request.Create.self)
-    }
+extension OpenAI.Path.Organization.User {
+    public func role(_ roleId: String) -> OpenAI.Path.Organization.User.Role { .init(contract: contract, userId: userId, roleId: roleId) }
 }
 
-extension OpenAI.API.Videos.Edits {
-    public enum Request {}
-}
+extension OpenAI.Path.Organization.User.Role {
+    public func get() async throws(OpenAI.Failure) -> OpenAI.AssignedRoleDetails { try await self.contract.organization.users.roles.get(userId: self.userId, roleId: self.roleId) }
 
-extension OpenAI.API.Videos.Edits.Request {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Create: Hashable, Sendable, JSON.Coded {
-        public var video: OpenAI.VideoReferenceInputParam
-        public var prompt: String
-
-        public init(video: OpenAI.VideoReferenceInputParam, prompt: String) {
-            self.video = video
-            self.prompt = prompt
-        }
-    }
+    public func delete() async throws(OpenAI.Failure) -> OpenAI.DeletedRoleAssignmentResource { try await self.contract.organization.users.roles.delete(userId: self.userId, roleId: self.roleId) }
 }

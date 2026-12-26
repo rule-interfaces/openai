@@ -1,29 +1,12 @@
-public import HTTP
-public import HTTP_Router_Interface
-public import Interface
+public import OpenAI_Types_1
 
-extension OpenAI.API.Realtime {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Translations: Translations.Interface, Sendable {
-        public protocol Interface {
-            var clientSecrets: OpenAI.API.Realtime.Translations.ClientSecrets { get }
-        }
+extension OpenAI.Path.Organization.Project {
+    public struct Health: Sendable {
+        package let contract: OpenAIContracts.API
+        package let projectId: String
     }
 }
 
-extension OpenAI.API.Realtime.Translations: HTTP.Interface {}
-
-extension OpenAI.API {
-    @Interface(inputConformances: ["Swift.Hashable", "Swift.Sendable"])
-    public struct Realtime: Realtime.Interface, Sendable {
-        public protocol Interface {
-            var calls: OpenAI.API.Realtime.Calls { get }
-            var clientSecrets: OpenAI.API.Realtime.ClientSecrets { get }
-            var sessions: OpenAI.API.Realtime.Sessions { get }
-            var transcriptionSessions: OpenAI.API.Realtime.TranscriptionSessions { get }
-            var translations: OpenAI.API.Realtime.Translations { get }
-        }
-    }
+extension OpenAI.Path.Organization.Project {
+    public var health: OpenAI.Path.Organization.Project.Health { .init(contract: contract, projectId: projectId) }
 }
-
-extension OpenAI.API.Realtime: HTTP.Interface {}
