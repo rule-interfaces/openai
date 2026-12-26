@@ -1,7 +1,6 @@
 public import OpenAI
 
 extension OpenAI.API {
-    @frozen
     public enum Laws {}
 }
 

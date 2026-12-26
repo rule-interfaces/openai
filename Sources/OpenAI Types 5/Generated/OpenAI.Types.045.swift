@@ -1,58 +1,116 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_2
 public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaCodeInterpreterTool: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaCodeInterpreterTool.TypeValue
-        public var container: OpenAI.BetaCodeInterpreterTool.Container
-        public var allowedCallers: [OpenAI.BetaCodeInterpreterTool.AllowedCallers]?
+    public struct AgentResource: Hashable, Sendable, JSON.Coded {
+        public var id: String
+        public let object: OpenAI.AgentResource.Object
+        public var createdAt: Int64
+        public var updatedAt: Int64
+        public var metadata: [String: String]
+        public var model: String
+        public var reasoning: OpenAI.ReasoningResource
+        public var text: OpenAI.TextResource
+        public var serviceTier: OpenAI.AgentResource.ServiceTier
+        public var tools: [OpenAI.PersistedAgentToolResource]
+        public var multiAgent: OpenAI.MultiAgentConfigResource
+        public var name: String?
+        public var defaultEnvironment: OpenAI.AgentEnvironmentResource?
+        public var instructions: String?
+        public var compaction: OpenAI.CompactionResource?
+        public var experimental: OpenAI.ExperimentalConfigResource?
 
-        public init(container: OpenAI.BetaCodeInterpreterTool.Container, allowedCallers: [OpenAI.BetaCodeInterpreterTool.AllowedCallers]? = nil) {
-            self.container = container
-            self.allowedCallers = allowedCallers
-            self.type = .codeInterpreter
+        public init(
+            id: String,
+            createdAt: Int64,
+            updatedAt: Int64,
+            metadata: [String: String],
+            model: String,
+            reasoning: OpenAI.ReasoningResource,
+            text: OpenAI.TextResource,
+            serviceTier: OpenAI.AgentResource.ServiceTier,
+            tools: [OpenAI.PersistedAgentToolResource],
+            multiAgent: OpenAI.MultiAgentConfigResource,
+            name: String? = nil,
+            defaultEnvironment: OpenAI.AgentEnvironmentResource? = nil,
+            instructions: String? = nil,
+            compaction: OpenAI.CompactionResource? = nil,
+            experimental: OpenAI.ExperimentalConfigResource? = nil
+        ) {
+            self.id = id
+            self.createdAt = createdAt
+            self.updatedAt = updatedAt
+            self.metadata = metadata
+            self.model = model
+            self.reasoning = reasoning
+            self.text = text
+            self.serviceTier = serviceTier
+            self.tools = tools
+            self.multiAgent = multiAgent
+            self.name = name
+            self.defaultEnvironment = defaultEnvironment
+            self.instructions = instructions
+            self.compaction = compaction
+            self.experimental = experimental
+            self.object = .agent
         }
 
-        private init(type: OpenAI.BetaCodeInterpreterTool.TypeValue, container: OpenAI.BetaCodeInterpreterTool.Container, allowedCallers: [OpenAI.BetaCodeInterpreterTool.AllowedCallers]?) {
-            self.type = type
-            self.container = container
-            self.allowedCallers = allowedCallers
+        private init(
+            id: String,
+            object: OpenAI.AgentResource.Object,
+            createdAt: Int64,
+            updatedAt: Int64,
+            metadata: [String: String],
+            model: String,
+            reasoning: OpenAI.ReasoningResource,
+            text: OpenAI.TextResource,
+            serviceTier: OpenAI.AgentResource.ServiceTier,
+            tools: [OpenAI.PersistedAgentToolResource],
+            multiAgent: OpenAI.MultiAgentConfigResource,
+            name: String?,
+            defaultEnvironment: OpenAI.AgentEnvironmentResource?,
+            instructions: String?,
+            compaction: OpenAI.CompactionResource?,
+            experimental: OpenAI.ExperimentalConfigResource?
+        ) {
+            self.id = id
+            self.object = object
+            self.createdAt = createdAt
+            self.updatedAt = updatedAt
+            self.metadata = metadata
+            self.model = model
+            self.reasoning = reasoning
+            self.text = text
+            self.serviceTier = serviceTier
+            self.tools = tools
+            self.multiAgent = multiAgent
+            self.name = name
+            self.defaultEnvironment = defaultEnvironment
+            self.instructions = instructions
+            self.compaction = compaction
+            self.experimental = experimental
         }
     }
 }
 
-extension OpenAI.BetaCodeInterpreterTool.TypeValue {
+extension OpenAI.AgentResource.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaCodeInterpreterTool.Container {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("auto") { return .betaAutoCodeInterpreterToolParam(try OpenAI.BetaAutoCodeInterpreterToolParam.coder.parse(json: json)) }
-                if json.isString { return .text(try String.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .text(let value): try String.coder.json(value)
-                case .betaAutoCodeInterpreterToolParam(let value): try OpenAI.BetaAutoCodeInterpreterToolParam.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
-}
-
-extension OpenAI.BetaCodeInterpreterTool.AllowedCallers {
+extension OpenAI.AgentResource.ServiceTier {
     public init(rawValue: String) {
         self =
             switch rawValue {
-            case "direct": .direct
-            case "programmatic": .programmatic
+            case "auto": .auto
+            case "default": .`default`
+            case "flex": .flex
+            case "priority": .priority
+            case "fast": .fast
+            case "ultrafast": .ultrafast
             default: .other(rawValue)
             }
     }
@@ -61,31 +119,31 @@ extension OpenAI.BetaCodeInterpreterTool.AllowedCallers {
 
     public var description: String {
         switch self {
-        case .direct: "direct"
-        case .programmatic: "programmatic"
+        case .auto: "auto"
+        case .`default`: "default"
+        case .flex: "flex"
+        case .priority: "priority"
+        case .fast: "fast"
+        case .ultrafast: "ultrafast"
         case .other(let value): value
         }
     }
 }
 
-extension OpenAI.BetaCodeInterpreterTool {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case codeInterpreter = "code_interpreter"
+extension OpenAI.AgentResource {
+    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case agent
     }
 }
 
-extension OpenAI.BetaCodeInterpreterTool {
-    public enum Container: Hashable, Sendable, JSON.Coded {
-        indirect case text(String)
-        indirect case betaAutoCodeInterpreterToolParam(OpenAI.BetaAutoCodeInterpreterToolParam)
-        case other(JSON)
-    }
-}
-
-extension OpenAI.BetaCodeInterpreterTool {
-    public enum AllowedCallers: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case direct
-        case programmatic
+extension OpenAI.AgentResource {
+    public enum ServiceTier: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case auto
+        case `default`
+        case flex
+        case priority
+        case fast
+        case ultrafast
         case other(String)
     }
 }

@@ -2,7 +2,6 @@ public import HTTP
 public import HTTP_Router_Stream
 public import OpenAI_Contracts_2
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAI.Path {
     public struct Response: Sendable {

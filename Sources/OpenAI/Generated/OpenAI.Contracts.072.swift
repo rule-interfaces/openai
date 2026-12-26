@@ -1,8 +1,7 @@
 public import OpenAI_Contracts_1
 import OpenAI_Contracts_5
 public import OpenAI_Types
-public import OpenAI_Types_1
-public import OpenAI_Types_4
+public import OpenAI_Types_5
 
 extension OpenAI.Path.Organization.Usage {
     public struct Decisions: Sendable {

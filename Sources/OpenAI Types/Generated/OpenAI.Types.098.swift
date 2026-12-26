@@ -4,49 +4,40 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct FineTuneReinforcementMethod: Hashable, Sendable, JSON.Coded {
-        public var grader: OpenAI.FineTuneReinforcementMethod.Grader
-        public var hyperparameters: OpenAI.FineTuneReinforcementHyperparameters?
+    public struct GraderLabelModel: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.GraderLabelModel.TypeValue
+        public var name: String
+        public var model: String
+        public var input: [OpenAI.EvalItem]
+        public var labels: [String]
+        public var passingLabels: [String]
 
-        public init(grader: OpenAI.FineTuneReinforcementMethod.Grader, hyperparameters: OpenAI.FineTuneReinforcementHyperparameters? = nil) {
-            self.grader = grader
-            self.hyperparameters = hyperparameters
+        public init(name: String, model: String, input: [OpenAI.EvalItem], labels: [String], passingLabels: [String]) {
+            self.name = name
+            self.model = model
+            self.input = input
+            self.labels = labels
+            self.passingLabels = passingLabels
+            self.type = .labelModel
+        }
+
+        private init(type: OpenAI.GraderLabelModel.TypeValue, name: String, model: String, input: [OpenAI.EvalItem], labels: [String], passingLabels: [String]) {
+            self.type = type
+            self.name = name
+            self.model = model
+            self.input = input
+            self.labels = labels
+            self.passingLabels = passingLabels
         }
     }
 }
 
-extension OpenAI.FineTuneReinforcementMethod.Grader {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("string_check") { return .graderStringCheck(try OpenAI.GraderStringCheck.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("text_similarity") { return .graderTextSimilarity(try OpenAI.GraderTextSimilarity.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("score_model") { return .graderScoreModel(try OpenAI.GraderScoreModel.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("multi") { return .graderMulti(try OpenAI.GraderMulti.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("python") { return .graderPython(try OpenAI.GraderPython.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .graderStringCheck(let value): try OpenAI.GraderStringCheck.coder.json(value)
-                case .graderTextSimilarity(let value): try OpenAI.GraderTextSimilarity.coder.json(value)
-                case .graderPython(let value): try OpenAI.GraderPython.coder.json(value)
-                case .graderScoreModel(let value): try OpenAI.GraderScoreModel.coder.json(value)
-                case .graderMulti(let value): try OpenAI.GraderMulti.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
+extension OpenAI.GraderLabelModel.TypeValue {
+    public var description: String { rawValue }
 }
 
-extension OpenAI.FineTuneReinforcementMethod {
-    public enum Grader: Hashable, Sendable, JSON.Coded {
-        indirect case graderStringCheck(OpenAI.GraderStringCheck)
-        indirect case graderTextSimilarity(OpenAI.GraderTextSimilarity)
-        indirect case graderPython(OpenAI.GraderPython)
-        indirect case graderScoreModel(OpenAI.GraderScoreModel)
-        indirect case graderMulti(OpenAI.GraderMulti)
-        case other(JSON)
+extension OpenAI.GraderLabelModel {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case labelModel = "label_model"
     }
 }

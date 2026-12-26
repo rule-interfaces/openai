@@ -5,59 +5,31 @@ public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionEventAgentSessionTurnReasoningSummaryPartAdded: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SessionEventAgentSessionTurnReasoningSummaryPartAdded.TypeValue
-        public var eventId: String
-        public var sessionId: String
-        public var itemId: String
-        public var outputIndex: Int64
-        public var summaryIndex: Int64
-        public var part: OpenAI.SummaryTextResource
-        public var turnId: String?
-        public var obfuscation: String?
+    public struct SessionInputParamAgentSessionInputMcpApprovalRequestResult: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.SessionInputParamAgentSessionInputMcpApprovalRequestResult.TypeValue
+        public var requestId: String
+        public var response: OpenAI.McpApprovalResponseParamMcpToolCall
 
-        public init(eventId: String, sessionId: String, itemId: String, outputIndex: Int64, summaryIndex: Int64, part: OpenAI.SummaryTextResource, turnId: String? = nil, obfuscation: String? = nil) {
-            self.eventId = eventId
-            self.sessionId = sessionId
-            self.itemId = itemId
-            self.outputIndex = outputIndex
-            self.summaryIndex = summaryIndex
-            self.part = part
-            self.turnId = turnId
-            self.obfuscation = obfuscation
-            self.type = .agentSessionTurnReasoningSummaryPartAdded
+        public init(requestId: String, response: OpenAI.McpApprovalResponseParamMcpToolCall) {
+            self.requestId = requestId
+            self.response = response
+            self.type = .agentSessionInputMcpApprovalRequestResult
         }
 
-        private init(
-            type: OpenAI.SessionEventAgentSessionTurnReasoningSummaryPartAdded.TypeValue,
-            eventId: String,
-            sessionId: String,
-            itemId: String,
-            outputIndex: Int64,
-            summaryIndex: Int64,
-            part: OpenAI.SummaryTextResource,
-            turnId: String?,
-            obfuscation: String?
-        ) {
+        private init(type: OpenAI.SessionInputParamAgentSessionInputMcpApprovalRequestResult.TypeValue, requestId: String, response: OpenAI.McpApprovalResponseParamMcpToolCall) {
             self.type = type
-            self.eventId = eventId
-            self.sessionId = sessionId
-            self.itemId = itemId
-            self.outputIndex = outputIndex
-            self.summaryIndex = summaryIndex
-            self.part = part
-            self.turnId = turnId
-            self.obfuscation = obfuscation
+            self.requestId = requestId
+            self.response = response
         }
     }
 }
 
-extension OpenAI.SessionEventAgentSessionTurnReasoningSummaryPartAdded.TypeValue {
+extension OpenAI.SessionInputParamAgentSessionInputMcpApprovalRequestResult.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SessionEventAgentSessionTurnReasoningSummaryPartAdded {
+extension OpenAI.SessionInputParamAgentSessionInputMcpApprovalRequestResult {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case agentSessionTurnReasoningSummaryPartAdded = "agent.session.turn.reasoning_summary_part.added"
+        case agentSessionInputMcpApprovalRequestResult = "agent.session.input.mcp_approval_request_result"
     }
 }

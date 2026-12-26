@@ -14,7 +14,6 @@ public import Interface
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_2
 public import OpenAI_Types_3
 
@@ -159,7 +158,7 @@ extension OpenAIContracts2.Audio.Speech.Request.Create.Model {
     }
 }
 
-extension OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue.Choice {
+extension OpenAIContracts2.Audio.Speech.Request.Create.Voice.`Any`.Choice {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -182,20 +181,20 @@ extension OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue.Choice {
     }
 }
 
-extension OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue {
+extension OpenAIContracts2.Audio.Speech.Request.Create.Voice.`Any` {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
                 if true { return .any(try OpenAI.VoiceIdsShared.coder.parse(json: json)) }
                 if json.isString && [.string("fable"), .string("onyx"), .string("nova")].contains(json) {
-                    return .choice(try OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue.Choice.coder.parse(json: json))
+                    return .choice(try OpenAIContracts2.Audio.Speech.Request.Create.Voice.`Any`.Choice.coder.parse(json: json))
                 }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
                 case .any(let value): try OpenAI.VoiceIdsShared.coder.json(value)
-                case .choice(let value): try OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue.Choice.coder.json(value)
+                case .choice(let value): try OpenAIContracts2.Audio.Speech.Request.Create.Voice.`Any`.Choice.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -203,7 +202,7 @@ extension OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue {
     }
 }
 
-extension OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue {
+extension OpenAIContracts2.Audio.Speech.Request.Create.Voice.`Any` {
     public enum Choice: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case fable
         case onyx
@@ -217,12 +216,12 @@ extension OpenAIContracts2.Audio.Speech.Request.Create.Voice {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
                 if json.isObject && OpenAI.has(json, ["id"]) { return .object(try OpenAIContracts2.Audio.Speech.Request.Create.Voice.Object.coder.parse(json: json)) }
-                if true { return .any(try OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue.coder.parse(json: json)) }
+                if true { return .any(try OpenAIContracts2.Audio.Speech.Request.Create.Voice.`Any`.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .any(let value): try OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue.coder.json(value)
+                case .any(let value): try OpenAIContracts2.Audio.Speech.Request.Create.Voice.`Any`.coder.json(value)
                 case .object(let value): try OpenAIContracts2.Audio.Speech.Request.Create.Voice.Object.coder.json(value)
                 case .other(let value): value
                 }
@@ -232,9 +231,9 @@ extension OpenAIContracts2.Audio.Speech.Request.Create.Voice {
 }
 
 extension OpenAIContracts2.Audio.Speech.Request.Create.Voice {
-    public enum AnyValue: Hashable, Sendable, JSON.Coded {
+    public enum `Any`: Hashable, Sendable, JSON.Coded {
         indirect case any(OpenAI.VoiceIdsShared)
-        indirect case choice(OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue.Choice)
+        indirect case choice(OpenAIContracts2.Audio.Speech.Request.Create.Voice.`Any`.Choice)
         case other(JSON)
     }
 }
@@ -289,7 +288,7 @@ extension OpenAIContracts2.Audio.Speech.Request.Create {
 
 extension OpenAIContracts2.Audio.Speech.Request.Create {
     public enum Voice: Hashable, Sendable, JSON.Coded {
-        indirect case any(OpenAIContracts2.Audio.Speech.Request.Create.Voice.AnyValue)
+        indirect case any(OpenAIContracts2.Audio.Speech.Request.Create.Voice.`Any`)
         indirect case object(OpenAIContracts2.Audio.Speech.Request.Create.Voice.Object)
         case other(JSON)
     }

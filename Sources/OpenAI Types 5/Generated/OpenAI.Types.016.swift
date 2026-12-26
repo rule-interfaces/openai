@@ -5,34 +5,37 @@ public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct HealthAlertRulePageResource: Hashable, Sendable, JSON.Coded {
-        public let object: OpenAI.HealthAlertRulePageResource.Object
-        public var data: [OpenAI.HealthAlertRuleResource]
+    public struct ProjectSpendAlertListResource: Hashable, Sendable, JSON.Coded {
+        public let object: OpenAI.ProjectSpendAlertListResource.Object
+        public var data: [OpenAI.ProjectSpendAlert]
         public var hasMore: Bool
-        public var next: String?
+        public var firstId: String?
+        public var lastId: String?
 
-        public init(data: [OpenAI.HealthAlertRuleResource], hasMore: Bool, next: String? = nil) {
+        public init(data: [OpenAI.ProjectSpendAlert], hasMore: Bool, firstId: String? = nil, lastId: String? = nil) {
             self.data = data
             self.hasMore = hasMore
-            self.next = next
-            self.object = .page
+            self.firstId = firstId
+            self.lastId = lastId
+            self.object = .list
         }
 
-        private init(object: OpenAI.HealthAlertRulePageResource.Object, data: [OpenAI.HealthAlertRuleResource], hasMore: Bool, next: String?) {
+        private init(object: OpenAI.ProjectSpendAlertListResource.Object, data: [OpenAI.ProjectSpendAlert], hasMore: Bool, firstId: String?, lastId: String?) {
             self.object = object
             self.data = data
             self.hasMore = hasMore
-            self.next = next
+            self.firstId = firstId
+            self.lastId = lastId
         }
     }
 }
 
-extension OpenAI.HealthAlertRulePageResource.Object {
+extension OpenAI.ProjectSpendAlertListResource.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.HealthAlertRulePageResource {
+extension OpenAI.ProjectSpendAlertListResource {
     public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case page
+        case list
     }
 }

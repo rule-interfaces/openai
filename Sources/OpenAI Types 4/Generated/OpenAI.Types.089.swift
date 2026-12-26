@@ -1,67 +1,51 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
+public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaResponseOutputTextAnnotationAddedEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaResponseOutputTextAnnotationAddedEvent.TypeValue
+    public struct ResponseShellCallOutputContentDeltaStreamingEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ResponseShellCallOutputContentDeltaStreamingEvent.TypeValue
+        public var sequenceNumber: Int64
         public var itemId: String
         public var outputIndex: Int64
-        public var contentIndex: Int64
-        public var annotationIndex: Int64
-        public var sequenceNumber: Int64
-        public var agent: OpenAI.BetaAgentTag?
-        public var annotation: OpenAI.BetaAnnotation?
+        public var commandIndex: Int64
+        public var delta: OpenAI.ShellCallOutputDelta
 
-        public init(
-            itemId: String,
-            outputIndex: Int64,
-            contentIndex: Int64,
-            annotationIndex: Int64,
-            sequenceNumber: Int64,
-            agent: OpenAI.BetaAgentTag? = nil,
-            annotation: OpenAI.BetaAnnotation? = nil
-        ) {
+        public init(sequenceNumber: Int64, itemId: String, outputIndex: Int64, commandIndex: Int64, delta: OpenAI.ShellCallOutputDelta) {
+            self.sequenceNumber = sequenceNumber
             self.itemId = itemId
             self.outputIndex = outputIndex
-            self.contentIndex = contentIndex
-            self.annotationIndex = annotationIndex
-            self.sequenceNumber = sequenceNumber
-            self.agent = agent
-            self.annotation = annotation
-            self.type = .responseOutputTextAnnotationAdded
+            self.commandIndex = commandIndex
+            self.delta = delta
+            self.type = .responseShellCallOutputContentDelta
         }
 
         private init(
-            type: OpenAI.BetaResponseOutputTextAnnotationAddedEvent.TypeValue,
+            type: OpenAI.ResponseShellCallOutputContentDeltaStreamingEvent.TypeValue,
+            sequenceNumber: Int64,
             itemId: String,
             outputIndex: Int64,
-            contentIndex: Int64,
-            annotationIndex: Int64,
-            sequenceNumber: Int64,
-            agent: OpenAI.BetaAgentTag?,
-            annotation: OpenAI.BetaAnnotation?
+            commandIndex: Int64,
+            delta: OpenAI.ShellCallOutputDelta
         ) {
             self.type = type
+            self.sequenceNumber = sequenceNumber
             self.itemId = itemId
             self.outputIndex = outputIndex
-            self.contentIndex = contentIndex
-            self.annotationIndex = annotationIndex
-            self.sequenceNumber = sequenceNumber
-            self.agent = agent
-            self.annotation = annotation
+            self.commandIndex = commandIndex
+            self.delta = delta
         }
     }
 }
 
-extension OpenAI.BetaResponseOutputTextAnnotationAddedEvent.TypeValue {
+extension OpenAI.ResponseShellCallOutputContentDeltaStreamingEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaResponseOutputTextAnnotationAddedEvent {
+extension OpenAI.ResponseShellCallOutputContentDeltaStreamingEvent {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseOutputTextAnnotationAdded = "response.output_text.annotation.added"
+        case responseShellCallOutputContentDelta = "response.shell_call_output_content.delta"
     }
 }

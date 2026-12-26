@@ -1,117 +1,76 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_3
 public import OpenAI_Types_4
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct VideoReadCallOutputItemParam: Hashable, Sendable, JSON.Coded {
-        public var callId: String
-        public let type: OpenAI.VideoReadCallOutputItemParam.TypeValue
-        public var execution: OpenAI.VideoReadCallOutputItemParam.Execution
-        public let status: OpenAI.VideoReadCallOutputItemParam.Status
-        public var output: OpenAI.VideoReadCallOutputItemParam.Output
-        public var id: String?
-
-        public init(callId: String, execution: OpenAI.VideoReadCallOutputItemParam.Execution, output: OpenAI.VideoReadCallOutputItemParam.Output, id: String? = nil) {
-            self.callId = callId
-            self.execution = execution
-            self.output = output
-            self.id = id
-            self.type = .videoReadCallOutput
-            self.status = .completed
-        }
-
-        private init(
-            callId: String,
-            type: OpenAI.VideoReadCallOutputItemParam.TypeValue,
-            execution: OpenAI.VideoReadCallOutputItemParam.Execution,
-            status: OpenAI.VideoReadCallOutputItemParam.Status,
-            output: OpenAI.VideoReadCallOutputItemParam.Output,
-            id: String?
-        ) {
-            self.callId = callId
-            self.type = type
-            self.execution = execution
-            self.status = status
-            self.output = output
-            self.id = id
-        }
+    public enum BetaReplayTool: Hashable, Sendable, JSON.Coded {
+        indirect case betaFunctionTool(OpenAI.BetaFunctionTool)
+        indirect case betaFileSearchTool(OpenAI.BetaFileSearchTool)
+        indirect case betaComputerTool(OpenAI.BetaComputerTool)
+        indirect case betaComputerUsePreviewTool(OpenAI.BetaComputerUsePreviewTool)
+        indirect case betaWebSearchTool(OpenAI.BetaWebSearchTool)
+        indirect case betaMcpTool(OpenAI.BetaMCPTool)
+        indirect case betaCodeInterpreterTool(OpenAI.BetaCodeInterpreterTool)
+        indirect case betaProgrammaticToolCallingParam(OpenAI.BetaProgrammaticToolCallingParam)
+        indirect case betaImageGenTool(OpenAI.BetaImageGenTool)
+        indirect case betaFunctionShellToolParam(OpenAI.BetaFunctionShellToolParam)
+        indirect case betaCustomToolParam(OpenAI.BetaCustomToolParam)
+        indirect case betaNamespaceToolParam(OpenAI.BetaNamespaceToolParam)
+        indirect case betaToolSearchToolParam(OpenAI.BetaToolSearchToolParam)
+        indirect case betaWebSearchPreviewTool(OpenAI.BetaWebSearchPreviewTool)
+        indirect case betaApplyPatchToolParam(OpenAI.BetaApplyPatchToolParam)
+        case other(JSON)
     }
 }
 
-extension OpenAI.VideoReadCallOutputItemParam.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.VideoReadCallOutputItemParam.Execution {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "client": .client
-            case "server": .server
-            default: .other(rawValue)
-            }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .client: "client"
-        case .server: "server"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.VideoReadCallOutputItemParam.Status {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.VideoReadCallOutputItemParam.Output {
+extension OpenAI.BetaReplayTool {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject { return .videoMediaParam(try OpenAI.VideoMediaParam.coder.parse(json: json)) }
-                if json.isString { return .text(try String.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("computer_use_preview") { return .betaComputerUsePreviewTool(try OpenAI.BetaComputerUsePreviewTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("namespace") { return .betaNamespaceToolParam(try OpenAI.BetaNamespaceToolParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("function") { return .betaFunctionTool(try OpenAI.BetaFunctionTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("file_search") { return .betaFileSearchTool(try OpenAI.BetaFileSearchTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("mcp") { return .betaMcpTool(try OpenAI.BetaMCPTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("code_interpreter") { return .betaCodeInterpreterTool(try OpenAI.BetaCodeInterpreterTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("custom") { return .betaCustomToolParam(try OpenAI.BetaCustomToolParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("computer") { return .betaComputerTool(try OpenAI.BetaComputerTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("programmatic_tool_calling") {
+                    return .betaProgrammaticToolCallingParam(try OpenAI.BetaProgrammaticToolCallingParam.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("image_generation") { return .betaImageGenTool(try OpenAI.BetaImageGenTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("shell") { return .betaFunctionShellToolParam(try OpenAI.BetaFunctionShellToolParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("tool_search") { return .betaToolSearchToolParam(try OpenAI.BetaToolSearchToolParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("apply_patch") { return .betaApplyPatchToolParam(try OpenAI.BetaApplyPatchToolParam.coder.parse(json: json)) }
+                if json.isObject && OpenAI.has(json, ["type"]) {
+                    do throws(JSON.Error) {
+                        return .betaWebSearchTool(try OpenAI.BetaWebSearchTool.coder.parse(json: json))
+                    } catch {}
+                }
+                if json.isObject && OpenAI.has(json, ["type"]) { return .betaWebSearchPreviewTool(try OpenAI.BetaWebSearchPreviewTool.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .videoMediaParam(let value): try OpenAI.VideoMediaParam.coder.json(value)
-                case .text(let value): try String.coder.json(value)
+                case .betaFunctionTool(let value): try OpenAI.BetaFunctionTool.coder.json(value)
+                case .betaFileSearchTool(let value): try OpenAI.BetaFileSearchTool.coder.json(value)
+                case .betaComputerTool(let value): try OpenAI.BetaComputerTool.coder.json(value)
+                case .betaComputerUsePreviewTool(let value): try OpenAI.BetaComputerUsePreviewTool.coder.json(value)
+                case .betaWebSearchTool(let value): try OpenAI.BetaWebSearchTool.coder.json(value)
+                case .betaMcpTool(let value): try OpenAI.BetaMCPTool.coder.json(value)
+                case .betaCodeInterpreterTool(let value): try OpenAI.BetaCodeInterpreterTool.coder.json(value)
+                case .betaProgrammaticToolCallingParam(let value): try OpenAI.BetaProgrammaticToolCallingParam.coder.json(value)
+                case .betaImageGenTool(let value): try OpenAI.BetaImageGenTool.coder.json(value)
+                case .betaFunctionShellToolParam(let value): try OpenAI.BetaFunctionShellToolParam.coder.json(value)
+                case .betaCustomToolParam(let value): try OpenAI.BetaCustomToolParam.coder.json(value)
+                case .betaNamespaceToolParam(let value): try OpenAI.BetaNamespaceToolParam.coder.json(value)
+                case .betaToolSearchToolParam(let value): try OpenAI.BetaToolSearchToolParam.coder.json(value)
+                case .betaWebSearchPreviewTool(let value): try OpenAI.BetaWebSearchPreviewTool.coder.json(value)
+                case .betaApplyPatchToolParam(let value): try OpenAI.BetaApplyPatchToolParam.coder.json(value)
                 case .other(let value): value
                 }
             }
         )
-    }
-}
-
-extension OpenAI.VideoReadCallOutputItemParam {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case videoReadCallOutput = "video_read_call_output"
-    }
-}
-
-extension OpenAI.VideoReadCallOutputItemParam {
-    public enum Execution: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case client
-        case server
-        case other(String)
-    }
-}
-
-extension OpenAI.VideoReadCallOutputItemParam {
-    public enum Status: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case completed
-    }
-}
-
-extension OpenAI.VideoReadCallOutputItemParam {
-    public enum Output: Hashable, Sendable, JSON.Coded {
-        indirect case videoMediaParam(OpenAI.VideoMediaParam)
-        indirect case text(String)
-        case other(JSON)
     }
 }

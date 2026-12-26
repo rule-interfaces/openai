@@ -5,58 +5,41 @@ public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaEasyInputMessage: Hashable, Sendable, JSON.Coded {
-        public var role: OpenAI.BetaEasyInputMessage.Role
-        public var content: OpenAI.BetaEasyInputMessage.Content
-        public var phase: OpenAI.BetaEasyInputMessage.Phase?
-        public var type: String?
+    public struct CodeInterpreterTool: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.CodeInterpreterTool.TypeValue
+        public var container: OpenAI.CodeInterpreterTool.Container
+        public var allowedCallers: [OpenAI.CodeInterpreterTool.AllowedCallers]?
 
-        public init(role: OpenAI.BetaEasyInputMessage.Role, content: OpenAI.BetaEasyInputMessage.Content, phase: OpenAI.BetaEasyInputMessage.Phase? = nil, type: String? = nil) {
-            self.role = role
-            self.content = content
-            self.phase = phase
+        public init(container: OpenAI.CodeInterpreterTool.Container, allowedCallers: [OpenAI.CodeInterpreterTool.AllowedCallers]? = nil) {
+            self.container = container
+            self.allowedCallers = allowedCallers
+            self.type = .codeInterpreter
+        }
+
+        private init(type: OpenAI.CodeInterpreterTool.TypeValue, container: OpenAI.CodeInterpreterTool.Container, allowedCallers: [OpenAI.CodeInterpreterTool.AllowedCallers]?) {
             self.type = type
+            self.container = container
+            self.allowedCallers = allowedCallers
         }
     }
 }
 
-extension OpenAI.BetaEasyInputMessage.Role {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "user": .user
-            case "assistant": .assistant
-            case "system": .system
-            case "developer": .developer
-            default: .other(rawValue)
-            }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .user: "user"
-        case .assistant: "assistant"
-        case .system: "system"
-        case .developer: "developer"
-        case .other(let value): value
-        }
-    }
+extension OpenAI.CodeInterpreterTool.TypeValue {
+    public var description: String { rawValue }
 }
 
-extension OpenAI.BetaEasyInputMessage.Content {
+extension OpenAI.CodeInterpreterTool.Container {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("auto") { return .autoCodeInterpreterToolParam(try OpenAI.AutoCodeInterpreterToolParam.coder.parse(json: json)) }
                 if json.isString { return .text(try String.coder.parse(json: json)) }
-                if json.isArray { return .list(try JSON.Array(OpenAI.BetaInputContent.coder).parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
                 case .text(let value): try String.coder.json(value)
-                case .list(let value): try JSON.Array(OpenAI.BetaInputContent.coder).json(value)
+                case .autoCodeInterpreterToolParam(let value): try OpenAI.AutoCodeInterpreterToolParam.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -64,12 +47,12 @@ extension OpenAI.BetaEasyInputMessage.Content {
     }
 }
 
-extension OpenAI.BetaEasyInputMessage.Phase {
+extension OpenAI.CodeInterpreterTool.AllowedCallers {
     public init(rawValue: String) {
         self =
             switch rawValue {
-            case "commentary": .commentary
-            case "final_answer": .finalAnswer
+            case "direct": .direct
+            case "programmatic": .programmatic
             default: .other(rawValue)
             }
     }
@@ -78,35 +61,31 @@ extension OpenAI.BetaEasyInputMessage.Phase {
 
     public var description: String {
         switch self {
-        case .commentary: "commentary"
-        case .finalAnswer: "final_answer"
+        case .direct: "direct"
+        case .programmatic: "programmatic"
         case .other(let value): value
         }
     }
 }
 
-extension OpenAI.BetaEasyInputMessage {
-    public enum Role: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case user
-        case assistant
-        case system
-        case developer
-        case other(String)
+extension OpenAI.CodeInterpreterTool {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case codeInterpreter = "code_interpreter"
     }
 }
 
-extension OpenAI.BetaEasyInputMessage {
-    public enum Content: Hashable, Sendable, JSON.Coded {
+extension OpenAI.CodeInterpreterTool {
+    public enum Container: Hashable, Sendable, JSON.Coded {
         indirect case text(String)
-        indirect case list([OpenAI.BetaInputContent])
+        indirect case autoCodeInterpreterToolParam(OpenAI.AutoCodeInterpreterToolParam)
         case other(JSON)
     }
 }
 
-extension OpenAI.BetaEasyInputMessage {
-    public enum Phase: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case commentary
-        case finalAnswer
+extension OpenAI.CodeInterpreterTool {
+    public enum AllowedCallers: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case direct
+        case programmatic
         case other(String)
     }
 }

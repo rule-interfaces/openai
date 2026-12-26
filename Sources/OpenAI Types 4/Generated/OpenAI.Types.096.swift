@@ -5,37 +5,29 @@ public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ChatCompletionRequestSystemMessage: Hashable, Sendable, JSON.Coded {
-        public var content: OpenAI.ChatCompletionRequestSystemMessage.Content
-        public let role: OpenAI.ChatCompletionRequestSystemMessage.Role
-        public var name: String?
+    public struct ChatCompletionModeration: Hashable, Sendable, JSON.Coded {
+        public var input: OpenAI.ChatCompletionModeration.Input
+        public var output: OpenAI.ChatCompletionModeration.Output
 
-        public init(content: OpenAI.ChatCompletionRequestSystemMessage.Content, name: String? = nil) {
-            self.content = content
-            self.name = name
-            self.role = .system
-        }
-
-        private init(content: OpenAI.ChatCompletionRequestSystemMessage.Content, role: OpenAI.ChatCompletionRequestSystemMessage.Role, name: String?) {
-            self.content = content
-            self.role = role
-            self.name = name
+        public init(input: OpenAI.ChatCompletionModeration.Input, output: OpenAI.ChatCompletionModeration.Output) {
+            self.input = input
+            self.output = output
         }
     }
 }
 
-extension OpenAI.ChatCompletionRequestSystemMessage.Content {
+extension OpenAI.ChatCompletionModeration.Input {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isString { return .text(try String.coder.parse(json: json)) }
-                if json.isArray { return .list(try JSON.Array(OpenAI.ChatCompletionRequestMessageContentPartText.coder).parse(json: json)) }
+                if json.isObject && json["type"] == .string("moderation_results") { return .chatCompletionModerationResults(try OpenAI.ChatCompletionModerationResults.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("error") { return .chatCompletionModerationError(try OpenAI.ChatCompletionModerationError.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .text(let value): try String.coder.json(value)
-                case .list(let value): try JSON.Array(OpenAI.ChatCompletionRequestMessageContentPartText.coder).json(value)
+                case .chatCompletionModerationResults(let value): try OpenAI.ChatCompletionModerationResults.coder.json(value)
+                case .chatCompletionModerationError(let value): try OpenAI.ChatCompletionModerationError.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -43,20 +35,37 @@ extension OpenAI.ChatCompletionRequestSystemMessage.Content {
     }
 }
 
-extension OpenAI.ChatCompletionRequestSystemMessage.Role {
-    public var description: String { rawValue }
+extension OpenAI.ChatCompletionModeration.Output {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("moderation_results") { return .chatCompletionModerationResults(try OpenAI.ChatCompletionModerationResults.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("error") { return .chatCompletionModerationError(try OpenAI.ChatCompletionModerationError.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .chatCompletionModerationResults(let value): try OpenAI.ChatCompletionModerationResults.coder.json(value)
+                case .chatCompletionModerationError(let value): try OpenAI.ChatCompletionModerationError.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
+    }
 }
 
-extension OpenAI.ChatCompletionRequestSystemMessage {
-    public enum Content: Hashable, Sendable, JSON.Coded {
-        indirect case text(String)
-        indirect case list([OpenAI.ChatCompletionRequestMessageContentPartText])
+extension OpenAI.ChatCompletionModeration {
+    public enum Input: Hashable, Sendable, JSON.Coded {
+        indirect case chatCompletionModerationResults(OpenAI.ChatCompletionModerationResults)
+        indirect case chatCompletionModerationError(OpenAI.ChatCompletionModerationError)
         case other(JSON)
     }
 }
 
-extension OpenAI.ChatCompletionRequestSystemMessage {
-    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case system
+extension OpenAI.ChatCompletionModeration {
+    public enum Output: Hashable, Sendable, JSON.Coded {
+        indirect case chatCompletionModerationResults(OpenAI.ChatCompletionModerationResults)
+        indirect case chatCompletionModerationError(OpenAI.ChatCompletionModerationError)
+        case other(JSON)
     }
 }

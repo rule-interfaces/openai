@@ -1,23 +1,34 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ProjectUserListResponse: Hashable, Sendable, JSON.Coded {
-        public var object: String
-        public var data: [OpenAI.ProjectUser]
-        public var hasMore: Bool
-        public var firstId: String?
-        public var lastId: String?
+    public struct ProjectApiKeyExpiryPolicyResource: Hashable, Sendable, JSON.Coded {
+        public let object: OpenAI.ProjectApiKeyExpiryPolicyResource.Object
+        public var maxExpirySeconds: Int64?
+        public var effectiveMaxExpirySeconds: OpenAI.EffectiveApiKeyExpiryLimit?
 
-        public init(object: String, data: [OpenAI.ProjectUser], hasMore: Bool, firstId: String? = nil, lastId: String? = nil) {
-            self.object = object
-            self.data = data
-            self.hasMore = hasMore
-            self.firstId = firstId
-            self.lastId = lastId
+        public init(maxExpirySeconds: Int64? = nil, effectiveMaxExpirySeconds: OpenAI.EffectiveApiKeyExpiryLimit? = nil) {
+            self.maxExpirySeconds = maxExpirySeconds
+            self.effectiveMaxExpirySeconds = effectiveMaxExpirySeconds
+            self.object = .projectApiKeyExpiryPolicy
         }
+
+        private init(object: OpenAI.ProjectApiKeyExpiryPolicyResource.Object, maxExpirySeconds: Int64?, effectiveMaxExpirySeconds: OpenAI.EffectiveApiKeyExpiryLimit?) {
+            self.object = object
+            self.maxExpirySeconds = maxExpirySeconds
+            self.effectiveMaxExpirySeconds = effectiveMaxExpirySeconds
+        }
+    }
+}
+
+extension OpenAI.ProjectApiKeyExpiryPolicyResource.Object {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.ProjectApiKeyExpiryPolicyResource {
+    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case projectApiKeyExpiryPolicy = "project.api_key_expiry_policy"
     }
 }

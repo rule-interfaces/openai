@@ -1,92 +1,43 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_3
 public import OpenAI_Types_4
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaMultiAgentCallOutput: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaMultiAgentCallOutput.TypeValue
-        public var id: String
-        public var callId: String
-        public var action: OpenAI.BetaMultiAgentCallOutput.Action
-        public var output: [OpenAI.BetaOutputTextContent]
-        public var agent: OpenAI.BetaAgentTag?
-
-        public init(id: String, callId: String, action: OpenAI.BetaMultiAgentCallOutput.Action, output: [OpenAI.BetaOutputTextContent], agent: OpenAI.BetaAgentTag? = nil) {
-            self.id = id
-            self.callId = callId
-            self.action = action
-            self.output = output
-            self.agent = agent
-            self.type = .multiAgentCallOutput
-        }
-
-        private init(
-            type: OpenAI.BetaMultiAgentCallOutput.TypeValue,
-            id: String,
-            callId: String,
-            action: OpenAI.BetaMultiAgentCallOutput.Action,
-            output: [OpenAI.BetaOutputTextContent],
-            agent: OpenAI.BetaAgentTag?
-        ) {
-            self.type = type
-            self.id = id
-            self.callId = callId
-            self.action = action
-            self.output = output
-            self.agent = agent
-        }
+    public enum BetaVideoInputItemParam: Hashable, Sendable, JSON.Coded {
+        indirect case betaVideoMetadataCallItemParam(OpenAI.BetaVideoMetadataCallItemParam)
+        indirect case betaVideoReadCallItemParam(OpenAI.BetaVideoReadCallItemParam)
+        indirect case betaVideoMetadataCallOutputItemParam(OpenAI.BetaVideoMetadataCallOutputItemParam)
+        indirect case betaVideoReadCallOutputItemParam(OpenAI.BetaVideoReadCallOutputItemParam)
+        case other(JSON)
     }
 }
 
-extension OpenAI.BetaMultiAgentCallOutput.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.BetaMultiAgentCallOutput.Action {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "spawn_agent": .spawnAgent
-            case "interrupt_agent": .interruptAgent
-            case "list_agents": .listAgents
-            case "send_message": .sendMessage
-            case "followup_task": .followupTask
-            case "wait_agent": .waitAgent
-            default: .other(rawValue)
+extension OpenAI.BetaVideoInputItemParam {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("video_read_call") && json["status"] == .string("completed") {
+                    return .betaVideoReadCallItemParam(try OpenAI.BetaVideoReadCallItemParam.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("video_read_call_output") && json["status"] == .string("completed") {
+                    return .betaVideoReadCallOutputItemParam(try OpenAI.BetaVideoReadCallOutputItemParam.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("video_metadata_call") { return .betaVideoMetadataCallItemParam(try OpenAI.BetaVideoMetadataCallItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("video_metadata_call_output") {
+                    return .betaVideoMetadataCallOutputItemParam(try OpenAI.BetaVideoMetadataCallOutputItemParam.coder.parse(json: json))
+                }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .betaVideoMetadataCallItemParam(let value): try OpenAI.BetaVideoMetadataCallItemParam.coder.json(value)
+                case .betaVideoReadCallItemParam(let value): try OpenAI.BetaVideoReadCallItemParam.coder.json(value)
+                case .betaVideoMetadataCallOutputItemParam(let value): try OpenAI.BetaVideoMetadataCallOutputItemParam.coder.json(value)
+                case .betaVideoReadCallOutputItemParam(let value): try OpenAI.BetaVideoReadCallOutputItemParam.coder.json(value)
+                case .other(let value): value
+                }
             }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .spawnAgent: "spawn_agent"
-        case .interruptAgent: "interrupt_agent"
-        case .listAgents: "list_agents"
-        case .sendMessage: "send_message"
-        case .followupTask: "followup_task"
-        case .waitAgent: "wait_agent"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.BetaMultiAgentCallOutput {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case multiAgentCallOutput = "multi_agent_call_output"
-    }
-}
-
-extension OpenAI.BetaMultiAgentCallOutput {
-    public enum Action: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case spawnAgent
-        case interruptAgent
-        case listAgents
-        case sendMessage
-        case followupTask
-        case waitAgent
-        case other(String)
+        )
     }
 }

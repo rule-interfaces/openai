@@ -5,34 +5,34 @@ public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct VaultCredentialAuthResourceMcpOauth: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.VaultCredentialAuthResourceMcpOauth.TypeValue
-        public var mcpServerUrl: String
-        public var expiresAt: String?
-        public var refresh: OpenAI.McpOauthRefreshResource?
+    public struct SessionRequiredActionResourceComputerUseApprovalRequest: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.SessionRequiredActionResourceComputerUseApprovalRequest.TypeValue
+        public var turnId: String
+        public var requestId: String
+        public var request: OpenAI.ComputerUseApprovalRequestKindResource
 
-        public init(mcpServerUrl: String, expiresAt: String? = nil, refresh: OpenAI.McpOauthRefreshResource? = nil) {
-            self.mcpServerUrl = mcpServerUrl
-            self.expiresAt = expiresAt
-            self.refresh = refresh
-            self.type = .mcpOauth
+        public init(turnId: String, requestId: String, request: OpenAI.ComputerUseApprovalRequestKindResource) {
+            self.turnId = turnId
+            self.requestId = requestId
+            self.request = request
+            self.type = .computerUseApprovalRequest
         }
 
-        private init(type: OpenAI.VaultCredentialAuthResourceMcpOauth.TypeValue, mcpServerUrl: String, expiresAt: String?, refresh: OpenAI.McpOauthRefreshResource?) {
+        private init(type: OpenAI.SessionRequiredActionResourceComputerUseApprovalRequest.TypeValue, turnId: String, requestId: String, request: OpenAI.ComputerUseApprovalRequestKindResource) {
             self.type = type
-            self.mcpServerUrl = mcpServerUrl
-            self.expiresAt = expiresAt
-            self.refresh = refresh
+            self.turnId = turnId
+            self.requestId = requestId
+            self.request = request
         }
     }
 }
 
-extension OpenAI.VaultCredentialAuthResourceMcpOauth.TypeValue {
+extension OpenAI.SessionRequiredActionResourceComputerUseApprovalRequest.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.VaultCredentialAuthResourceMcpOauth {
+extension OpenAI.SessionRequiredActionResourceComputerUseApprovalRequest {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case mcpOauth = "mcp_oauth"
+        case computerUseApprovalRequest = "computer_use_approval_request"
     }
 }

@@ -1,6 +1,5 @@
 import OpenAI_Contracts_4
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAI.Path.Skill {
     public struct Content: Sendable {

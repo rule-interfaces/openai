@@ -1,84 +1,32 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
-public import OpenAI_Types_3
-public import OpenAI_Types_4
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct CreateEnvironmentParamOpenaiHosted: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.CreateEnvironmentParamOpenaiHosted.TypeValue
-        public var packages: OpenAI.EnvironmentPackagesParam?
-        public var setupCommands: [OpenAI.SetupCommandParam]?
-        public var network: OpenAI.NetworkPolicyParam?
-        public var desktop: OpenAI.DesktopParam?
-        public var env: [String: String]?
-        public var capabilityDirectories: [String]?
-        public var skills: [OpenAI.HostedSkillParam]?
-        public var plugins: [OpenAI.HostedPluginParamInline]?
-        public var files: [OpenAI.HostedEnvironmentFileParam]?
-        public var environmentTemplateId: String?
-
-        public init(
-            packages: OpenAI.EnvironmentPackagesParam? = nil,
-            setupCommands: [OpenAI.SetupCommandParam]? = nil,
-            network: OpenAI.NetworkPolicyParam? = nil,
-            desktop: OpenAI.DesktopParam? = nil,
-            env: [String: String]? = nil,
-            capabilityDirectories: [String]? = nil,
-            skills: [OpenAI.HostedSkillParam]? = nil,
-            plugins: [OpenAI.HostedPluginParamInline]? = nil,
-            files: [OpenAI.HostedEnvironmentFileParam]? = nil,
-            environmentTemplateId: String? = nil
-        ) {
-            self.packages = packages
-            self.setupCommands = setupCommands
-            self.network = network
-            self.desktop = desktop
-            self.env = env
-            self.capabilityDirectories = capabilityDirectories
-            self.skills = skills
-            self.plugins = plugins
-            self.files = files
-            self.environmentTemplateId = environmentTemplateId
-            self.type = .openaiHosted
-        }
-
-        private init(
-            type: OpenAI.CreateEnvironmentParamOpenaiHosted.TypeValue,
-            packages: OpenAI.EnvironmentPackagesParam?,
-            setupCommands: [OpenAI.SetupCommandParam]?,
-            network: OpenAI.NetworkPolicyParam?,
-            desktop: OpenAI.DesktopParam?,
-            env: [String: String]?,
-            capabilityDirectories: [String]?,
-            skills: [OpenAI.HostedSkillParam]?,
-            plugins: [OpenAI.HostedPluginParamInline]?,
-            files: [OpenAI.HostedEnvironmentFileParam]?,
-            environmentTemplateId: String?
-        ) {
-            self.type = type
-            self.packages = packages
-            self.setupCommands = setupCommands
-            self.network = network
-            self.desktop = desktop
-            self.env = env
-            self.capabilityDirectories = capabilityDirectories
-            self.skills = skills
-            self.plugins = plugins
-            self.files = files
-            self.environmentTemplateId = environmentTemplateId
-        }
+    public enum QuestionParam: Hashable, Sendable, JSON.Coded {
+        indirect case questionParamPredicate(OpenAI.QuestionParamPredicate)
+        indirect case questionParamChoice(OpenAI.QuestionParamChoice)
+        indirect case questionParamScore(OpenAI.QuestionParamScore)
+        case other(JSON)
     }
 }
 
-extension OpenAI.CreateEnvironmentParamOpenaiHosted.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.CreateEnvironmentParamOpenaiHosted {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case openaiHosted = "openai_hosted"
+extension OpenAI.QuestionParam {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("choice") { return .questionParamChoice(try OpenAI.QuestionParamChoice.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("score") { return .questionParamScore(try OpenAI.QuestionParamScore.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("predicate") { return .questionParamPredicate(try OpenAI.QuestionParamPredicate.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .questionParamPredicate(let value): try OpenAI.QuestionParamPredicate.coder.json(value)
+                case .questionParamChoice(let value): try OpenAI.QuestionParamChoice.coder.json(value)
+                case .questionParamScore(let value): try OpenAI.QuestionParamScore.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }

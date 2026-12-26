@@ -4,37 +4,40 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct CreateAutomationParamsOnce: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.CreateAutomationParamsOnce.TypeValue
+    public struct CreateAutomationParamsPeriodic: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.CreateAutomationParamsPeriodic.TypeValue
         public var name: String
         public var target: OpenAI.AutomationTargetParam
-        public var runAt: Int64
+        public var expression: String
+        public var timezone: String
         public var metadata: [String: String]?
 
-        public init(name: String, target: OpenAI.AutomationTargetParam, runAt: Int64, metadata: [String: String]? = nil) {
+        public init(name: String, target: OpenAI.AutomationTargetParam, expression: String, timezone: String, metadata: [String: String]? = nil) {
             self.name = name
             self.target = target
-            self.runAt = runAt
+            self.expression = expression
+            self.timezone = timezone
             self.metadata = metadata
-            self.type = .once
+            self.type = .periodic
         }
 
-        private init(type: OpenAI.CreateAutomationParamsOnce.TypeValue, name: String, target: OpenAI.AutomationTargetParam, runAt: Int64, metadata: [String: String]?) {
+        private init(type: OpenAI.CreateAutomationParamsPeriodic.TypeValue, name: String, target: OpenAI.AutomationTargetParam, expression: String, timezone: String, metadata: [String: String]?) {
             self.type = type
             self.name = name
             self.target = target
-            self.runAt = runAt
+            self.expression = expression
+            self.timezone = timezone
             self.metadata = metadata
         }
     }
 }
 
-extension OpenAI.CreateAutomationParamsOnce.TypeValue {
+extension OpenAI.CreateAutomationParamsPeriodic.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.CreateAutomationParamsOnce {
+extension OpenAI.CreateAutomationParamsPeriodic {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case once
+        case periodic
     }
 }

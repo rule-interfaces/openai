@@ -1,38 +1,34 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
 public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct QuestionParamScore: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.QuestionParamScore.TypeValue
-        public var instructions: OpenAI.QuestionParamScore.Instructions
-        public var levels: [OpenAI.ScoreLevelParam]
+    public struct QuestionParamPredicate: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.QuestionParamPredicate.TypeValue
+        public var instructions: OpenAI.QuestionParamPredicate.Instructions
         public var name: String?
 
-        public init(instructions: OpenAI.QuestionParamScore.Instructions, levels: [OpenAI.ScoreLevelParam], name: String? = nil) {
+        public init(instructions: OpenAI.QuestionParamPredicate.Instructions, name: String? = nil) {
             self.instructions = instructions
-            self.levels = levels
             self.name = name
-            self.type = .score
+            self.type = .predicate
         }
 
-        private init(type: OpenAI.QuestionParamScore.TypeValue, instructions: OpenAI.QuestionParamScore.Instructions, levels: [OpenAI.ScoreLevelParam], name: String?) {
+        private init(type: OpenAI.QuestionParamPredicate.TypeValue, instructions: OpenAI.QuestionParamPredicate.Instructions, name: String?) {
             self.type = type
             self.instructions = instructions
-            self.levels = levels
             self.name = name
         }
     }
 }
 
-extension OpenAI.QuestionParamScore.TypeValue {
+extension OpenAI.QuestionParamPredicate.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.QuestionParamScore.Instructions {
+extension OpenAI.QuestionParamPredicate.Instructions {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
@@ -51,13 +47,13 @@ extension OpenAI.QuestionParamScore.Instructions {
     }
 }
 
-extension OpenAI.QuestionParamScore {
+extension OpenAI.QuestionParamPredicate {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case score
+        case predicate
     }
 }
 
-extension OpenAI.QuestionParamScore {
+extension OpenAI.QuestionParamPredicate {
     public enum Instructions: Hashable, Sendable, JSON.Coded {
         indirect case text(String)
         indirect case list([OpenAI.DecisionQuestionInputPart])

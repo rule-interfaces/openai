@@ -1,65 +1,54 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct NamespaceToolParam: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.NamespaceToolParam.TypeValue
-        public var name: String
-        public var description: String
-        public var tools: [OpenAI.NamespaceToolParam.Tools]
+    public struct ResponseUsage: Hashable, Sendable, JSON.Coded {
+        public var inputTokens: Int64
+        public var inputTokensDetails: OpenAI.ResponseUsage.InputTokensDetails
+        public var outputTokens: Int64
+        public var outputTokensDetails: OpenAI.ResponseUsage.OutputTokensDetails
+        public var totalTokens: Int64
 
-        public init(name: String, description: String, tools: [OpenAI.NamespaceToolParam.Tools]) {
-            self.name = name
-            self.description = description
-            self.tools = tools
-            self.type = .namespace
+        public init(
+            inputTokens: Int64,
+            inputTokensDetails: OpenAI.ResponseUsage.InputTokensDetails,
+            outputTokens: Int64,
+            outputTokensDetails: OpenAI.ResponseUsage.OutputTokensDetails,
+            totalTokens: Int64
+        ) {
+            self.inputTokens = inputTokens
+            self.inputTokensDetails = inputTokensDetails
+            self.outputTokens = outputTokens
+            self.outputTokensDetails = outputTokensDetails
+            self.totalTokens = totalTokens
         }
+    }
+}
 
-        private init(type: OpenAI.NamespaceToolParam.TypeValue, name: String, description: String, tools: [OpenAI.NamespaceToolParam.Tools]) {
-            self.type = type
-            self.name = name
-            self.description = description
-            self.tools = tools
+extension OpenAI.ResponseUsage {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct InputTokensDetails: Hashable, Sendable, JSON.Coded {
+        public var cachedTokens: Int64
+        public var cacheWriteTokens: Int64
+        public var cacheWriteTokensDetails: OpenAI.CacheWriteTokensDetails?
+
+        public init(cachedTokens: Int64, cacheWriteTokens: Int64, cacheWriteTokensDetails: OpenAI.CacheWriteTokensDetails? = nil) {
+            self.cachedTokens = cachedTokens
+            self.cacheWriteTokens = cacheWriteTokens
+            self.cacheWriteTokensDetails = cacheWriteTokensDetails
         }
     }
 }
 
-extension OpenAI.NamespaceToolParam.TypeValue {
-    public var description: String { rawValue }
-}
+extension OpenAI.ResponseUsage {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct OutputTokensDetails: Hashable, Sendable, JSON.Coded {
+        public var reasoningTokens: Int64
 
-extension OpenAI.NamespaceToolParam.Tools {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("function") { return .functionToolParam(try OpenAI.FunctionToolParam.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("custom") { return .customToolParam(try OpenAI.CustomToolParam.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .functionToolParam(let value): try OpenAI.FunctionToolParam.coder.json(value)
-                case .customToolParam(let value): try OpenAI.CustomToolParam.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
-}
-
-extension OpenAI.NamespaceToolParam {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case namespace
-    }
-}
-
-extension OpenAI.NamespaceToolParam {
-    public enum Tools: Hashable, Sendable, JSON.Coded {
-        indirect case functionToolParam(OpenAI.FunctionToolParam)
-        indirect case customToolParam(OpenAI.CustomToolParam)
-        case other(JSON)
+        public init(reasoningTokens: Int64) {
+            self.reasoningTokens = reasoningTokens
+        }
     }
 }

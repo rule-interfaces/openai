@@ -76,7 +76,7 @@
             Self.record("OpenAIContracts3.Realtime.Calls.Reject.route", expected: 3) { Benchmark.consume(OpenAIContracts3.Realtime.Calls.Reject.route) }
             Self.record("OpenAIContracts3.Realtime.ClientSecrets.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts3.Realtime.ClientSecrets.Create.route) }
             Self.record("OpenAIContracts3.Realtime.Sessions.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts3.Realtime.Sessions.Create.route) }
-            Self.record("OpenAIContracts3.Realtime.TranscriptionSessions.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts3.Realtime.TranscriptionSessions.Create.route) }
+            Self.record("OpenAIContracts3.Realtime.TranscriptionSessions.Create.route", expected: 3) { Benchmark.consume(OpenAIContracts3.Realtime.TranscriptionSessions.Create.route) }
             Self.record("OpenAIContracts3.Realtime.Translations.ClientSecrets.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts3.Realtime.Translations.ClientSecrets.Create.route) }
             Self.record("OpenAIContracts3.Threads.Runs.Steps.GetThreadIdRunIdQuery.route", expected: 4) { Benchmark.consume(OpenAIContracts3.Threads.Runs.Steps.GetThreadIdRunIdQuery.route) }
             Self.record("OpenAIContracts3.Threads.Runs.Steps.GetThreadIdRunIdStepId.route", expected: 4) { Benchmark.consume(OpenAIContracts3.Threads.Runs.Steps.GetThreadIdRunIdStepId.route) }
@@ -97,7 +97,7 @@
             Self.record("OpenAIContracts3.Threads.Messages.Delete.route", expected: 3) { Benchmark.consume(OpenAIContracts3.Threads.Messages.Delete.route) }
             Self.record("OpenAIContracts3.Threads.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts3.Threads.Create.route) }
             Self.record("OpenAIContracts3.Threads.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts3.Threads.Get.route) }
-            Self.record("OpenAIContracts3.Threads.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts3.Threads.Update.route) }
+            Self.record("OpenAIContracts3.Threads.Update.route", expected: 3) { Benchmark.consume(OpenAIContracts3.Threads.Update.route) }
             Self.record("OpenAIContracts3.Threads.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts3.Threads.Delete.route) }
             Self.record("OpenAIContracts3.Uploads.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts3.Uploads.Create.route) }
             Self.record("OpenAIContracts3.Uploads.Cancel.route", expected: 3) { Benchmark.consume(OpenAIContracts3.Uploads.Cancel.route) }

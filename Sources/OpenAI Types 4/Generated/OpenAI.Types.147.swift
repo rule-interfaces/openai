@@ -5,92 +5,68 @@ public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaApplyPatchToolCallOutput: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaApplyPatchToolCallOutput.TypeValue
-        public var id: String
+    public struct BetaCustomToolCall: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.BetaCustomToolCall.TypeValue
         public var callId: String
-        public var status: OpenAI.BetaApplyPatchToolCallOutput.Status
+        public var name: String
+        public var input: String
         public var agent: OpenAI.BetaAgentTag?
+        public var id: String?
         public var caller: OpenAI.BetaToolCallCaller?
-        public var output: String?
-        public var createdBy: String?
+        public var namespace: String?
+        public var async: Bool?
 
         public init(
-            id: String,
             callId: String,
-            status: OpenAI.BetaApplyPatchToolCallOutput.Status,
+            name: String,
+            input: String,
             agent: OpenAI.BetaAgentTag? = nil,
+            id: String? = nil,
             caller: OpenAI.BetaToolCallCaller? = nil,
-            output: String? = nil,
-            createdBy: String? = nil
+            namespace: String? = nil,
+            async: Bool? = nil
         ) {
-            self.id = id
             self.callId = callId
-            self.status = status
+            self.name = name
+            self.input = input
             self.agent = agent
+            self.id = id
             self.caller = caller
-            self.output = output
-            self.createdBy = createdBy
-            self.type = .applyPatchCallOutput
+            self.namespace = namespace
+            self.async = async
+            self.type = .customToolCall
         }
 
         private init(
-            type: OpenAI.BetaApplyPatchToolCallOutput.TypeValue,
-            id: String,
+            type: OpenAI.BetaCustomToolCall.TypeValue,
             callId: String,
-            status: OpenAI.BetaApplyPatchToolCallOutput.Status,
+            name: String,
+            input: String,
             agent: OpenAI.BetaAgentTag?,
+            id: String?,
             caller: OpenAI.BetaToolCallCaller?,
-            output: String?,
-            createdBy: String?
+            namespace: String?,
+            async: Bool?
         ) {
             self.type = type
-            self.id = id
             self.callId = callId
-            self.status = status
+            self.name = name
+            self.input = input
             self.agent = agent
+            self.id = id
             self.caller = caller
-            self.output = output
-            self.createdBy = createdBy
+            self.namespace = namespace
+            self.async = async
         }
     }
 }
 
-extension OpenAI.BetaApplyPatchToolCallOutput.TypeValue {
+extension OpenAI.BetaCustomToolCall.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaApplyPatchToolCallOutput.Status {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "completed": .completed
-            case "failed": .failed
-            default: .other(rawValue)
-            }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .completed: "completed"
-        case .failed: "failed"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.BetaApplyPatchToolCallOutput {
+extension OpenAI.BetaCustomToolCall {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case applyPatchCallOutput = "apply_patch_call_output"
-    }
-}
-
-extension OpenAI.BetaApplyPatchToolCallOutput {
-    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case completed
-        case failed
-        case other(String)
+        case customToolCall = "custom_tool_call"
     }
 }

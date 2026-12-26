@@ -1,53 +1,75 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct AssistantMessageItem: Hashable, Sendable, JSON.Coded {
+    public struct RunStepDeltaObject: Hashable, Sendable, JSON.Coded {
         public var id: String
-        public let object: OpenAI.AssistantMessageItem.Object
-        public var createdAt: Int64
-        public var threadId: String
-        public let type: OpenAI.AssistantMessageItem.TypeValue
-        public var content: [OpenAI.ResponseOutputText]
+        public let object: OpenAI.RunStepDeltaObject.Object
+        public var delta: OpenAI.RunStepDeltaObject.Delta
 
-        public init(id: String, createdAt: Int64, threadId: String, content: [OpenAI.ResponseOutputText]) {
+        public init(id: String, delta: OpenAI.RunStepDeltaObject.Delta) {
             self.id = id
-            self.createdAt = createdAt
-            self.threadId = threadId
-            self.content = content
-            self.object = .chatkitThreadItem
-            self.type = .chatkitAssistantMessage
+            self.delta = delta
+            self.object = .threadRunStepDelta
         }
 
-        private init(id: String, object: OpenAI.AssistantMessageItem.Object, createdAt: Int64, threadId: String, type: OpenAI.AssistantMessageItem.TypeValue, content: [OpenAI.ResponseOutputText]) {
+        private init(id: String, object: OpenAI.RunStepDeltaObject.Object, delta: OpenAI.RunStepDeltaObject.Delta) {
             self.id = id
             self.object = object
-            self.createdAt = createdAt
-            self.threadId = threadId
-            self.type = type
-            self.content = content
+            self.delta = delta
         }
     }
 }
 
-extension OpenAI.AssistantMessageItem.Object {
+extension OpenAI.RunStepDeltaObject.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.AssistantMessageItem.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.AssistantMessageItem {
-    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case chatkitThreadItem = "chatkit.thread_item"
+extension OpenAI.RunStepDeltaObject.Delta.StepDetails {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("message_creation") {
+                    return .runStepDeltaStepDetailsMessageCreationObject(try OpenAI.RunStepDeltaStepDetailsMessageCreationObject.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("tool_calls") { return .runStepDeltaStepDetailsToolCallsObject(try OpenAI.RunStepDeltaStepDetailsToolCallsObject.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .runStepDeltaStepDetailsMessageCreationObject(let value): try OpenAI.RunStepDeltaStepDetailsMessageCreationObject.coder.json(value)
+                case .runStepDeltaStepDetailsToolCallsObject(let value): try OpenAI.RunStepDeltaStepDetailsToolCallsObject.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }
 
-extension OpenAI.AssistantMessageItem {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case chatkitAssistantMessage = "chatkit.assistant_message"
+extension OpenAI.RunStepDeltaObject.Delta {
+    public enum StepDetails: Hashable, Sendable, JSON.Coded {
+        indirect case runStepDeltaStepDetailsMessageCreationObject(OpenAI.RunStepDeltaStepDetailsMessageCreationObject)
+        indirect case runStepDeltaStepDetailsToolCallsObject(OpenAI.RunStepDeltaStepDetailsToolCallsObject)
+        case other(JSON)
+    }
+}
+
+extension OpenAI.RunStepDeltaObject {
+    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case threadRunStepDelta = "thread.run.step.delta"
+    }
+}
+
+extension OpenAI.RunStepDeltaObject {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct Delta: Hashable, Sendable, JSON.Coded {
+        public var stepDetails: OpenAI.RunStepDeltaObject.Delta.StepDetails?
+
+        public init(stepDetails: OpenAI.RunStepDeltaObject.Delta.StepDetails? = nil) {
+            self.stepDetails = stepDetails
+        }
     }
 }

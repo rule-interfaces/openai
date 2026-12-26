@@ -6,7 +6,7 @@ public import OpenAI_Types_4
 public import OpenAI_Types_5
 
 extension OpenAI {
-    public enum ReplayTool: Hashable, Sendable, JSON.Coded {
+    public enum ToolSearchOutputTool: Hashable, Sendable, JSON.Coded {
         indirect case functionTool(OpenAI.FunctionTool)
         indirect case fileSearchTool(OpenAI.FileSearchTool)
         indirect case computerTool(OpenAI.ComputerTool)
@@ -18,7 +18,7 @@ extension OpenAI {
         indirect case imageGenTool(OpenAI.ImageGenTool)
         indirect case functionShellToolParam(OpenAI.FunctionShellToolParam)
         indirect case customToolParam(OpenAI.CustomToolParam)
-        indirect case namespaceToolParam(OpenAI.NamespaceToolParam)
+        indirect case toolSearchOutputNamespaceToolParam(OpenAI.ToolSearchOutputNamespaceToolParam)
         indirect case toolSearchToolParam(OpenAI.ToolSearchToolParam)
         indirect case webSearchPreviewTool(OpenAI.WebSearchPreviewTool)
         indirect case applyPatchToolParam(OpenAI.ApplyPatchToolParam)
@@ -26,12 +26,12 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.ReplayTool {
+extension OpenAI.ToolSearchOutputTool {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
                 if json.isObject && json["type"] == .string("computer_use_preview") { return .computerUsePreviewTool(try OpenAI.ComputerUsePreviewTool.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("namespace") { return .namespaceToolParam(try OpenAI.NamespaceToolParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("namespace") { return .toolSearchOutputNamespaceToolParam(try OpenAI.ToolSearchOutputNamespaceToolParam.coder.parse(json: json)) }
                 if json.isObject && json["type"] == .string("function") { return .functionTool(try OpenAI.FunctionTool.coder.parse(json: json)) }
                 if json.isObject && json["type"] == .string("file_search") { return .fileSearchTool(try OpenAI.FileSearchTool.coder.parse(json: json)) }
                 if json.isObject && json["type"] == .string("mcp") { return .mcpTool(try OpenAI.MCPTool.coder.parse(json: json)) }
@@ -64,7 +64,7 @@ extension OpenAI.ReplayTool {
                 case .imageGenTool(let value): try OpenAI.ImageGenTool.coder.json(value)
                 case .functionShellToolParam(let value): try OpenAI.FunctionShellToolParam.coder.json(value)
                 case .customToolParam(let value): try OpenAI.CustomToolParam.coder.json(value)
-                case .namespaceToolParam(let value): try OpenAI.NamespaceToolParam.coder.json(value)
+                case .toolSearchOutputNamespaceToolParam(let value): try OpenAI.ToolSearchOutputNamespaceToolParam.coder.json(value)
                 case .toolSearchToolParam(let value): try OpenAI.ToolSearchToolParam.coder.json(value)
                 case .webSearchPreviewTool(let value): try OpenAI.WebSearchPreviewTool.coder.json(value)
                 case .applyPatchToolParam(let value): try OpenAI.ApplyPatchToolParam.coder.json(value)

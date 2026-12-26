@@ -18,7 +18,7 @@ extension OpenAIContracts2 {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Assistants: Assistants.Interface, Sendable {
         public protocol Interface {
-            func get(_ query: OpenAIContracts2.Assistants.Request.GetQueryQuery) async throws(OpenAI.Failure) -> OpenAI.ListAssistantsResponse
+            func get(_ query: OpenAIContracts2.Assistants.Request.GetQuery) async throws(OpenAI.Failure) -> OpenAI.ListAssistantsResponse
             func create(_ request: OpenAIContracts2.Assistants.Request.Create) async throws(OpenAI.Failure) -> OpenAI.AssistantObject
             func get(assistantId: String) async throws(OpenAI.Failure) -> OpenAI.AssistantObject
             func update(assistantId: String, _ request: OpenAIContracts2.Assistants.Request.Update) async throws(OpenAI.Failure) -> OpenAI.AssistantObject
@@ -34,7 +34,7 @@ extension OpenAIContracts2.Assistants.GetQuery: HTTP.Operation {
     public static var route: HTTP.Route<Input> {
         .get
         "v1/assistants"
-        HTTP.Query.form(OpenAIContracts2.Assistants.Request.GetQueryQuery.self)
+        HTTP.Query.form(OpenAIContracts2.Assistants.Request.GetQuery.self)
     }
 }
 
@@ -81,13 +81,13 @@ extension OpenAIContracts2.Assistants {
 
 extension OpenAIContracts2.Assistants.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct GetQueryQuery: Hashable, Sendable, Form.Coded {
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
         public var limit: Int64?
-        public var order: OpenAIContracts2.Assistants.Request.GetQueryQuery.Order?
+        public var order: OpenAIContracts2.Assistants.Request.GetQuery.Order?
         public var after: String?
         public var before: String?
 
-        public init(limit: Int64? = nil, order: OpenAIContracts2.Assistants.Request.GetQueryQuery.Order? = nil, after: String? = nil, before: String? = nil) {
+        public init(limit: Int64? = nil, order: OpenAIContracts2.Assistants.Request.GetQuery.Order? = nil, after: String? = nil, before: String? = nil) {
             self.limit = limit
             self.order = order
             self.after = after
@@ -182,11 +182,11 @@ extension OpenAIContracts2.Assistants.Request {
     }
 }
 
-extension OpenAIContracts2.Assistants.Request.GetQueryQuery.Order {
+extension OpenAIContracts2.Assistants.Request.GetQuery.Order {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts2.Assistants.Request.GetQueryQuery {
+extension OpenAIContracts2.Assistants.Request.GetQuery {
     public enum Order: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case asc
         case desc
@@ -460,27 +460,27 @@ extension OpenAIContracts2.Assistants.Request.Create.Tools {
     }
 }
 
-extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.Object.TypeValue {
+extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.AutoChunkingStrategy.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.Object {
+extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.AutoChunkingStrategy {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case auto
     }
 }
 
-extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue.TypeValue {
+extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue {
+extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case `static`
     }
 }
 
-extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue {
+extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Static: Hashable, Sendable, JSON.Coded {
         public var maxChunkSizeTokens: Int64
@@ -498,17 +498,17 @@ extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.Ve
         .init(
             read: { (json: JSON) throws(JSON.Error) in
                 if json.isObject && json["type"] == .string("static") {
-                    return .objectValue(try OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue.coder.parse(json: json))
+                    return .staticChunkingStrategy(try OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy.coder.parse(json: json))
                 }
                 if json.isObject && json["type"] == .string("auto") {
-                    return .object(try OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.Object.coder.parse(json: json))
+                    return .autoChunkingStrategy(try OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.AutoChunkingStrategy.coder.parse(json: json))
                 }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .object(let value): try OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.Object.coder.json(value)
-                case .objectValue(let value): try OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue.coder.json(value)
+                case .autoChunkingStrategy(let value): try OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.AutoChunkingStrategy.coder.json(value)
+                case .staticChunkingStrategy(let value): try OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -518,14 +518,14 @@ extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.Ve
 
 extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.Object.TypeValue
+    public struct AutoChunkingStrategy: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.AutoChunkingStrategy.TypeValue
 
         public init() {
             self.type = .auto
         }
 
-        private init(type: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.Object.TypeValue) {
+        private init(type: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.AutoChunkingStrategy.TypeValue) {
             self.type = type
         }
     }
@@ -533,18 +533,18 @@ extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.Ve
 
 extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ObjectValue: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue.TypeValue
-        public var `static`: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue.Static
+    public struct StaticChunkingStrategy: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy.TypeValue
+        public var `static`: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy.Static
 
-        public init(static: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue.Static) {
+        public init(static: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy.Static) {
             self.`static` = `static`
             self.type = .`static`
         }
 
         private init(
-            type: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue.TypeValue,
-            static: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue.Static
+            type: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy.TypeValue,
+            static: OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy.Static
         ) {
             self.type = type
             self.`static` = `static`
@@ -554,8 +554,8 @@ extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.Ve
 
 extension OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores {
     public enum ChunkingStrategy: Hashable, Sendable, JSON.Coded {
-        indirect case object(OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.Object)
-        indirect case objectValue(OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.ObjectValue)
+        indirect case autoChunkingStrategy(OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.AutoChunkingStrategy)
+        indirect case staticChunkingStrategy(OpenAIContracts2.Assistants.Request.Create.ToolResources.FileSearch.VectorStores.ChunkingStrategy.StaticChunkingStrategy)
         case other(JSON)
     }
 }

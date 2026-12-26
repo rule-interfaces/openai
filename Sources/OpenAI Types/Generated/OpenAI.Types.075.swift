@@ -4,8 +4,8 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaResponseOutputItemDoneEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaResponseOutputItemDoneEvent.TypeValue
+    public struct BetaResponseOutputItemAddedEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.BetaResponseOutputItemAddedEvent.TypeValue
         public var outputIndex: Int64
         public var sequenceNumber: Int64
         public var item: OpenAI.BetaOutputItem
@@ -16,10 +16,10 @@ extension OpenAI {
             self.sequenceNumber = sequenceNumber
             self.item = item
             self.agent = agent
-            self.type = .responseOutputItemDone
+            self.type = .responseOutputItemAdded
         }
 
-        private init(type: OpenAI.BetaResponseOutputItemDoneEvent.TypeValue, outputIndex: Int64, sequenceNumber: Int64, item: OpenAI.BetaOutputItem, agent: OpenAI.BetaAgentTag?) {
+        private init(type: OpenAI.BetaResponseOutputItemAddedEvent.TypeValue, outputIndex: Int64, sequenceNumber: Int64, item: OpenAI.BetaOutputItem, agent: OpenAI.BetaAgentTag?) {
             self.type = type
             self.outputIndex = outputIndex
             self.sequenceNumber = sequenceNumber
@@ -29,12 +29,12 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.BetaResponseOutputItemDoneEvent.TypeValue {
+extension OpenAI.BetaResponseOutputItemAddedEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaResponseOutputItemDoneEvent {
+extension OpenAI.BetaResponseOutputItemAddedEvent {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseOutputItemDone = "response.output_item.done"
+        case responseOutputItemAdded = "response.output_item.added"
     }
 }

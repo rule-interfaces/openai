@@ -1,6 +1,7 @@
 public import Form
 public import Form_Macros
 public import HTTP
+import HTTP_Router
 import HTTP_Router_Form
 public import HTTP_Router_Interface
 public import HTTP_Router_JSON
@@ -8,7 +9,6 @@ import IETF_RFC_9110
 public import Interface
 public import JSON
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAIContracts4.Videos {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
@@ -25,6 +25,7 @@ extension OpenAIContracts4.Videos.Content.Get: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .get
+        HTTP.Segments.Except("v1/videos/characters/{}")
         "v1/videos"
         \.videoId
         "content"

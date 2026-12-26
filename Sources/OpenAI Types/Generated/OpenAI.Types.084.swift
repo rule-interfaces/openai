@@ -4,31 +4,31 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ResponseIncompleteEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ResponseIncompleteEvent.TypeValue
-        public var response: OpenAI.Response
+    public struct ResponseFailedEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ResponseFailedEvent.TypeValue
         public var sequenceNumber: Int64
+        public var response: OpenAI.Response
 
-        public init(response: OpenAI.Response, sequenceNumber: Int64) {
-            self.response = response
+        public init(sequenceNumber: Int64, response: OpenAI.Response) {
             self.sequenceNumber = sequenceNumber
-            self.type = .responseIncomplete
+            self.response = response
+            self.type = .responseFailed
         }
 
-        private init(type: OpenAI.ResponseIncompleteEvent.TypeValue, response: OpenAI.Response, sequenceNumber: Int64) {
+        private init(type: OpenAI.ResponseFailedEvent.TypeValue, sequenceNumber: Int64, response: OpenAI.Response) {
             self.type = type
-            self.response = response
             self.sequenceNumber = sequenceNumber
+            self.response = response
         }
     }
 }
 
-extension OpenAI.ResponseIncompleteEvent.TypeValue {
+extension OpenAI.ResponseFailedEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ResponseIncompleteEvent {
+extension OpenAI.ResponseFailedEvent {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseIncomplete = "response.incomplete"
+        case responseFailed = "response.failed"
     }
 }

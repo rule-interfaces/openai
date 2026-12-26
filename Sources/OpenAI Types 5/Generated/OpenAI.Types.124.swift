@@ -1,86 +1,78 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
-public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaCustomToolCallOutputResource: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaCustomToolCallOutputResource.TypeValue
+    public struct BetaOutputMessage: Hashable, Sendable, JSON.Coded {
         public var id: String
-        public var callId: String
-        public var output: OpenAI.BetaCustomToolCallOutputResource.Output
-        public var status: OpenAI.BetaCustomToolCallOutputResource.Status
+        public let type: OpenAI.BetaOutputMessage.TypeValue
+        public let role: OpenAI.BetaOutputMessage.Role
+        public var content: [OpenAI.BetaOutputMessageContent]
+        public var status: OpenAI.BetaOutputMessage.Status
         public var agent: OpenAI.BetaAgentTag?
-        public var caller: OpenAI.BetaToolCallCallerParam?
-        public var createdBy: String?
+        public var phase: OpenAI.BetaOutputMessage.Phase?
 
-        public init(
-            id: String,
-            callId: String,
-            output: OpenAI.BetaCustomToolCallOutputResource.Output,
-            status: OpenAI.BetaCustomToolCallOutputResource.Status,
-            agent: OpenAI.BetaAgentTag? = nil,
-            caller: OpenAI.BetaToolCallCallerParam? = nil,
-            createdBy: String? = nil
-        ) {
+        public init(id: String, content: [OpenAI.BetaOutputMessageContent], status: OpenAI.BetaOutputMessage.Status, agent: OpenAI.BetaAgentTag? = nil, phase: OpenAI.BetaOutputMessage.Phase? = nil) {
             self.id = id
-            self.callId = callId
-            self.output = output
+            self.content = content
             self.status = status
             self.agent = agent
-            self.caller = caller
-            self.createdBy = createdBy
-            self.type = .customToolCallOutput
+            self.phase = phase
+            self.type = .message
+            self.role = .assistant
         }
 
         private init(
-            type: OpenAI.BetaCustomToolCallOutputResource.TypeValue,
             id: String,
-            callId: String,
-            output: OpenAI.BetaCustomToolCallOutputResource.Output,
-            status: OpenAI.BetaCustomToolCallOutputResource.Status,
+            type: OpenAI.BetaOutputMessage.TypeValue,
+            role: OpenAI.BetaOutputMessage.Role,
+            content: [OpenAI.BetaOutputMessageContent],
+            status: OpenAI.BetaOutputMessage.Status,
             agent: OpenAI.BetaAgentTag?,
-            caller: OpenAI.BetaToolCallCallerParam?,
-            createdBy: String?
+            phase: OpenAI.BetaOutputMessage.Phase?
         ) {
-            self.type = type
             self.id = id
-            self.callId = callId
-            self.output = output
+            self.type = type
+            self.role = role
+            self.content = content
             self.status = status
             self.agent = agent
-            self.caller = caller
-            self.createdBy = createdBy
+            self.phase = phase
         }
     }
 }
 
-extension OpenAI.BetaCustomToolCallOutputResource.TypeValue {
+extension OpenAI.BetaOutputMessage.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaCustomToolCallOutputResource.Output {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isString { return .text(try String.coder.parse(json: json)) }
-                if json.isArray { return .list(try JSON.Array(OpenAI.BetaFunctionAndCustomToolCallOutput.coder).parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .text(let value): try String.coder.json(value)
-                case .list(let value): try JSON.Array(OpenAI.BetaFunctionAndCustomToolCallOutput.coder).json(value)
-                case .other(let value): value
-                }
+extension OpenAI.BetaOutputMessage.Role {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.BetaOutputMessage.Phase {
+    public init(rawValue: String) {
+        self =
+            switch rawValue {
+            case "commentary": .commentary
+            case "final_answer": .finalAnswer
+            default: .other(rawValue)
             }
-        )
+    }
+
+    public var rawValue: String { description }
+
+    public var description: String {
+        switch self {
+        case .commentary: "commentary"
+        case .finalAnswer: "final_answer"
+        case .other(let value): value
+        }
     }
 }
 
-extension OpenAI.BetaCustomToolCallOutputResource.Status {
+extension OpenAI.BetaOutputMessage.Status {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -103,21 +95,27 @@ extension OpenAI.BetaCustomToolCallOutputResource.Status {
     }
 }
 
-extension OpenAI.BetaCustomToolCallOutputResource {
+extension OpenAI.BetaOutputMessage {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case customToolCallOutput = "custom_tool_call_output"
+        case message
     }
 }
 
-extension OpenAI.BetaCustomToolCallOutputResource {
-    public enum Output: Hashable, Sendable, JSON.Coded {
-        indirect case text(String)
-        indirect case list([OpenAI.BetaFunctionAndCustomToolCallOutput])
-        case other(JSON)
+extension OpenAI.BetaOutputMessage {
+    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case assistant
     }
 }
 
-extension OpenAI.BetaCustomToolCallOutputResource {
+extension OpenAI.BetaOutputMessage {
+    public enum Phase: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case commentary
+        case finalAnswer
+        case other(String)
+    }
+}
+
+extension OpenAI.BetaOutputMessage {
     public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case inProgress
         case completed

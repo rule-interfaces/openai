@@ -1,37 +1,51 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionEventAgentSessionSubagentCreated: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SessionEventAgentSessionSubagentCreated.TypeValue
+    public struct SessionEventAgentSessionEnvironmentDisconnected: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.SessionEventAgentSessionEnvironmentDisconnected.TypeValue
         public var eventId: String
-        public var subagent: OpenAI.SubagentResource
+        public var sessionId: String
+        public var environment: OpenAI.SessionEnvironmentStateResource
+        public var turnId: String?
         public var obfuscation: String?
 
-        public init(eventId: String, subagent: OpenAI.SubagentResource, obfuscation: String? = nil) {
+        public init(eventId: String, sessionId: String, environment: OpenAI.SessionEnvironmentStateResource, turnId: String? = nil, obfuscation: String? = nil) {
             self.eventId = eventId
-            self.subagent = subagent
+            self.sessionId = sessionId
+            self.environment = environment
+            self.turnId = turnId
             self.obfuscation = obfuscation
-            self.type = .agentSessionSubagentCreated
+            self.type = .agentSessionEnvironmentDisconnected
         }
 
-        private init(type: OpenAI.SessionEventAgentSessionSubagentCreated.TypeValue, eventId: String, subagent: OpenAI.SubagentResource, obfuscation: String?) {
+        private init(
+            type: OpenAI.SessionEventAgentSessionEnvironmentDisconnected.TypeValue,
+            eventId: String,
+            sessionId: String,
+            environment: OpenAI.SessionEnvironmentStateResource,
+            turnId: String?,
+            obfuscation: String?
+        ) {
             self.type = type
             self.eventId = eventId
-            self.subagent = subagent
+            self.sessionId = sessionId
+            self.environment = environment
+            self.turnId = turnId
             self.obfuscation = obfuscation
         }
     }
 }
 
-extension OpenAI.SessionEventAgentSessionSubagentCreated.TypeValue {
+extension OpenAI.SessionEventAgentSessionEnvironmentDisconnected.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SessionEventAgentSessionSubagentCreated {
+extension OpenAI.SessionEventAgentSessionEnvironmentDisconnected {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case agentSessionSubagentCreated = "agent.session.subagent.created"
+        case agentSessionEnvironmentDisconnected = "agent.session.environment.disconnected"
     }
 }

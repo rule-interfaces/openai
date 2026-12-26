@@ -8,7 +8,6 @@ import IETF_RFC_9110
 public import Interface
 import JSON
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_4
 public import OpenAI_Types_5
 

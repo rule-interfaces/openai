@@ -10,7 +10,6 @@ public import Interface
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_2
 public import OpenAI_Types_4
 
@@ -18,7 +17,7 @@ extension OpenAIContracts1.Organization.Projects {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Users: Users.Interface, Sendable {
         public protocol Interface {
-            func get(projectId: String, _ query: OpenAIContracts1.Organization.Projects.Users.Request.GetProjectIdQueryQuery) async throws(OpenAI.Failure) -> OpenAI.ProjectUserListResponse
+            func get(projectId: String, _ query: OpenAIContracts1.Organization.Projects.Users.Request.GetProjectIdQuery) async throws(OpenAI.Failure) -> OpenAI.ProjectUserListResponse
             func create(
                 projectId: String,
                 _ request: OpenAIContracts1.Organization.Projects.Users.Request.Create
@@ -39,7 +38,7 @@ extension OpenAIContracts1.Organization.Projects.Users.GetProjectIdQuery: HTTP.O
         "v1/organization/projects"
         \.projectId
         "users"
-        HTTP.Query.form(OpenAIContracts1.Organization.Projects.Users.Request.GetProjectIdQueryQuery.self)
+        HTTP.Query.form(OpenAIContracts1.Organization.Projects.Users.Request.GetProjectIdQuery.self)
     }
 }
 
@@ -98,7 +97,7 @@ extension OpenAIContracts1.Organization.Projects.Users {
 
 extension OpenAIContracts1.Organization.Projects.Users.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct GetProjectIdQueryQuery: Hashable, Sendable, Form.Coded {
+    public struct GetProjectIdQuery: Hashable, Sendable, Form.Coded {
         public var limit: Int64?
         public var after: String?
 

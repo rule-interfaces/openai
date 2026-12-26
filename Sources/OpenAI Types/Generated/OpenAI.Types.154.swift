@@ -5,10 +5,10 @@ public import OpenAI_Types_5
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaToolDefinitionEntryParam: Hashable, Sendable, JSON.Coded {
-        public var definition: OpenAI.BetaConfigurationToolDefinition
+    public struct ToolDefinitionEntryParam: Hashable, Sendable, JSON.Coded {
+        public var definition: OpenAI.ConfigurationToolDefinition
 
-        public init(definition: OpenAI.BetaConfigurationToolDefinition) {
+        public init(definition: OpenAI.ConfigurationToolDefinition) {
             self.definition = definition
         }
     }

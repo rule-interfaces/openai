@@ -9,7 +9,6 @@ public import Interface
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_2
 public import OpenAI_Types_3
 
@@ -18,7 +17,7 @@ extension OpenAIContracts4.Agents {
     public struct MemoryStores: MemoryStores.Interface, Sendable {
         public protocol Interface {
             var notes: OpenAIContracts4.Agents.MemoryStores.Notes { get }
-            func get(_ query: OpenAIContracts4.Agents.MemoryStores.Request.GetQueryQuery) async throws(OpenAI.Failure) -> OpenAI.MemoryStoreList
+            func get(_ query: OpenAIContracts4.Agents.MemoryStores.Request.GetQuery) async throws(OpenAI.Failure) -> OpenAI.MemoryStoreList
             func create(_ request: OpenAIContracts4.Agents.MemoryStores.Request.Create) async throws(OpenAI.Failure) -> OpenAI.MemoryStoreResource
             func get(storeId: String) async throws(OpenAI.Failure) -> OpenAI.MemoryStoreResource
             func update(storeId: String, _ request: OpenAIContracts4.Agents.MemoryStores.Request.Update) async throws(OpenAI.Failure) -> OpenAI.MemoryStoreResource
@@ -33,7 +32,7 @@ extension OpenAIContracts4.Agents.MemoryStores.GetQuery: HTTP.Operation {
     public static var route: HTTP.Route<Input> {
         .get
         "v1/agents/memory_stores"
-        HTTP.Query.form(OpenAIContracts4.Agents.MemoryStores.Request.GetQueryQuery.self)
+        HTTP.Query.form(OpenAIContracts4.Agents.MemoryStores.Request.GetQuery.self)
     }
 }
 
@@ -71,7 +70,7 @@ extension OpenAIContracts4.Agents.MemoryStores {
 
 extension OpenAIContracts4.Agents.MemoryStores.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct GetQueryQuery: Hashable, Sendable, Form.Coded {
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
         public var limit: Int64?
         public var page: String?
 

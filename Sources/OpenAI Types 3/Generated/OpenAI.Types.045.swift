@@ -5,28 +5,28 @@ public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct OrganizationProjectCertificateDeactivationResponse: Hashable, Sendable, JSON.Coded {
-        public let object: OpenAI.OrganizationProjectCertificateDeactivationResponse.Object
+    public struct OrganizationProjectCertificateActivationResponse: Hashable, Sendable, JSON.Coded {
+        public let object: OpenAI.OrganizationProjectCertificateActivationResponse.Object
         public var data: [OpenAI.OrganizationProjectCertificate]
 
         public init(data: [OpenAI.OrganizationProjectCertificate]) {
             self.data = data
-            self.object = .organizationProjectCertificateDeactivation
+            self.object = .organizationProjectCertificateActivation
         }
 
-        private init(object: OpenAI.OrganizationProjectCertificateDeactivationResponse.Object, data: [OpenAI.OrganizationProjectCertificate]) {
+        private init(object: OpenAI.OrganizationProjectCertificateActivationResponse.Object, data: [OpenAI.OrganizationProjectCertificate]) {
             self.object = object
             self.data = data
         }
     }
 }
 
-extension OpenAI.OrganizationProjectCertificateDeactivationResponse.Object {
+extension OpenAI.OrganizationProjectCertificateActivationResponse.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.OrganizationProjectCertificateDeactivationResponse {
+extension OpenAI.OrganizationProjectCertificateActivationResponse {
     public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case organizationProjectCertificateDeactivation = "organization.project.certificate.deactivation"
+        case organizationProjectCertificateActivation = "organization.project.certificate.activation"
     }
 }

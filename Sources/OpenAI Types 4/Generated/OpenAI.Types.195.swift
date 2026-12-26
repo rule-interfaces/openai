@@ -1,65 +1,30 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
+public import OpenAI_Types_3
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionEnvironmentStateResource: Hashable, Sendable, JSON.Coded {
-        public var id: String
-        public var type: String
-        public var status: OpenAI.SessionEnvironmentStateResource.Status
-        public var error: OpenAI.SessionEnvironmentErrorResource?
-
-        public init(id: String, type: String, status: OpenAI.SessionEnvironmentStateResource.Status, error: OpenAI.SessionEnvironmentErrorResource? = nil) {
-            self.id = id
-            self.type = type
-            self.status = status
-            self.error = error
-        }
+    public enum FunctionCallOutputParam: Hashable, Sendable, JSON.Coded {
+        indirect case text(String)
+        indirect case list([OpenAI.InputContentParam])
+        case other(JSON)
     }
 }
 
-extension OpenAI.SessionEnvironmentStateResource.Status {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "pending": .pending
-            case "ready": .ready
-            case "connected": .connected
-            case "disconnected": .disconnected
-            case "suspended": .suspended
-            case "expired": .expired
-            case "failed": .failed
-            default: .other(rawValue)
+extension OpenAI.FunctionCallOutputParam {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isString { return .text(try String.coder.parse(json: json)) }
+                if json.isArray { return .list(try JSON.Array(OpenAI.InputContentParam.coder).parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .text(let value): try String.coder.json(value)
+                case .list(let value): try JSON.Array(OpenAI.InputContentParam.coder).json(value)
+                case .other(let value): value
+                }
             }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .pending: "pending"
-        case .ready: "ready"
-        case .connected: "connected"
-        case .disconnected: "disconnected"
-        case .suspended: "suspended"
-        case .expired: "expired"
-        case .failed: "failed"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.SessionEnvironmentStateResource {
-    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case pending
-        case ready
-        case connected
-        case disconnected
-        case suspended
-        case expired
-        case failed
-        case other(String)
+        )
     }
 }

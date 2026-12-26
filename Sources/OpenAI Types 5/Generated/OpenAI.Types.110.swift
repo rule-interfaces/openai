@@ -5,37 +5,45 @@ public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct CreateVaultCredentialAuthParamMcpOauth: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.CreateVaultCredentialAuthParamMcpOauth.TypeValue
-        public var mcpServerUrl: String
-        public var accessToken: String
-        public var expiresAt: String?
-        public var refresh: OpenAI.CreateMcpOauthRefreshParam?
+    public struct TextResource: Hashable, Sendable, JSON.Coded {
+        public var format: OpenAI.TextFormatResource
+        public var verbosity: OpenAI.TextResource.Verbosity
 
-        public init(mcpServerUrl: String, accessToken: String, expiresAt: String? = nil, refresh: OpenAI.CreateMcpOauthRefreshParam? = nil) {
-            self.mcpServerUrl = mcpServerUrl
-            self.accessToken = accessToken
-            self.expiresAt = expiresAt
-            self.refresh = refresh
-            self.type = .mcpOauth
-        }
-
-        private init(type: OpenAI.CreateVaultCredentialAuthParamMcpOauth.TypeValue, mcpServerUrl: String, accessToken: String, expiresAt: String?, refresh: OpenAI.CreateMcpOauthRefreshParam?) {
-            self.type = type
-            self.mcpServerUrl = mcpServerUrl
-            self.accessToken = accessToken
-            self.expiresAt = expiresAt
-            self.refresh = refresh
+        public init(format: OpenAI.TextFormatResource, verbosity: OpenAI.TextResource.Verbosity) {
+            self.format = format
+            self.verbosity = verbosity
         }
     }
 }
 
-extension OpenAI.CreateVaultCredentialAuthParamMcpOauth.TypeValue {
-    public var description: String { rawValue }
+extension OpenAI.TextResource.Verbosity {
+    public init(rawValue: String) {
+        self =
+            switch rawValue {
+            case "low": .low
+            case "medium": .medium
+            case "high": .high
+            default: .other(rawValue)
+            }
+    }
+
+    public var rawValue: String { description }
+
+    public var description: String {
+        switch self {
+        case .low: "low"
+        case .medium: "medium"
+        case .high: "high"
+        case .other(let value): value
+        }
+    }
 }
 
-extension OpenAI.CreateVaultCredentialAuthParamMcpOauth {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case mcpOauth = "mcp_oauth"
+extension OpenAI.TextResource {
+    public enum Verbosity: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case low
+        case medium
+        case high
+        case other(String)
     }
 }

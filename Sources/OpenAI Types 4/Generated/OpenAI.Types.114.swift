@@ -5,11 +5,11 @@ public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct LiveMediaSessionAudioParam: Hashable, Sendable, JSON.Coded {
-        public var output: OpenAI.LiveInitialSessionAudioOutputParam?
+    public struct LiveClientConfigParam: Hashable, Sendable, JSON.Coded {
+        public var dataChannel: OpenAI.LiveDataChannelConfigParam
 
-        public init(output: OpenAI.LiveInitialSessionAudioOutputParam? = nil) {
-            self.output = output
+        public init(dataChannel: OpenAI.LiveDataChannelConfigParam) {
+            self.dataChannel = dataChannel
         }
     }
 }

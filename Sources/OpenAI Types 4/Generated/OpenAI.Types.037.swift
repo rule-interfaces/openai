@@ -1,39 +1,37 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ProjectListResponse: Hashable, Sendable, JSON.Coded {
-        public let object: OpenAI.ProjectListResponse.Object
-        public var data: [OpenAI.Project]
+    public struct PublicRoleListResource: Hashable, Sendable, JSON.Coded {
+        public let object: OpenAI.PublicRoleListResource.Object
+        public var data: [OpenAI.Role]
         public var hasMore: Bool
-        public var firstId: String?
-        public var lastId: String?
+        public var next: String?
 
-        public init(data: [OpenAI.Project], hasMore: Bool, firstId: String? = nil, lastId: String? = nil) {
+        public init(data: [OpenAI.Role], hasMore: Bool, next: String? = nil) {
             self.data = data
             self.hasMore = hasMore
-            self.firstId = firstId
-            self.lastId = lastId
+            self.next = next
             self.object = .list
         }
 
-        private init(object: OpenAI.ProjectListResponse.Object, data: [OpenAI.Project], hasMore: Bool, firstId: String?, lastId: String?) {
+        private init(object: OpenAI.PublicRoleListResource.Object, data: [OpenAI.Role], hasMore: Bool, next: String?) {
             self.object = object
             self.data = data
             self.hasMore = hasMore
-            self.firstId = firstId
-            self.lastId = lastId
+            self.next = next
         }
     }
 }
 
-extension OpenAI.ProjectListResponse.Object {
+extension OpenAI.PublicRoleListResource.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ProjectListResponse {
+extension OpenAI.PublicRoleListResource {
     public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case list
     }

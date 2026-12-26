@@ -2,128 +2,83 @@ public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
 public import OpenAI_Types_2
+public import OpenAI_Types_3
 public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct TurnResource: Hashable, Sendable, JSON.Coded {
-        public var id: String
-        public let object: OpenAI.TurnResource.Object
-        public var sessionId: String
-        public var agentId: String
-        public var status: OpenAI.TurnResource.Status
-        public var createdAt: Int64
-        public var promptCacheOptions: OpenAI.PromptCacheOptionsResource?
-        public var subagentId: String?
-        public var startedAt: Int64?
-        public var completedAt: Int64?
-        public var error: OpenAI.SessionTurnErrorResource?
-        public var usage: OpenAI.TokenUsageResource?
+    public struct CreateEnvironmentParamOpenaiHosted: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.CreateEnvironmentParamOpenaiHosted.TypeValue
+        public var packages: OpenAI.EnvironmentPackagesParam?
+        public var setupCommands: [OpenAI.SetupCommandParam]?
+        public var network: OpenAI.NetworkPolicyParam?
+        public var desktop: OpenAI.DesktopParam?
+        public var env: [String: String]?
+        public var capabilityDirectories: [String]?
+        public var skills: [OpenAI.HostedSkillParam]?
+        public var plugins: [OpenAI.HostedPluginParamInline]?
+        public var files: [OpenAI.HostedEnvironmentFileParam]?
+        public var environmentTemplateId: String?
 
         public init(
-            id: String,
-            sessionId: String,
-            agentId: String,
-            status: OpenAI.TurnResource.Status,
-            createdAt: Int64,
-            promptCacheOptions: OpenAI.PromptCacheOptionsResource? = nil,
-            subagentId: String? = nil,
-            startedAt: Int64? = nil,
-            completedAt: Int64? = nil,
-            error: OpenAI.SessionTurnErrorResource? = nil,
-            usage: OpenAI.TokenUsageResource? = nil
+            packages: OpenAI.EnvironmentPackagesParam? = nil,
+            setupCommands: [OpenAI.SetupCommandParam]? = nil,
+            network: OpenAI.NetworkPolicyParam? = nil,
+            desktop: OpenAI.DesktopParam? = nil,
+            env: [String: String]? = nil,
+            capabilityDirectories: [String]? = nil,
+            skills: [OpenAI.HostedSkillParam]? = nil,
+            plugins: [OpenAI.HostedPluginParamInline]? = nil,
+            files: [OpenAI.HostedEnvironmentFileParam]? = nil,
+            environmentTemplateId: String? = nil
         ) {
-            self.id = id
-            self.sessionId = sessionId
-            self.agentId = agentId
-            self.status = status
-            self.createdAt = createdAt
-            self.promptCacheOptions = promptCacheOptions
-            self.subagentId = subagentId
-            self.startedAt = startedAt
-            self.completedAt = completedAt
-            self.error = error
-            self.usage = usage
-            self.object = .agentSessionTurn
+            self.packages = packages
+            self.setupCommands = setupCommands
+            self.network = network
+            self.desktop = desktop
+            self.env = env
+            self.capabilityDirectories = capabilityDirectories
+            self.skills = skills
+            self.plugins = plugins
+            self.files = files
+            self.environmentTemplateId = environmentTemplateId
+            self.type = .openaiHosted
         }
 
         private init(
-            id: String,
-            object: OpenAI.TurnResource.Object,
-            sessionId: String,
-            agentId: String,
-            status: OpenAI.TurnResource.Status,
-            createdAt: Int64,
-            promptCacheOptions: OpenAI.PromptCacheOptionsResource?,
-            subagentId: String?,
-            startedAt: Int64?,
-            completedAt: Int64?,
-            error: OpenAI.SessionTurnErrorResource?,
-            usage: OpenAI.TokenUsageResource?
+            type: OpenAI.CreateEnvironmentParamOpenaiHosted.TypeValue,
+            packages: OpenAI.EnvironmentPackagesParam?,
+            setupCommands: [OpenAI.SetupCommandParam]?,
+            network: OpenAI.NetworkPolicyParam?,
+            desktop: OpenAI.DesktopParam?,
+            env: [String: String]?,
+            capabilityDirectories: [String]?,
+            skills: [OpenAI.HostedSkillParam]?,
+            plugins: [OpenAI.HostedPluginParamInline]?,
+            files: [OpenAI.HostedEnvironmentFileParam]?,
+            environmentTemplateId: String?
         ) {
-            self.id = id
-            self.object = object
-            self.sessionId = sessionId
-            self.agentId = agentId
-            self.status = status
-            self.createdAt = createdAt
-            self.promptCacheOptions = promptCacheOptions
-            self.subagentId = subagentId
-            self.startedAt = startedAt
-            self.completedAt = completedAt
-            self.error = error
-            self.usage = usage
+            self.type = type
+            self.packages = packages
+            self.setupCommands = setupCommands
+            self.network = network
+            self.desktop = desktop
+            self.env = env
+            self.capabilityDirectories = capabilityDirectories
+            self.skills = skills
+            self.plugins = plugins
+            self.files = files
+            self.environmentTemplateId = environmentTemplateId
         }
     }
 }
 
-extension OpenAI.TurnResource.Object {
+extension OpenAI.CreateEnvironmentParamOpenaiHosted.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.TurnResource.Status {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "queued": .queued
-            case "in_progress": .inProgress
-            case "waiting": .waiting
-            case "completed": .completed
-            case "failed": .failed
-            case "cancelled": .cancelled
-            default: .other(rawValue)
-            }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .queued: "queued"
-        case .inProgress: "in_progress"
-        case .waiting: "waiting"
-        case .completed: "completed"
-        case .failed: "failed"
-        case .cancelled: "cancelled"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.TurnResource {
-    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case agentSessionTurn = "agent.session.turn"
-    }
-}
-
-extension OpenAI.TurnResource {
-    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case queued
-        case inProgress
-        case waiting
-        case completed
-        case failed
-        case cancelled
-        case other(String)
+extension OpenAI.CreateEnvironmentParamOpenaiHosted {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case openaiHosted = "openai_hosted"
     }
 }

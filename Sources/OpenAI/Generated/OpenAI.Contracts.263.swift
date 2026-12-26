@@ -1,8 +1,6 @@
 public import OpenAI_Contracts_4
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_2
-public import OpenAI_Types_5
 
 extension OpenAI.Path.Vault {
     public struct Credentials: Sendable {

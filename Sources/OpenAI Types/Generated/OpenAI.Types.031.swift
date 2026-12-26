@@ -13,7 +13,7 @@ extension OpenAI {
         public var resultFiles: [String]
         public var status: OpenAI.FineTuningJob.Status
         public var trainingFile: String
-        public var error: OpenAI.FineTuningJob.ErrorValue?
+        public var error: OpenAI.FineTuningJob.Error?
         public var fineTunedModel: String?
         public var finishedAt: Int64?
         public var hyperparameters: OpenAI.FineTuningJob.Hyperparameters?
@@ -33,7 +33,7 @@ extension OpenAI {
             resultFiles: [String],
             status: OpenAI.FineTuningJob.Status,
             trainingFile: String,
-            error: OpenAI.FineTuningJob.ErrorValue? = nil,
+            error: OpenAI.FineTuningJob.Error? = nil,
             fineTunedModel: String? = nil,
             finishedAt: Int64? = nil,
             hyperparameters: OpenAI.FineTuningJob.Hyperparameters? = nil,
@@ -75,7 +75,7 @@ extension OpenAI {
             resultFiles: [String],
             status: OpenAI.FineTuningJob.Status,
             trainingFile: String,
-            error: OpenAI.FineTuningJob.ErrorValue?,
+            error: OpenAI.FineTuningJob.Error?,
             fineTunedModel: String?,
             finishedAt: Int64?,
             hyperparameters: OpenAI.FineTuningJob.Hyperparameters?,
@@ -110,18 +110,18 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.FineTuningJob.ErrorValue {
+extension OpenAI.FineTuningJob.Error {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && OpenAI.has(json, ["code", "message"]) { return .object(try OpenAI.FineTuningJob.ErrorValue.Object.coder.parse(json: json)) }
-                if json.isObject { return .objectValue(try JSON.coder.parse(json: json)) }
+                if json.isObject && OpenAI.has(json, ["code", "message"]) { return .code(try OpenAI.FineTuningJob.Error.Code.coder.parse(json: json)) }
+                if json.isObject { return .object(try JSON.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .object(let value): try OpenAI.FineTuningJob.ErrorValue.Object.coder.json(value)
-                case .objectValue(let value): try JSON.coder.json(value)
+                case .code(let value): try OpenAI.FineTuningJob.Error.Code.coder.json(value)
+                case .object(let value): try JSON.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -129,9 +129,9 @@ extension OpenAI.FineTuningJob.ErrorValue {
     }
 }
 
-extension OpenAI.FineTuningJob.ErrorValue {
+extension OpenAI.FineTuningJob.Error {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
+    public struct Code: Hashable, Sendable, JSON.Coded {
         public var code: String
         public var message: String
         public var param: String?
@@ -263,9 +263,9 @@ extension OpenAI.FineTuningJob.Status {
 }
 
 extension OpenAI.FineTuningJob {
-    public enum ErrorValue: Hashable, Sendable, JSON.Coded {
-        indirect case object(OpenAI.FineTuningJob.ErrorValue.Object)
-        indirect case objectValue(JSON)
+    public enum Error: Hashable, Sendable, JSON.Coded {
+        indirect case code(OpenAI.FineTuningJob.Error.Code)
+        indirect case object(JSON)
         case other(JSON)
     }
 }

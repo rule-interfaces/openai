@@ -3,7 +3,6 @@ public import HTTP_Router_Reply
 import OpenAI_Contracts_1
 import OpenAI_Contracts_5
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_2
 public import OpenAI_Types_4
 
@@ -20,7 +19,7 @@ extension OpenAI.Path.Organization.Project {
 
 extension OpenAI.Path.Organization.Project.Users {
     public func get(limit: Int64? = nil, after: String? = nil) async throws(OpenAI.Failure) -> OpenAI.ProjectUserListResponse {
-        try await self.contract.organization.projects.users.get(projectId: self.projectId, OpenAIContracts1.Organization.Projects.Users.Request.GetProjectIdQueryQuery(limit: limit, after: after))
+        try await self.contract.organization.projects.users.get(projectId: self.projectId, OpenAIContracts1.Organization.Projects.Users.Request.GetProjectIdQuery(limit: limit, after: after))
     }
 
     public func create(role: String, userId: String? = nil, email: String? = nil) async throws(OpenAI.Failure) -> OpenAI.ProjectUser {

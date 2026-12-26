@@ -35,7 +35,7 @@ extension OpenAI {
         public var status: OpenAI.BetaResponse.Status?
         public var accessPrograms: OpenAI.BetaAccessProgramsBody?
         public var completedAt: Double?
-        public var error: OpenAI.BetaResponse.ErrorValue?
+        public var error: OpenAI.BetaResponse.Error?
         public var incompleteDetails: OpenAI.BetaResponse.IncompleteDetails?
         public var inputTransformations: [OpenAI.BetaReasoningInputTransformation]?
         public var reasoning: OpenAI.BetaResolvedReasoning?
@@ -76,7 +76,7 @@ extension OpenAI {
             status: OpenAI.BetaResponse.Status? = nil,
             accessPrograms: OpenAI.BetaAccessProgramsBody? = nil,
             completedAt: Double? = nil,
-            error: OpenAI.BetaResponse.ErrorValue? = nil,
+            error: OpenAI.BetaResponse.Error? = nil,
             incompleteDetails: OpenAI.BetaResponse.IncompleteDetails? = nil,
             inputTransformations: [OpenAI.BetaReasoningInputTransformation]? = nil,
             reasoning: OpenAI.BetaResolvedReasoning? = nil,
@@ -160,7 +160,7 @@ extension OpenAI {
             status: OpenAI.BetaResponse.Status?,
             accessPrograms: OpenAI.BetaAccessProgramsBody?,
             completedAt: Double?,
-            error: OpenAI.BetaResponse.ErrorValue?,
+            error: OpenAI.BetaResponse.Error?,
             incompleteDetails: OpenAI.BetaResponse.IncompleteDetails?,
             inputTransformations: [OpenAI.BetaReasoningInputTransformation]?,
             reasoning: OpenAI.BetaResolvedReasoning?,
@@ -357,7 +357,7 @@ extension OpenAI.BetaResponse.Status {
     }
 }
 
-extension OpenAI.BetaResponse.ErrorValue.Code {
+extension OpenAI.BetaResponse.Error.Code {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -416,7 +416,7 @@ extension OpenAI.BetaResponse.ErrorValue.Code {
     }
 }
 
-extension OpenAI.BetaResponse.ErrorValue {
+extension OpenAI.BetaResponse.Error {
     public enum Code: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case serverError
         case rateLimitExceeded
@@ -564,14 +564,14 @@ extension OpenAI.BetaResponse {
 
 extension OpenAI.BetaResponse {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ErrorValue: Hashable, Sendable, JSON.Coded {
-        public var code: OpenAI.BetaResponse.ErrorValue.Code
+    public struct Error: Hashable, Sendable, JSON.Coded {
+        public var code: OpenAI.BetaResponse.Error.Code
         public var message: String
         public var type: String?
         public var param: String?
         public var misalignment: OpenAI.BetaMisalignmentErrorDetailsResource?
 
-        public init(code: OpenAI.BetaResponse.ErrorValue.Code, message: String, type: String? = nil, param: String? = nil, misalignment: OpenAI.BetaMisalignmentErrorDetailsResource? = nil) {
+        public init(code: OpenAI.BetaResponse.Error.Code, message: String, type: String? = nil, param: String? = nil, misalignment: OpenAI.BetaMisalignmentErrorDetailsResource? = nil) {
             self.code = code
             self.message = message
             self.type = type

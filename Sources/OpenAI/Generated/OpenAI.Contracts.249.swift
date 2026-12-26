@@ -1,6 +1,5 @@
 public import OpenAI_Contracts_3
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_4
 public import OpenAI_Types_5
 
@@ -18,14 +17,14 @@ extension OpenAI.Path.VectorStore {
 extension OpenAI.Path.VectorStore.Files {
     public func get(
         limit: Int64? = nil,
-        order: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery.Order? = nil,
+        order: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery.Order? = nil,
         after: String? = nil,
         before: String? = nil,
-        filter: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery.Filter? = nil
+        filter: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery.Filter? = nil
     ) async throws(OpenAI.Failure) -> OpenAI.ListVectorStoreFilesResponse {
         try await self.contract.vectorStores.files.get(
             vectorStoreId: self.vectorStoreId,
-            OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery(limit: limit, order: order, after: after, before: before, filter: filter)
+            OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery(limit: limit, order: order, after: after, before: before, filter: filter)
         )
     }
 

@@ -1,58 +1,38 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_4
+public import OpenAI_Types_5
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct VaultCredentialResource: Hashable, Sendable, JSON.Coded {
-        public var id: String
-        public let object: OpenAI.VaultCredentialResource.Object
-        public var vaultId: String
-        public var name: String
-        public var auth: OpenAI.VaultCredentialAuthResource
-        public var metadata: [String: String]
-        public var createdAt: Int64
-        public var updatedAt: Int64
-
-        public init(id: String, vaultId: String, name: String, auth: OpenAI.VaultCredentialAuthResource, metadata: [String: String], createdAt: Int64, updatedAt: Int64) {
-            self.id = id
-            self.vaultId = vaultId
-            self.name = name
-            self.auth = auth
-            self.metadata = metadata
-            self.createdAt = createdAt
-            self.updatedAt = updatedAt
-            self.object = .vaultCredential
-        }
-
-        private init(
-            id: String,
-            object: OpenAI.VaultCredentialResource.Object,
-            vaultId: String,
-            name: String,
-            auth: OpenAI.VaultCredentialAuthResource,
-            metadata: [String: String],
-            createdAt: Int64,
-            updatedAt: Int64
-        ) {
-            self.id = id
-            self.object = object
-            self.vaultId = vaultId
-            self.name = name
-            self.auth = auth
-            self.metadata = metadata
-            self.createdAt = createdAt
-            self.updatedAt = updatedAt
-        }
+    public enum CreateVaultCredentialAuthParam: Hashable, Sendable, JSON.Coded {
+        indirect case createVaultCredentialAuthParamMcpOauth(OpenAI.CreateVaultCredentialAuthParamMcpOauth)
+        indirect case createVaultCredentialAuthParamStaticBearer(OpenAI.CreateVaultCredentialAuthParamStaticBearer)
+        indirect case createVaultCredentialAuthParamEnvironmentVariable(OpenAI.CreateVaultCredentialAuthParamEnvironmentVariable)
+        case other(JSON)
     }
 }
 
-extension OpenAI.VaultCredentialResource.Object {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.VaultCredentialResource {
-    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case vaultCredential = "vault.credential"
+extension OpenAI.CreateVaultCredentialAuthParam {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("environment_variable") {
+                    return .createVaultCredentialAuthParamEnvironmentVariable(try OpenAI.CreateVaultCredentialAuthParamEnvironmentVariable.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("mcp_oauth") { return .createVaultCredentialAuthParamMcpOauth(try OpenAI.CreateVaultCredentialAuthParamMcpOauth.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("static_bearer") {
+                    return .createVaultCredentialAuthParamStaticBearer(try OpenAI.CreateVaultCredentialAuthParamStaticBearer.coder.parse(json: json))
+                }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .createVaultCredentialAuthParamMcpOauth(let value): try OpenAI.CreateVaultCredentialAuthParamMcpOauth.coder.json(value)
+                case .createVaultCredentialAuthParamStaticBearer(let value): try OpenAI.CreateVaultCredentialAuthParamStaticBearer.coder.json(value)
+                case .createVaultCredentialAuthParamEnvironmentVariable(let value): try OpenAI.CreateVaultCredentialAuthParamEnvironmentVariable.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }

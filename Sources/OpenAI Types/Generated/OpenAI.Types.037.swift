@@ -6,7 +6,7 @@ public import OpenAI_Types_5
 
 extension OpenAI {
     public enum AssistantStreamEvent: Hashable, Sendable, JSON.Coded {
-        indirect case threadStreamEvent(OpenAI.AssistantStreamEvent.AnyValue)
+        indirect case threadStreamEvent(OpenAI.AssistantStreamEvent.ThreadStreamEvent)
         indirect case runStreamEvent(OpenAI.RunStreamEvent)
         indirect case runStepStreamEvent(OpenAI.RunStepStreamEvent)
         indirect case messageStreamEvent(OpenAI.MessageStreamEvent)
@@ -16,11 +16,11 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.AssistantStreamEvent.AnyValue.Event {
+extension OpenAI.AssistantStreamEvent.ThreadStreamEvent.Event {
     public var description: String { rawValue }
 }
 
-extension OpenAI.AssistantStreamEvent.AnyValue {
+extension OpenAI.AssistantStreamEvent.ThreadStreamEvent {
     public enum Event: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case threadCreated = "thread.created"
     }
@@ -34,7 +34,7 @@ extension OpenAI.AssistantStreamEvent {
                 if json.isObject && json["event"] == .string("error") { return .errorEvent(try OpenAI.ErrorEvent.coder.parse(json: json)) }
                 if true {
                     do throws(JSON.Error) {
-                        return .threadStreamEvent(try OpenAI.AssistantStreamEvent.AnyValue.coder.parse(json: json))
+                        return .threadStreamEvent(try OpenAI.AssistantStreamEvent.ThreadStreamEvent.coder.parse(json: json))
                     } catch {}
                 }
                 if true {
@@ -52,7 +52,7 @@ extension OpenAI.AssistantStreamEvent {
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .threadStreamEvent(let value): try OpenAI.AssistantStreamEvent.AnyValue.coder.json(value)
+                case .threadStreamEvent(let value): try OpenAI.AssistantStreamEvent.ThreadStreamEvent.coder.json(value)
                 case .runStreamEvent(let value): try OpenAI.RunStreamEvent.coder.json(value)
                 case .runStepStreamEvent(let value): try OpenAI.RunStepStreamEvent.coder.json(value)
                 case .messageStreamEvent(let value): try OpenAI.MessageStreamEvent.coder.json(value)
@@ -67,8 +67,8 @@ extension OpenAI.AssistantStreamEvent {
 
 extension OpenAI.AssistantStreamEvent {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct AnyValue: Hashable, Sendable, JSON.Coded {
-        public let event: OpenAI.AssistantStreamEvent.AnyValue.Event
+    public struct ThreadStreamEvent: Hashable, Sendable, JSON.Coded {
+        public let event: OpenAI.AssistantStreamEvent.ThreadStreamEvent.Event
         public var data: OpenAI.ThreadObject
         public var enabled: Bool?
 
@@ -78,7 +78,7 @@ extension OpenAI.AssistantStreamEvent {
             self.event = .threadCreated
         }
 
-        private init(event: OpenAI.AssistantStreamEvent.AnyValue.Event, data: OpenAI.ThreadObject, enabled: Bool?) {
+        private init(event: OpenAI.AssistantStreamEvent.ThreadStreamEvent.Event, data: OpenAI.ThreadObject, enabled: Bool?) {
             self.event = event
             self.data = data
             self.enabled = enabled

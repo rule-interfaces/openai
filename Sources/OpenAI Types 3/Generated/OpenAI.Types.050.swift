@@ -1,40 +1,71 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ListExternalKeysResource: Hashable, Sendable, JSON.Coded {
-        public let object: OpenAI.ListExternalKeysResource.Object
-        public var data: [OpenAI.ExternalKeyResource]
-        public var hasMore: Bool
-        public var firstId: String?
-        public var lastId: String?
+    public struct OrganizationSpendAlert: Hashable, Sendable, JSON.Coded {
+        public var id: String
+        public let object: OpenAI.OrganizationSpendAlert.Object
+        public var thresholdAmount: Int64
+        public let currency: OpenAI.OrganizationSpendAlert.Currency
+        public let interval: OpenAI.OrganizationSpendAlert.Interval
+        public var notificationChannel: OpenAI.SpendAlertNotificationChannel
 
-        public init(data: [OpenAI.ExternalKeyResource], hasMore: Bool, firstId: String? = nil, lastId: String? = nil) {
-            self.data = data
-            self.hasMore = hasMore
-            self.firstId = firstId
-            self.lastId = lastId
-            self.object = .list
+        public init(id: String, thresholdAmount: Int64, notificationChannel: OpenAI.SpendAlertNotificationChannel) {
+            self.id = id
+            self.thresholdAmount = thresholdAmount
+            self.notificationChannel = notificationChannel
+            self.object = .organizationSpendAlert
+            self.currency = .usd
+            self.interval = .month
         }
 
-        private init(object: OpenAI.ListExternalKeysResource.Object, data: [OpenAI.ExternalKeyResource], hasMore: Bool, firstId: String?, lastId: String?) {
+        private init(
+            id: String,
+            object: OpenAI.OrganizationSpendAlert.Object,
+            thresholdAmount: Int64,
+            currency: OpenAI.OrganizationSpendAlert.Currency,
+            interval: OpenAI.OrganizationSpendAlert.Interval,
+            notificationChannel: OpenAI.SpendAlertNotificationChannel
+        ) {
+            self.id = id
             self.object = object
-            self.data = data
-            self.hasMore = hasMore
-            self.firstId = firstId
-            self.lastId = lastId
+            self.thresholdAmount = thresholdAmount
+            self.currency = currency
+            self.interval = interval
+            self.notificationChannel = notificationChannel
         }
     }
 }
 
-extension OpenAI.ListExternalKeysResource.Object {
+extension OpenAI.OrganizationSpendAlert.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ListExternalKeysResource {
+extension OpenAI.OrganizationSpendAlert.Currency {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.OrganizationSpendAlert.Interval {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.OrganizationSpendAlert {
     public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case list
+        case organizationSpendAlert = "organization.spend_alert"
+    }
+}
+
+extension OpenAI.OrganizationSpendAlert {
+    public enum Currency: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case usd = "USD"
+    }
+}
+
+extension OpenAI.OrganizationSpendAlert {
+    public enum Interval: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case month
     }
 }

@@ -1,51 +1,37 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_3
 public import OpenAI_Types_4
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionEventAgentSessionOutcomeEvaluationHeartbeat: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SessionEventAgentSessionOutcomeEvaluationHeartbeat.TypeValue
-        public var eventId: String
-        public var sessionId: String
-        public var turnId: String
-        public var evaluation: OpenAI.OutcomeEvaluationResource
-        public var obfuscation: String?
-
-        public init(eventId: String, sessionId: String, turnId: String, evaluation: OpenAI.OutcomeEvaluationResource, obfuscation: String? = nil) {
-            self.eventId = eventId
-            self.sessionId = sessionId
-            self.turnId = turnId
-            self.evaluation = evaluation
-            self.obfuscation = obfuscation
-            self.type = .agentSessionOutcomeEvaluationHeartbeat
-        }
-
-        private init(
-            type: OpenAI.SessionEventAgentSessionOutcomeEvaluationHeartbeat.TypeValue,
-            eventId: String,
-            sessionId: String,
-            turnId: String,
-            evaluation: OpenAI.OutcomeEvaluationResource,
-            obfuscation: String?
-        ) {
-            self.type = type
-            self.eventId = eventId
-            self.sessionId = sessionId
-            self.turnId = turnId
-            self.evaluation = evaluation
-            self.obfuscation = obfuscation
-        }
+    public enum AnswerResource: Hashable, Sendable, JSON.Coded {
+        indirect case answerResourcePredicate(OpenAI.AnswerResourcePredicate)
+        indirect case answerResourceChoice(OpenAI.AnswerResourceChoice)
+        indirect case answerResourceScore(OpenAI.AnswerResourceScore)
+        indirect case answerResourceRefusal(OpenAI.AnswerResourceRefusal)
+        case other(JSON)
     }
 }
 
-extension OpenAI.SessionEventAgentSessionOutcomeEvaluationHeartbeat.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.SessionEventAgentSessionOutcomeEvaluationHeartbeat {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case agentSessionOutcomeEvaluationHeartbeat = "agent.session.outcome.evaluation.heartbeat"
+extension OpenAI.AnswerResource {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("choice") { return .answerResourceChoice(try OpenAI.AnswerResourceChoice.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("score") { return .answerResourceScore(try OpenAI.AnswerResourceScore.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("predicate") { return .answerResourcePredicate(try OpenAI.AnswerResourcePredicate.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("refusal") { return .answerResourceRefusal(try OpenAI.AnswerResourceRefusal.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .answerResourcePredicate(let value): try OpenAI.AnswerResourcePredicate.coder.json(value)
+                case .answerResourceChoice(let value): try OpenAI.AnswerResourceChoice.coder.json(value)
+                case .answerResourceScore(let value): try OpenAI.AnswerResourceScore.coder.json(value)
+                case .answerResourceRefusal(let value): try OpenAI.AnswerResourceRefusal.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }

@@ -1,91 +1,36 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
 public import OpenAI_Types_3
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaApplyPatchToolCallItemParam: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaApplyPatchToolCallItemParam.TypeValue
-        public var callId: String
-        public var status: OpenAI.BetaApplyPatchToolCallItemParam.Status
-        public var operation: OpenAI.BetaApplyPatchOperationParam
-        public var agent: OpenAI.BetaAgentTagParam?
-        public var id: String?
-        public var caller: OpenAI.BetaToolCallCallerParam?
-
-        public init(
-            callId: String,
-            status: OpenAI.BetaApplyPatchToolCallItemParam.Status,
-            operation: OpenAI.BetaApplyPatchOperationParam,
-            agent: OpenAI.BetaAgentTagParam? = nil,
-            id: String? = nil,
-            caller: OpenAI.BetaToolCallCallerParam? = nil
-        ) {
-            self.callId = callId
-            self.status = status
-            self.operation = operation
-            self.agent = agent
-            self.id = id
-            self.caller = caller
-            self.type = .applyPatchCall
-        }
-
-        private init(
-            type: OpenAI.BetaApplyPatchToolCallItemParam.TypeValue,
-            callId: String,
-            status: OpenAI.BetaApplyPatchToolCallItemParam.Status,
-            operation: OpenAI.BetaApplyPatchOperationParam,
-            agent: OpenAI.BetaAgentTagParam?,
-            id: String?,
-            caller: OpenAI.BetaToolCallCallerParam?
-        ) {
-            self.type = type
-            self.callId = callId
-            self.status = status
-            self.operation = operation
-            self.agent = agent
-            self.id = id
-            self.caller = caller
-        }
+    public enum BetaFunctionAndCustomToolCallOutput: Hashable, Sendable, JSON.Coded {
+        indirect case betaInputTextContent(OpenAI.BetaInputTextContent)
+        indirect case betaInputImageContent(OpenAI.BetaInputImageContent)
+        indirect case betaInputFileContent(OpenAI.BetaInputFileContent)
+        indirect case betaToolAudioContent(OpenAI.BetaToolAudioContent)
+        case other(JSON)
     }
 }
 
-extension OpenAI.BetaApplyPatchToolCallItemParam.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.BetaApplyPatchToolCallItemParam.Status {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "in_progress": .inProgress
-            case "completed": .completed
-            default: .other(rawValue)
+extension OpenAI.BetaFunctionAndCustomToolCallOutput {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("input_audio") { return .betaToolAudioContent(try OpenAI.BetaToolAudioContent.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("input_text") { return .betaInputTextContent(try OpenAI.BetaInputTextContent.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("input_image") { return .betaInputImageContent(try OpenAI.BetaInputImageContent.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("input_file") { return .betaInputFileContent(try OpenAI.BetaInputFileContent.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .betaInputTextContent(let value): try OpenAI.BetaInputTextContent.coder.json(value)
+                case .betaInputImageContent(let value): try OpenAI.BetaInputImageContent.coder.json(value)
+                case .betaInputFileContent(let value): try OpenAI.BetaInputFileContent.coder.json(value)
+                case .betaToolAudioContent(let value): try OpenAI.BetaToolAudioContent.coder.json(value)
+                case .other(let value): value
+                }
             }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .inProgress: "in_progress"
-        case .completed: "completed"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.BetaApplyPatchToolCallItemParam {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case applyPatchCall = "apply_patch_call"
-    }
-}
-
-extension OpenAI.BetaApplyPatchToolCallItemParam {
-    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case inProgress
-        case completed
-        case other(String)
+        )
     }
 }

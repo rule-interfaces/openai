@@ -3,7 +3,6 @@ public import HTTP
 public import HTTP_Router_Reply
 public import OpenAI_Contracts_3
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAI.Path.Realtime {
     public struct Calls: Sendable {

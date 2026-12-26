@@ -5,81 +5,58 @@ public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct InputMessage: Hashable, Sendable, JSON.Coded {
-        public var role: OpenAI.InputMessage.Role
-        public var content: [OpenAI.InputContent]
-        public var type: String?
-        public var status: OpenAI.InputMessage.Status?
+    public struct ChatCompletionRequestUserMessage: Hashable, Sendable, JSON.Coded {
+        public var content: OpenAI.ChatCompletionRequestUserMessage.Content
+        public let role: OpenAI.ChatCompletionRequestUserMessage.Role
+        public var name: String?
 
-        public init(role: OpenAI.InputMessage.Role, content: [OpenAI.InputContent], type: String? = nil, status: OpenAI.InputMessage.Status? = nil) {
-            self.role = role
+        public init(content: OpenAI.ChatCompletionRequestUserMessage.Content, name: String? = nil) {
             self.content = content
-            self.type = type
-            self.status = status
+            self.name = name
+            self.role = .user
+        }
+
+        private init(content: OpenAI.ChatCompletionRequestUserMessage.Content, role: OpenAI.ChatCompletionRequestUserMessage.Role, name: String?) {
+            self.content = content
+            self.role = role
+            self.name = name
         }
     }
 }
 
-extension OpenAI.InputMessage.Role {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "user": .user
-            case "system": .system
-            case "developer": .developer
-            default: .other(rawValue)
+extension OpenAI.ChatCompletionRequestUserMessage.Content {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isString { return .text(try String.coder.parse(json: json)) }
+                if json.isArray { return .list(try JSON.Array(OpenAI.ChatCompletionRequestUserMessageContentPart.coder).parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .text(let value): try String.coder.json(value)
+                case .list(let value): try JSON.Array(OpenAI.ChatCompletionRequestUserMessageContentPart.coder).json(value)
+                case .other(let value): value
+                }
             }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .user: "user"
-        case .system: "system"
-        case .developer: "developer"
-        case .other(let value): value
-        }
+        )
     }
 }
 
-extension OpenAI.InputMessage.Status {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "in_progress": .inProgress
-            case "completed": .completed
-            case "incomplete": .incomplete
-            default: .other(rawValue)
-            }
-    }
+extension OpenAI.ChatCompletionRequestUserMessage.Role {
+    public var description: String { rawValue }
+}
 
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .inProgress: "in_progress"
-        case .completed: "completed"
-        case .incomplete: "incomplete"
-        case .other(let value): value
-        }
+extension OpenAI.ChatCompletionRequestUserMessage {
+    public enum Content: Hashable, Sendable, JSON.Coded {
+        indirect case text(String)
+        indirect case list([OpenAI.ChatCompletionRequestUserMessageContentPart])
+        case other(JSON)
     }
 }
 
-extension OpenAI.InputMessage {
-    public enum Role: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+extension OpenAI.ChatCompletionRequestUserMessage {
+    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case user
-        case system
-        case developer
-        case other(String)
-    }
-}
-
-extension OpenAI.InputMessage {
-    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case inProgress
-        case completed
-        case incomplete
-        case other(String)
     }
 }

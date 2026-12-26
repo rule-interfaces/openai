@@ -5,19 +5,47 @@ public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct TokenUsageResource: Hashable, Sendable, JSON.Coded {
-        public var inputTokens: Int64
-        public var inputTokensDetails: OpenAI.InputTokensDetailsResource2
-        public var outputTokens: Int64
-        public var outputTokensDetails: OpenAI.OutputTokensDetailsResource2
-        public var totalTokens: Int64
+    public struct SessionEventAgentSessionBudgetConsumedPercentage: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.SessionEventAgentSessionBudgetConsumedPercentage.TypeValue
+        public var eventId: String
+        public var sessionId: String
+        public var thresholdPercentage: Int64
+        public var spendControl: OpenAI.SessionBudgetPercentageSpendControlResource
+        public var obfuscation: String?
 
-        public init(inputTokens: Int64, inputTokensDetails: OpenAI.InputTokensDetailsResource2, outputTokens: Int64, outputTokensDetails: OpenAI.OutputTokensDetailsResource2, totalTokens: Int64) {
-            self.inputTokens = inputTokens
-            self.inputTokensDetails = inputTokensDetails
-            self.outputTokens = outputTokens
-            self.outputTokensDetails = outputTokensDetails
-            self.totalTokens = totalTokens
+        public init(eventId: String, sessionId: String, thresholdPercentage: Int64, spendControl: OpenAI.SessionBudgetPercentageSpendControlResource, obfuscation: String? = nil) {
+            self.eventId = eventId
+            self.sessionId = sessionId
+            self.thresholdPercentage = thresholdPercentage
+            self.spendControl = spendControl
+            self.obfuscation = obfuscation
+            self.type = .agentSessionBudgetConsumedPercentage
         }
+
+        private init(
+            type: OpenAI.SessionEventAgentSessionBudgetConsumedPercentage.TypeValue,
+            eventId: String,
+            sessionId: String,
+            thresholdPercentage: Int64,
+            spendControl: OpenAI.SessionBudgetPercentageSpendControlResource,
+            obfuscation: String?
+        ) {
+            self.type = type
+            self.eventId = eventId
+            self.sessionId = sessionId
+            self.thresholdPercentage = thresholdPercentage
+            self.spendControl = spendControl
+            self.obfuscation = obfuscation
+        }
+    }
+}
+
+extension OpenAI.SessionEventAgentSessionBudgetConsumedPercentage.TypeValue {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.SessionEventAgentSessionBudgetConsumedPercentage {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case agentSessionBudgetConsumedPercentage = "agent.session.budget_consumed_percentage"
     }
 }

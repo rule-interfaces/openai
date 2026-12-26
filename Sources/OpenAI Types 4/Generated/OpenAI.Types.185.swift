@@ -1,4 +1,3 @@
-import Coder_Macros
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
@@ -6,42 +5,37 @@ public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct DecisionInputSystemMessage: Hashable, Sendable, JSON.Coded {
-        public let role: OpenAI.DecisionInputSystemMessage.Role
-        public var content: OpenAI.DecisionInputDeveloperContent
-        @Absent(OpenAI.DecisionInputSystemMessage.TypeValue.message)
-        public let type: OpenAI.DecisionInputSystemMessage.TypeValue
+    public struct AnswerResourceChoice: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.AnswerResourceChoice.TypeValue
+        public var choice: OpenAI.ChoiceValueResource
+        public var probabilities: [OpenAI.ChoiceProbabilityResource]
+        public var confidence: Double
+        public var name: String?
 
-        public init(content: OpenAI.DecisionInputDeveloperContent) {
-            self.content = content
-            self.role = .system
-            self.type = .message
+        public init(choice: OpenAI.ChoiceValueResource, probabilities: [OpenAI.ChoiceProbabilityResource], confidence: Double, name: String? = nil) {
+            self.choice = choice
+            self.probabilities = probabilities
+            self.confidence = confidence
+            self.name = name
+            self.type = .choice
         }
 
-        private init(role: OpenAI.DecisionInputSystemMessage.Role, content: OpenAI.DecisionInputDeveloperContent, type: OpenAI.DecisionInputSystemMessage.TypeValue) {
-            self.role = role
-            self.content = content
+        private init(type: OpenAI.AnswerResourceChoice.TypeValue, choice: OpenAI.ChoiceValueResource, probabilities: [OpenAI.ChoiceProbabilityResource], confidence: Double, name: String?) {
             self.type = type
+            self.choice = choice
+            self.probabilities = probabilities
+            self.confidence = confidence
+            self.name = name
         }
     }
 }
 
-extension OpenAI.DecisionInputSystemMessage.Role {
+extension OpenAI.AnswerResourceChoice.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.DecisionInputSystemMessage.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.DecisionInputSystemMessage {
-    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case system
-    }
-}
-
-extension OpenAI.DecisionInputSystemMessage {
+extension OpenAI.AnswerResourceChoice {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case message
+        case choice
     }
 }

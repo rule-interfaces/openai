@@ -1,24 +1,26 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
 public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ResponseConfigurationUpdateItemParam: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ResponseConfigurationUpdateItemParam.TypeValue
+    public struct BetaResponseConfigurationUpdateItemParam: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.BetaResponseConfigurationUpdateItemParam.TypeValue
+        public var agent: OpenAI.BetaAgentTagParam?
         public var id: String?
-        public var reasoning: OpenAI.ResponseConfigurationUpdateItemParam.Reasoning?
-        public var text: OpenAI.ResponseConfigurationUpdateItemParam.Text?
-        public var tools: OpenAI.ConfigurationToolUpdate?
+        public var reasoning: OpenAI.BetaResponseConfigurationUpdateItemParam.Reasoning?
+        public var text: OpenAI.BetaResponseConfigurationUpdateItemParam.Text?
+        public var tools: OpenAI.BetaConfigurationToolUpdate?
 
         public init(
+            agent: OpenAI.BetaAgentTagParam? = nil,
             id: String? = nil,
-            reasoning: OpenAI.ResponseConfigurationUpdateItemParam.Reasoning? = nil,
-            text: OpenAI.ResponseConfigurationUpdateItemParam.Text? = nil,
-            tools: OpenAI.ConfigurationToolUpdate? = nil
+            reasoning: OpenAI.BetaResponseConfigurationUpdateItemParam.Reasoning? = nil,
+            text: OpenAI.BetaResponseConfigurationUpdateItemParam.Text? = nil,
+            tools: OpenAI.BetaConfigurationToolUpdate? = nil
         ) {
+            self.agent = agent
             self.id = id
             self.reasoning = reasoning
             self.text = text
@@ -27,13 +29,15 @@ extension OpenAI {
         }
 
         private init(
-            type: OpenAI.ResponseConfigurationUpdateItemParam.TypeValue,
+            type: OpenAI.BetaResponseConfigurationUpdateItemParam.TypeValue,
+            agent: OpenAI.BetaAgentTagParam?,
             id: String?,
-            reasoning: OpenAI.ResponseConfigurationUpdateItemParam.Reasoning?,
-            text: OpenAI.ResponseConfigurationUpdateItemParam.Text?,
-            tools: OpenAI.ConfigurationToolUpdate?
+            reasoning: OpenAI.BetaResponseConfigurationUpdateItemParam.Reasoning?,
+            text: OpenAI.BetaResponseConfigurationUpdateItemParam.Text?,
+            tools: OpenAI.BetaConfigurationToolUpdate?
         ) {
             self.type = type
+            self.agent = agent
             self.id = id
             self.reasoning = reasoning
             self.text = text
@@ -42,11 +46,11 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.ResponseConfigurationUpdateItemParam.TypeValue {
+extension OpenAI.BetaResponseConfigurationUpdateItemParam.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ResponseConfigurationUpdateItemParam.Reasoning.Effort {
+extension OpenAI.BetaResponseConfigurationUpdateItemParam.Reasoning.Effort {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -77,7 +81,7 @@ extension OpenAI.ResponseConfigurationUpdateItemParam.Reasoning.Effort {
     }
 }
 
-extension OpenAI.ResponseConfigurationUpdateItemParam.Reasoning {
+extension OpenAI.BetaResponseConfigurationUpdateItemParam.Reasoning {
     public enum Effort: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case none
         case minimal
@@ -90,18 +94,18 @@ extension OpenAI.ResponseConfigurationUpdateItemParam.Reasoning {
     }
 }
 
-extension OpenAI.ResponseConfigurationUpdateItemParam.Text.Format {
+extension OpenAI.BetaResponseConfigurationUpdateItemParam.Text.Format {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("json_schema") { return .textResponseFormatJsonSchema(try OpenAI.TextResponseFormatJsonSchema.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("text") { return .responseFormatText(try OpenAI.ResponseFormatText.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("json_schema") { return .betaTextResponseFormatJsonSchema(try OpenAI.BetaTextResponseFormatJsonSchema.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("text") { return .betaResponseFormatText(try OpenAI.BetaResponseFormatText.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .responseFormatText(let value): try OpenAI.ResponseFormatText.coder.json(value)
-                case .textResponseFormatJsonSchema(let value): try OpenAI.TextResponseFormatJsonSchema.coder.json(value)
+                case .betaResponseFormatText(let value): try OpenAI.BetaResponseFormatText.coder.json(value)
+                case .betaTextResponseFormatJsonSchema(let value): try OpenAI.BetaTextResponseFormatJsonSchema.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -109,39 +113,39 @@ extension OpenAI.ResponseConfigurationUpdateItemParam.Text.Format {
     }
 }
 
-extension OpenAI.ResponseConfigurationUpdateItemParam.Text {
+extension OpenAI.BetaResponseConfigurationUpdateItemParam.Text {
     public enum Format: Hashable, Sendable, JSON.Coded {
-        indirect case responseFormatText(OpenAI.ResponseFormatText)
-        indirect case textResponseFormatJsonSchema(OpenAI.TextResponseFormatJsonSchema)
+        indirect case betaResponseFormatText(OpenAI.BetaResponseFormatText)
+        indirect case betaTextResponseFormatJsonSchema(OpenAI.BetaTextResponseFormatJsonSchema)
         case other(JSON)
     }
 }
 
-extension OpenAI.ResponseConfigurationUpdateItemParam {
+extension OpenAI.BetaResponseConfigurationUpdateItemParam {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case configurationUpdate = "configuration_update"
     }
 }
 
-extension OpenAI.ResponseConfigurationUpdateItemParam {
+extension OpenAI.BetaResponseConfigurationUpdateItemParam {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Reasoning: Hashable, Sendable, JSON.Coded {
-        public var experimental: OpenAI.ExperimentalReasoningParam?
-        public var effort: OpenAI.ResponseConfigurationUpdateItemParam.Reasoning.Effort?
+        public var experimental: OpenAI.BetaExperimentalReasoningParam?
+        public var effort: OpenAI.BetaResponseConfigurationUpdateItemParam.Reasoning.Effort?
 
-        public init(experimental: OpenAI.ExperimentalReasoningParam? = nil, effort: OpenAI.ResponseConfigurationUpdateItemParam.Reasoning.Effort? = nil) {
+        public init(experimental: OpenAI.BetaExperimentalReasoningParam? = nil, effort: OpenAI.BetaResponseConfigurationUpdateItemParam.Reasoning.Effort? = nil) {
             self.experimental = experimental
             self.effort = effort
         }
     }
 }
 
-extension OpenAI.ResponseConfigurationUpdateItemParam {
+extension OpenAI.BetaResponseConfigurationUpdateItemParam {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Text: Hashable, Sendable, JSON.Coded {
-        public var format: OpenAI.ResponseConfigurationUpdateItemParam.Text.Format
+        public var format: OpenAI.BetaResponseConfigurationUpdateItemParam.Text.Format
 
-        public init(format: OpenAI.ResponseConfigurationUpdateItemParam.Text.Format) {
+        public init(format: OpenAI.BetaResponseConfigurationUpdateItemParam.Text.Format) {
             self.format = format
         }
     }

@@ -16,7 +16,7 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue.Choice {
+extension OpenAI.LiveInitialSessionAudioOutputParam.Voice.`Any`.Choice {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -129,7 +129,7 @@ extension OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue.Choice {
     }
 }
 
-extension OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue {
+extension OpenAI.LiveInitialSessionAudioOutputParam.Voice.`Any` {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
@@ -186,14 +186,14 @@ extension OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue {
                         .string("yomna"),
                     ].contains(json)
                 {
-                    return .choice(try OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue.Choice.coder.parse(json: json))
+                    return .choice(try OpenAI.LiveInitialSessionAudioOutputParam.Voice.`Any`.Choice.coder.parse(json: json))
                 }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
                 case .text(let value): try String.coder.json(value)
-                case .choice(let value): try OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue.Choice.coder.json(value)
+                case .choice(let value): try OpenAI.LiveInitialSessionAudioOutputParam.Voice.`Any`.Choice.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -201,7 +201,7 @@ extension OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue {
     }
 }
 
-extension OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue {
+extension OpenAI.LiveInitialSessionAudioOutputParam.Voice.`Any` {
     public enum Choice: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case aabha
         case alloy
@@ -260,12 +260,12 @@ extension OpenAI.LiveInitialSessionAudioOutputParam.Voice {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
                 if json.isObject && OpenAI.has(json, ["id"]) { return .liveCustomVoiceParam(try OpenAI.LiveCustomVoiceParam.coder.parse(json: json)) }
-                if true { return .any(try OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue.coder.parse(json: json)) }
+                if true { return .any(try OpenAI.LiveInitialSessionAudioOutputParam.Voice.`Any`.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .any(let value): try OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue.coder.json(value)
+                case .any(let value): try OpenAI.LiveInitialSessionAudioOutputParam.Voice.`Any`.coder.json(value)
                 case .liveCustomVoiceParam(let value): try OpenAI.LiveCustomVoiceParam.coder.json(value)
                 case .other(let value): value
                 }
@@ -275,16 +275,16 @@ extension OpenAI.LiveInitialSessionAudioOutputParam.Voice {
 }
 
 extension OpenAI.LiveInitialSessionAudioOutputParam.Voice {
-    public enum AnyValue: Hashable, Sendable, JSON.Coded {
+    public enum `Any`: Hashable, Sendable, JSON.Coded {
         indirect case text(String)
-        indirect case choice(OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue.Choice)
+        indirect case choice(OpenAI.LiveInitialSessionAudioOutputParam.Voice.`Any`.Choice)
         case other(JSON)
     }
 }
 
 extension OpenAI.LiveInitialSessionAudioOutputParam {
     public enum Voice: Hashable, Sendable, JSON.Coded {
-        indirect case any(OpenAI.LiveInitialSessionAudioOutputParam.Voice.AnyValue)
+        indirect case any(OpenAI.LiveInitialSessionAudioOutputParam.Voice.`Any`)
         indirect case liveCustomVoiceParam(OpenAI.LiveCustomVoiceParam)
         case other(JSON)
     }

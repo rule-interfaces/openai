@@ -5,7 +5,6 @@ public import HTTP_Router_Reply
 import IETF_RFC_9110
 public import Interface
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAIContracts3.Files {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])

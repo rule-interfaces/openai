@@ -1,77 +1,30 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
 public import OpenAI_Types_2
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionEventAgentSessionTurnReasoningSummaryPartDone: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SessionEventAgentSessionTurnReasoningSummaryPartDone.TypeValue
-        public var eventId: String
-        public var sessionId: String
-        public var itemId: String
-        public var outputIndex: Int64
-        public var summaryIndex: Int64
-        public var part: OpenAI.SummaryTextResource
-        public var turnId: String?
-        public var status: String?
-        public var obfuscation: String?
-
-        public init(
-            eventId: String,
-            sessionId: String,
-            itemId: String,
-            outputIndex: Int64,
-            summaryIndex: Int64,
-            part: OpenAI.SummaryTextResource,
-            turnId: String? = nil,
-            status: String? = nil,
-            obfuscation: String? = nil
-        ) {
-            self.eventId = eventId
-            self.sessionId = sessionId
-            self.itemId = itemId
-            self.outputIndex = outputIndex
-            self.summaryIndex = summaryIndex
-            self.part = part
-            self.turnId = turnId
-            self.status = status
-            self.obfuscation = obfuscation
-            self.type = .agentSessionTurnReasoningSummaryPartDone
-        }
-
-        private init(
-            type: OpenAI.SessionEventAgentSessionTurnReasoningSummaryPartDone.TypeValue,
-            eventId: String,
-            sessionId: String,
-            itemId: String,
-            outputIndex: Int64,
-            summaryIndex: Int64,
-            part: OpenAI.SummaryTextResource,
-            turnId: String?,
-            status: String?,
-            obfuscation: String?
-        ) {
-            self.type = type
-            self.eventId = eventId
-            self.sessionId = sessionId
-            self.itemId = itemId
-            self.outputIndex = outputIndex
-            self.summaryIndex = summaryIndex
-            self.part = part
-            self.turnId = turnId
-            self.status = status
-            self.obfuscation = obfuscation
-        }
+    public enum TextFormatParam: Hashable, Sendable, JSON.Coded {
+        indirect case textFormatParamText(OpenAI.TextFormatParamText)
+        indirect case textFormatParamJsonSchema(OpenAI.TextFormatParamJsonSchema)
+        case other(JSON)
     }
 }
 
-extension OpenAI.SessionEventAgentSessionTurnReasoningSummaryPartDone.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.SessionEventAgentSessionTurnReasoningSummaryPartDone {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case agentSessionTurnReasoningSummaryPartDone = "agent.session.turn.reasoning_summary_part.done"
+extension OpenAI.TextFormatParam {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("json_schema") { return .textFormatParamJsonSchema(try OpenAI.TextFormatParamJsonSchema.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("text") { return .textFormatParamText(try OpenAI.TextFormatParamText.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .textFormatParamText(let value): try OpenAI.TextFormatParamText.coder.json(value)
+                case .textFormatParamJsonSchema(let value): try OpenAI.TextFormatParamJsonSchema.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }

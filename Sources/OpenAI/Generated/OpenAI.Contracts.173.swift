@@ -15,7 +15,7 @@ extension OpenAI.Path.Agents {
 
 extension OpenAI.Path.Agents.HistoryStores {
     public func get(limit: Int64? = nil, page: String? = nil) async throws(OpenAI.Failure) -> OpenAI.HistoryStoreList {
-        try await self.contract.agents.historyStores.get(OpenAIContracts4.Agents.HistoryStores.Request.GetQueryQuery(limit: limit, page: page))
+        try await self.contract.agents.historyStores.get(OpenAIContracts4.Agents.HistoryStores.Request.GetQuery(limit: limit, page: page))
     }
 
     public func create(name: String? = nil, metadata: [String: String]? = nil) async throws(OpenAI.Failure) -> OpenAI.HistoryStoreResource {

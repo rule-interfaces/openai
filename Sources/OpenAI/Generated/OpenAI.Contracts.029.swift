@@ -1,6 +1,5 @@
 public import OpenAI_Contracts_3
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAI.Path.FineTuning.Alpha.Graders {
     public struct Validate: Sendable {

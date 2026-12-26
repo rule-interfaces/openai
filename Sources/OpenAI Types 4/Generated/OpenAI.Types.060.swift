@@ -5,28 +5,40 @@ public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct StaticChunkingStrategyRequestParam: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.StaticChunkingStrategyRequestParam.TypeValue
-        public var `static`: OpenAI.StaticChunkingStrategy
+    public struct SafetyCaseResource: Hashable, Sendable, JSON.Coded {
+        public var id: String
+        public let object: OpenAI.SafetyCaseResource.Object
+        public var createdAt: Int64
+        public var entityIdentifier: String
+        public var notice: OpenAI.SafetyCaseNotice
+        public var reason: String?
 
-        public init(static: OpenAI.StaticChunkingStrategy) {
-            self.`static` = `static`
-            self.type = .`static`
+        public init(id: String, createdAt: Int64, entityIdentifier: String, notice: OpenAI.SafetyCaseNotice, reason: String? = nil) {
+            self.id = id
+            self.createdAt = createdAt
+            self.entityIdentifier = entityIdentifier
+            self.notice = notice
+            self.reason = reason
+            self.object = .safetyCase
         }
 
-        private init(type: OpenAI.StaticChunkingStrategyRequestParam.TypeValue, static: OpenAI.StaticChunkingStrategy) {
-            self.type = type
-            self.`static` = `static`
+        private init(id: String, object: OpenAI.SafetyCaseResource.Object, createdAt: Int64, entityIdentifier: String, notice: OpenAI.SafetyCaseNotice, reason: String?) {
+            self.id = id
+            self.object = object
+            self.createdAt = createdAt
+            self.entityIdentifier = entityIdentifier
+            self.notice = notice
+            self.reason = reason
         }
     }
 }
 
-extension OpenAI.StaticChunkingStrategyRequestParam.TypeValue {
+extension OpenAI.SafetyCaseResource.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.StaticChunkingStrategyRequestParam {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case `static`
+extension OpenAI.SafetyCaseResource {
+    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case safetyCase = "safety.case"
     }
 }

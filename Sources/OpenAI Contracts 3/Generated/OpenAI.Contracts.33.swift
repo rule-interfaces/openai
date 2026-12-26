@@ -6,7 +6,6 @@ public import Interface
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_2
 public import OpenAI_Types_3
 public import OpenAI_Types_4
@@ -119,13 +118,13 @@ extension OpenAIContracts3.Realtime.Sessions.Request.Create.Tracing {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
                 if json.isString && [.string("auto")].contains(json) { return .auto(try String.coder.parse(json: json)) }
-                if json.isObject { return .object(try OpenAIContracts3.Realtime.Sessions.Request.Create.Tracing.Object.coder.parse(json: json)) }
+                if json.isObject { return .tracingConfiguration(try OpenAIContracts3.Realtime.Sessions.Request.Create.Tracing.TracingConfiguration.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
                 case .auto(let value): try String.coder.json(value)
-                case .object(let value): try OpenAIContracts3.Realtime.Sessions.Request.Create.Tracing.Object.coder.json(value)
+                case .tracingConfiguration(let value): try OpenAIContracts3.Realtime.Sessions.Request.Create.Tracing.TracingConfiguration.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -135,7 +134,7 @@ extension OpenAIContracts3.Realtime.Sessions.Request.Create.Tracing {
 
 extension OpenAIContracts3.Realtime.Sessions.Request.Create.Tracing {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
+    public struct TracingConfiguration: Hashable, Sendable, JSON.Coded {
         public var workflowName: String?
         public var groupId: String?
         public var metadata: JSON?
@@ -235,7 +234,7 @@ extension OpenAIContracts3.Realtime.Sessions.Request.Create {
 extension OpenAIContracts3.Realtime.Sessions.Request.Create {
     public enum Tracing: Hashable, Sendable, JSON.Coded {
         indirect case auto(String)
-        indirect case object(OpenAIContracts3.Realtime.Sessions.Request.Create.Tracing.Object)
+        indirect case tracingConfiguration(OpenAIContracts3.Realtime.Sessions.Request.Create.Tracing.TracingConfiguration)
         case other(JSON)
     }
 }

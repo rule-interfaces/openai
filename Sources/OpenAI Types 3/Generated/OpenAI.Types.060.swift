@@ -181,13 +181,13 @@ extension OpenAI.MCPTool.RequireApproval {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject { return .object(try OpenAI.MCPTool.RequireApproval.Object.coder.parse(json: json)) }
+                if json.isObject { return .mcpToolApprovalFilter(try OpenAI.MCPTool.RequireApproval.McpToolApprovalFilter.coder.parse(json: json)) }
                 if json.isString && [.string("always"), .string("never")].contains(json) { return .choice(try OpenAI.MCPTool.RequireApproval.Choice.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .object(let value): try OpenAI.MCPTool.RequireApproval.Object.coder.json(value)
+                case .mcpToolApprovalFilter(let value): try OpenAI.MCPTool.RequireApproval.McpToolApprovalFilter.coder.json(value)
                 case .choice(let value): try OpenAI.MCPTool.RequireApproval.Choice.coder.json(value)
                 case .other(let value): value
                 }
@@ -198,7 +198,7 @@ extension OpenAI.MCPTool.RequireApproval {
 
 extension OpenAI.MCPTool.RequireApproval {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
+    public struct McpToolApprovalFilter: Hashable, Sendable, JSON.Coded {
         public var always: OpenAI.MCPToolFilter?
         public var never: OpenAI.MCPToolFilter?
 
@@ -255,7 +255,7 @@ extension OpenAI.MCPTool {
 
 extension OpenAI.MCPTool {
     public enum RequireApproval: Hashable, Sendable, JSON.Coded {
-        indirect case object(OpenAI.MCPTool.RequireApproval.Object)
+        indirect case mcpToolApprovalFilter(OpenAI.MCPTool.RequireApproval.McpToolApprovalFilter)
         indirect case choice(OpenAI.MCPTool.RequireApproval.Choice)
         case other(JSON)
     }

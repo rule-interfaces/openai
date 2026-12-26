@@ -1,54 +1,33 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_2
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct ResponseUsage: Hashable, Sendable, JSON.Coded {
-        public var inputTokens: Int64
-        public var inputTokensDetails: OpenAI.ResponseUsage.InputTokensDetails
-        public var outputTokens: Int64
-        public var outputTokensDetails: OpenAI.ResponseUsage.OutputTokensDetails
-        public var totalTokens: Int64
-
-        public init(
-            inputTokens: Int64,
-            inputTokensDetails: OpenAI.ResponseUsage.InputTokensDetails,
-            outputTokens: Int64,
-            outputTokensDetails: OpenAI.ResponseUsage.OutputTokensDetails,
-            totalTokens: Int64
-        ) {
-            self.inputTokens = inputTokens
-            self.inputTokensDetails = inputTokensDetails
-            self.outputTokens = outputTokens
-            self.outputTokensDetails = outputTokensDetails
-            self.totalTokens = totalTokens
-        }
+    public enum TextResponseFormatConfiguration: Hashable, Sendable, JSON.Coded {
+        indirect case responseFormatText(OpenAI.ResponseFormatText)
+        indirect case textResponseFormatJsonSchema(OpenAI.TextResponseFormatJsonSchema)
+        indirect case responseFormatJsonObject(OpenAI.ResponseFormatJsonObject)
+        case other(JSON)
     }
 }
 
-extension OpenAI.ResponseUsage {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct InputTokensDetails: Hashable, Sendable, JSON.Coded {
-        public var cachedTokens: Int64
-        public var cacheWriteTokens: Int64
-        public var cacheWriteTokensDetails: OpenAI.CacheWriteTokensDetails?
-
-        public init(cachedTokens: Int64, cacheWriteTokens: Int64, cacheWriteTokensDetails: OpenAI.CacheWriteTokensDetails? = nil) {
-            self.cachedTokens = cachedTokens
-            self.cacheWriteTokens = cacheWriteTokens
-            self.cacheWriteTokensDetails = cacheWriteTokensDetails
-        }
-    }
-}
-
-extension OpenAI.ResponseUsage {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct OutputTokensDetails: Hashable, Sendable, JSON.Coded {
-        public var reasoningTokens: Int64
-
-        public init(reasoningTokens: Int64) {
-            self.reasoningTokens = reasoningTokens
-        }
+extension OpenAI.TextResponseFormatConfiguration {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("json_schema") { return .textResponseFormatJsonSchema(try OpenAI.TextResponseFormatJsonSchema.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("text") { return .responseFormatText(try OpenAI.ResponseFormatText.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("json_object") { return .responseFormatJsonObject(try OpenAI.ResponseFormatJsonObject.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .responseFormatText(let value): try OpenAI.ResponseFormatText.coder.json(value)
+                case .textResponseFormatJsonSchema(let value): try OpenAI.TextResponseFormatJsonSchema.coder.json(value)
+                case .responseFormatJsonObject(let value): try OpenAI.ResponseFormatJsonObject.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }

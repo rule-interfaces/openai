@@ -65,11 +65,11 @@ extension OpenAI.ResponsesFunctionCallOutputItemParam.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ResponsesFunctionCallOutputItemParam.Output.Object.TypeValue {
+extension OpenAI.ResponsesFunctionCallOutputItemParam.Output.InputAudio.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ResponsesFunctionCallOutputItemParam.Output.Object {
+extension OpenAI.ResponsesFunctionCallOutputItemParam.Output.InputAudio {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case inputAudio = "input_audio"
     }
@@ -82,7 +82,7 @@ extension OpenAI.ResponsesFunctionCallOutputItemParam.Output {
                 if json.isObject && json["type"] == .string("input_text") { return .inputTextContentParam(try OpenAI.InputTextContentParam.coder.parse(json: json)) }
                 if json.isObject && json["type"] == .string("input_image") { return .inputImageContentParamAutoParam(try OpenAI.InputImageContentParamAutoParam.coder.parse(json: json)) }
                 if json.isObject && json["type"] == .string("input_file") { return .inputFileContentParam(try OpenAI.InputFileContentParam.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("input_audio") { return .object(try OpenAI.ResponsesFunctionCallOutputItemParam.Output.Object.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("input_audio") { return .inputAudio(try OpenAI.ResponsesFunctionCallOutputItemParam.Output.InputAudio.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
@@ -90,7 +90,7 @@ extension OpenAI.ResponsesFunctionCallOutputItemParam.Output {
                 case .inputTextContentParam(let value): try OpenAI.InputTextContentParam.coder.json(value)
                 case .inputImageContentParamAutoParam(let value): try OpenAI.InputImageContentParamAutoParam.coder.json(value)
                 case .inputFileContentParam(let value): try OpenAI.InputFileContentParam.coder.json(value)
-                case .object(let value): try OpenAI.ResponsesFunctionCallOutputItemParam.Output.Object.coder.json(value)
+                case .inputAudio(let value): try OpenAI.ResponsesFunctionCallOutputItemParam.Output.InputAudio.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -100,8 +100,8 @@ extension OpenAI.ResponsesFunctionCallOutputItemParam.Output {
 
 extension OpenAI.ResponsesFunctionCallOutputItemParam.Output {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ResponsesFunctionCallOutputItemParam.Output.Object.TypeValue
+    public struct InputAudio: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ResponsesFunctionCallOutputItemParam.Output.InputAudio.TypeValue
         public var audioUrl: Coder::Coder.Text<IETF.RFC.`3986`.URI>?
         public var format: OpenAI.InputAudioFormat?
         public var promptCacheBreakpoint: OpenAI.PromptCacheBreakpointParam?
@@ -121,7 +121,7 @@ extension OpenAI.ResponsesFunctionCallOutputItemParam.Output {
         }
 
         private init(
-            type: OpenAI.ResponsesFunctionCallOutputItemParam.Output.Object.TypeValue,
+            type: OpenAI.ResponsesFunctionCallOutputItemParam.Output.InputAudio.TypeValue,
             audioUrl: Coder::Coder.Text<IETF.RFC.`3986`.URI>?,
             format: OpenAI.InputAudioFormat?,
             promptCacheBreakpoint: OpenAI.PromptCacheBreakpointParam?,
@@ -170,7 +170,7 @@ extension OpenAI.ResponsesFunctionCallOutputItemParam {
         indirect case inputTextContentParam(OpenAI.InputTextContentParam)
         indirect case inputImageContentParamAutoParam(OpenAI.InputImageContentParamAutoParam)
         indirect case inputFileContentParam(OpenAI.InputFileContentParam)
-        indirect case object(OpenAI.ResponsesFunctionCallOutputItemParam.Output.Object)
+        indirect case inputAudio(OpenAI.ResponsesFunctionCallOutputItemParam.Output.InputAudio)
         case other(JSON)
     }
 }

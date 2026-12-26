@@ -1,47 +1,73 @@
-import Coder_Macros
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
+public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct InputMessageParam: Hashable, Sendable, JSON.Coded {
-        @Absent(OpenAI.InputMessageParam.TypeValue.message)
-        public let type: OpenAI.InputMessageParam.TypeValue
-        public let role: OpenAI.InputMessageParam.Role
-        public var content: [OpenAI.InputContentParam]
+    public struct ReasoningItemResource: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ReasoningItemResource.TypeValue
+        public var id: String
+        public var turnId: String
+        public var summary: [OpenAI.SummaryTextResource]
+        public var status: OpenAI.ReasoningItemResource.Status?
 
-        public init(content: [OpenAI.InputContentParam]) {
-            self.content = content
-            self.type = .message
-            self.role = .user
+        public init(id: String, turnId: String, summary: [OpenAI.SummaryTextResource], status: OpenAI.ReasoningItemResource.Status? = nil) {
+            self.id = id
+            self.turnId = turnId
+            self.summary = summary
+            self.status = status
+            self.type = .reasoning
         }
 
-        private init(type: OpenAI.InputMessageParam.TypeValue, role: OpenAI.InputMessageParam.Role, content: [OpenAI.InputContentParam]) {
+        private init(type: OpenAI.ReasoningItemResource.TypeValue, id: String, turnId: String, summary: [OpenAI.SummaryTextResource], status: OpenAI.ReasoningItemResource.Status?) {
             self.type = type
-            self.role = role
-            self.content = content
+            self.id = id
+            self.turnId = turnId
+            self.summary = summary
+            self.status = status
         }
     }
 }
 
-extension OpenAI.InputMessageParam.TypeValue {
+extension OpenAI.ReasoningItemResource.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.InputMessageParam.Role {
-    public var description: String { rawValue }
-}
+extension OpenAI.ReasoningItemResource.Status {
+    public init(rawValue: String) {
+        self =
+            switch rawValue {
+            case "in_progress": .inProgress
+            case "completed": .completed
+            case "incomplete": .incomplete
+            default: .other(rawValue)
+            }
+    }
 
-extension OpenAI.InputMessageParam {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case message
+    public var rawValue: String { description }
+
+    public var description: String {
+        switch self {
+        case .inProgress: "in_progress"
+        case .completed: "completed"
+        case .incomplete: "incomplete"
+        case .other(let value): value
+        }
     }
 }
 
-extension OpenAI.InputMessageParam {
-    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case user
+extension OpenAI.ReasoningItemResource {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case reasoning
+    }
+}
+
+extension OpenAI.ReasoningItemResource {
+    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case inProgress
+        case completed
+        case incomplete
+        case other(String)
     }
 }

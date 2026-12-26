@@ -4,8 +4,8 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionEventAgentSessionInProgress: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SessionEventAgentSessionInProgress.TypeValue
+    public struct SessionEventAgentSessionBudgetReached: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.SessionEventAgentSessionBudgetReached.TypeValue
         public var eventId: String
         public var session: OpenAI.SessionResource
         public var obfuscation: String?
@@ -14,10 +14,10 @@ extension OpenAI {
             self.eventId = eventId
             self.session = session
             self.obfuscation = obfuscation
-            self.type = .agentSessionInProgress
+            self.type = .agentSessionBudgetReached
         }
 
-        private init(type: OpenAI.SessionEventAgentSessionInProgress.TypeValue, eventId: String, session: OpenAI.SessionResource, obfuscation: String?) {
+        private init(type: OpenAI.SessionEventAgentSessionBudgetReached.TypeValue, eventId: String, session: OpenAI.SessionResource, obfuscation: String?) {
             self.type = type
             self.eventId = eventId
             self.session = session
@@ -26,12 +26,12 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.SessionEventAgentSessionInProgress.TypeValue {
+extension OpenAI.SessionEventAgentSessionBudgetReached.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SessionEventAgentSessionInProgress {
+extension OpenAI.SessionEventAgentSessionBudgetReached {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case agentSessionInProgress = "agent.session.in_progress"
+        case agentSessionBudgetReached = "agent.session.budget_reached"
     }
 }

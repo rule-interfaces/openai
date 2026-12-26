@@ -1,6 +1,7 @@
 public import Form
 public import Form_Macros
 public import HTTP
+import HTTP_Router
 import HTTP_Router_Form
 public import HTTP_Router_Interface
 public import HTTP_Router_JSON
@@ -61,6 +62,7 @@ extension OpenAIContracts1.Organization.Certificates.Update: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .post
+        HTTP.Segments.Except("v1/organization/certificates/activate", "v1/organization/certificates/deactivate")
         "v1/organization/certificates"
         \.certificateId
         HTTP.Body.json(OpenAIContracts1.Organization.Certificates.Request.Update.self)

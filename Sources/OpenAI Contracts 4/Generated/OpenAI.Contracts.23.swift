@@ -11,7 +11,6 @@ public import Interface
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_5
 
 extension OpenAIContracts4.Agents {
@@ -55,6 +54,7 @@ extension OpenAIContracts4.Agents.Environments.Get: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .get
+        HTTP.Segments.Except("v1/agents/environments/templates")
         "v1/agents/environments"
         \.environmentId
     }

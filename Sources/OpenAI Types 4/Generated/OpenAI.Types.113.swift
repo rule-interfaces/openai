@@ -1,83 +1,39 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_3
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct ApplyPatchToolCallOutput: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ApplyPatchToolCallOutput.TypeValue
-        public var id: String
-        public var callId: String
-        public var status: OpenAI.ApplyPatchToolCallOutput.Status
-        public var caller: OpenAI.ToolCallCaller?
-        public var output: String?
-        public var createdBy: String?
-
-        public init(id: String, callId: String, status: OpenAI.ApplyPatchToolCallOutput.Status, caller: OpenAI.ToolCallCaller? = nil, output: String? = nil, createdBy: String? = nil) {
-            self.id = id
-            self.callId = callId
-            self.status = status
-            self.caller = caller
-            self.output = output
-            self.createdBy = createdBy
-            self.type = .applyPatchCallOutput
-        }
-
-        private init(
-            type: OpenAI.ApplyPatchToolCallOutput.TypeValue,
-            id: String,
-            callId: String,
-            status: OpenAI.ApplyPatchToolCallOutput.Status,
-            caller: OpenAI.ToolCallCaller?,
-            output: String?,
-            createdBy: String?
-        ) {
-            self.type = type
-            self.id = id
-            self.callId = callId
-            self.status = status
-            self.caller = caller
-            self.output = output
-            self.createdBy = createdBy
-        }
+    public enum LiveInitialItem: Hashable, Sendable, JSON.Coded {
+        indirect case liveInitialDeveloperMessageItemParam(OpenAI.LiveInitialDeveloperMessageItemParam)
+        indirect case liveInitialUserMessageItemParam(OpenAI.LiveInitialUserMessageItemParam)
+        indirect case liveInitialAssistantMessageItemParam(OpenAI.LiveInitialAssistantMessageItemParam)
+        case other(JSON)
     }
 }
 
-extension OpenAI.ApplyPatchToolCallOutput.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.ApplyPatchToolCallOutput.Status {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "completed": .completed
-            case "failed": .failed
-            default: .other(rawValue)
+extension OpenAI.LiveInitialItem {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("message") && json["role"] == .string("developer") {
+                    return .liveInitialDeveloperMessageItemParam(try OpenAI.LiveInitialDeveloperMessageItemParam.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("message") && json["role"] == .string("user") {
+                    return .liveInitialUserMessageItemParam(try OpenAI.LiveInitialUserMessageItemParam.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("message") && json["role"] == .string("assistant") {
+                    return .liveInitialAssistantMessageItemParam(try OpenAI.LiveInitialAssistantMessageItemParam.coder.parse(json: json))
+                }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .liveInitialDeveloperMessageItemParam(let value): try OpenAI.LiveInitialDeveloperMessageItemParam.coder.json(value)
+                case .liveInitialUserMessageItemParam(let value): try OpenAI.LiveInitialUserMessageItemParam.coder.json(value)
+                case .liveInitialAssistantMessageItemParam(let value): try OpenAI.LiveInitialAssistantMessageItemParam.coder.json(value)
+                case .other(let value): value
+                }
             }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .completed: "completed"
-        case .failed: "failed"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.ApplyPatchToolCallOutput {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case applyPatchCallOutput = "apply_patch_call_output"
-    }
-}
-
-extension OpenAI.ApplyPatchToolCallOutput {
-    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case completed
-        case failed
-        case other(String)
+        )
     }
 }

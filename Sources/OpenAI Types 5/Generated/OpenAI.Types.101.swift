@@ -1,32 +1,37 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionInputParamAgentSessionInputMessage: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SessionInputParamAgentSessionInputMessage.TypeValue
-        public var input: [OpenAI.InputMessageParam]
+    public struct SessionEventAgentSessionSubagentClosed: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.SessionEventAgentSessionSubagentClosed.TypeValue
+        public var eventId: String
+        public var subagent: OpenAI.SubagentResource
+        public var obfuscation: String?
 
-        public init(input: [OpenAI.InputMessageParam]) {
-            self.input = input
-            self.type = .agentSessionInputMessage
+        public init(eventId: String, subagent: OpenAI.SubagentResource, obfuscation: String? = nil) {
+            self.eventId = eventId
+            self.subagent = subagent
+            self.obfuscation = obfuscation
+            self.type = .agentSessionSubagentClosed
         }
 
-        private init(type: OpenAI.SessionInputParamAgentSessionInputMessage.TypeValue, input: [OpenAI.InputMessageParam]) {
+        private init(type: OpenAI.SessionEventAgentSessionSubagentClosed.TypeValue, eventId: String, subagent: OpenAI.SubagentResource, obfuscation: String?) {
             self.type = type
-            self.input = input
+            self.eventId = eventId
+            self.subagent = subagent
+            self.obfuscation = obfuscation
         }
     }
 }
 
-extension OpenAI.SessionInputParamAgentSessionInputMessage.TypeValue {
+extension OpenAI.SessionEventAgentSessionSubagentClosed.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SessionInputParamAgentSessionInputMessage {
+extension OpenAI.SessionEventAgentSessionSubagentClosed {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case agentSessionInputMessage = "agent.session.input.message"
+        case agentSessionSubagentClosed = "agent.session.subagent.closed"
     }
 }

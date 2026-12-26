@@ -4,8 +4,8 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaResponseInProgressEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaResponseInProgressEvent.TypeValue
+    public struct BetaResponseCreatedEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.BetaResponseCreatedEvent.TypeValue
         public var response: OpenAI.BetaResponse
         public var sequenceNumber: Int64
         public var agent: OpenAI.BetaAgentTag?
@@ -14,10 +14,10 @@ extension OpenAI {
             self.response = response
             self.sequenceNumber = sequenceNumber
             self.agent = agent
-            self.type = .responseInProgress
+            self.type = .responseCreated
         }
 
-        private init(type: OpenAI.BetaResponseInProgressEvent.TypeValue, response: OpenAI.BetaResponse, sequenceNumber: Int64, agent: OpenAI.BetaAgentTag?) {
+        private init(type: OpenAI.BetaResponseCreatedEvent.TypeValue, response: OpenAI.BetaResponse, sequenceNumber: Int64, agent: OpenAI.BetaAgentTag?) {
             self.type = type
             self.response = response
             self.sequenceNumber = sequenceNumber
@@ -26,12 +26,12 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.BetaResponseInProgressEvent.TypeValue {
+extension OpenAI.BetaResponseCreatedEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaResponseInProgressEvent {
+extension OpenAI.BetaResponseCreatedEvent {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseInProgress = "response.in_progress"
+        case responseCreated = "response.created"
     }
 }

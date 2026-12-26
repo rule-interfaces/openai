@@ -1,111 +1,74 @@
-import Coder_Macros
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
+public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ChatSessionResource: Hashable, Sendable, JSON.Coded {
+    public struct ThreadResource: Hashable, Sendable, JSON.Coded {
         public var id: String
-        public let object: OpenAI.ChatSessionResource.Object
-        public var expiresAt: Int64
-        public var clientSecret: String
-        public var workflow: OpenAI.ChatkitWorkflow
+        public let object: OpenAI.ThreadResource.Object
+        public var createdAt: Int64
+        public var status: OpenAI.ThreadResource.Status
         public var user: String
-        public var rateLimits: OpenAI.ChatSessionRateLimits
-        @Named("max_requests_per_1_minute")
-        public var maxRequestsPer1Minute: Int64
-        public var status: OpenAI.ChatSessionResource.Status
-        public var chatkitConfiguration: OpenAI.ChatSessionChatkitConfiguration
+        public var title: String?
 
-        public init(
-            id: String,
-            expiresAt: Int64,
-            clientSecret: String,
-            workflow: OpenAI.ChatkitWorkflow,
-            user: String,
-            rateLimits: OpenAI.ChatSessionRateLimits,
-            maxRequestsPer1Minute: Int64,
-            status: OpenAI.ChatSessionResource.Status,
-            chatkitConfiguration: OpenAI.ChatSessionChatkitConfiguration
-        ) {
+        public init(id: String, createdAt: Int64, status: OpenAI.ThreadResource.Status, user: String, title: String? = nil) {
             self.id = id
-            self.expiresAt = expiresAt
-            self.clientSecret = clientSecret
-            self.workflow = workflow
-            self.user = user
-            self.rateLimits = rateLimits
-            self.maxRequestsPer1Minute = maxRequestsPer1Minute
+            self.createdAt = createdAt
             self.status = status
-            self.chatkitConfiguration = chatkitConfiguration
-            self.object = .chatkitSession
+            self.user = user
+            self.title = title
+            self.object = .chatkitThread
         }
 
-        private init(
-            id: String,
-            object: OpenAI.ChatSessionResource.Object,
-            expiresAt: Int64,
-            clientSecret: String,
-            workflow: OpenAI.ChatkitWorkflow,
-            user: String,
-            rateLimits: OpenAI.ChatSessionRateLimits,
-            maxRequestsPer1Minute: Int64,
-            status: OpenAI.ChatSessionResource.Status,
-            chatkitConfiguration: OpenAI.ChatSessionChatkitConfiguration
-        ) {
+        private init(id: String, object: OpenAI.ThreadResource.Object, createdAt: Int64, status: OpenAI.ThreadResource.Status, user: String, title: String?) {
             self.id = id
             self.object = object
-            self.expiresAt = expiresAt
-            self.clientSecret = clientSecret
-            self.workflow = workflow
-            self.user = user
-            self.rateLimits = rateLimits
-            self.maxRequestsPer1Minute = maxRequestsPer1Minute
+            self.createdAt = createdAt
             self.status = status
-            self.chatkitConfiguration = chatkitConfiguration
+            self.user = user
+            self.title = title
         }
     }
 }
 
-extension OpenAI.ChatSessionResource.Object {
+extension OpenAI.ThreadResource.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ChatSessionResource.Status {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "active": .active
-            case "expired": .expired
-            case "cancelled": .cancelled
-            default: .other(rawValue)
+extension OpenAI.ThreadResource.Status {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("active") { return .activeStatus(try OpenAI.ActiveStatus.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("locked") { return .lockedStatus(try OpenAI.LockedStatus.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("closed") { return .closedStatus(try OpenAI.ClosedStatus.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .activeStatus(let value): try OpenAI.ActiveStatus.coder.json(value)
+                case .lockedStatus(let value): try OpenAI.LockedStatus.coder.json(value)
+                case .closedStatus(let value): try OpenAI.ClosedStatus.coder.json(value)
+                case .other(let value): value
+                }
             }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .active: "active"
-        case .expired: "expired"
-        case .cancelled: "cancelled"
-        case .other(let value): value
-        }
+        )
     }
 }
 
-extension OpenAI.ChatSessionResource {
+extension OpenAI.ThreadResource {
     public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case chatkitSession = "chatkit.session"
+        case chatkitThread = "chatkit.thread"
     }
 }
 
-extension OpenAI.ChatSessionResource {
-    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case active
-        case expired
-        case cancelled
-        case other(String)
+extension OpenAI.ThreadResource {
+    public enum Status: Hashable, Sendable, JSON.Coded {
+        indirect case activeStatus(OpenAI.ActiveStatus)
+        indirect case lockedStatus(OpenAI.LockedStatus)
+        indirect case closedStatus(OpenAI.ClosedStatus)
+        case other(JSON)
     }
 }

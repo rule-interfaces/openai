@@ -117,13 +117,13 @@ extension OpenAI.MCPToolForm.RequireApproval {
     public static var fields: OpenAI.Choices<Self> {
         .init(
             read: { (node: Form.Node) throws(Form.Error) in
-                if let value = OpenAI.read(OpenAI.MCPToolForm.RequireApproval.Object.fields, node) { return .object(value) }
+                if let value = OpenAI.read(OpenAI.MCPToolForm.RequireApproval.McpToolApprovalFilter.fields, node) { return .mcpToolApprovalFilter(value) }
                 if let value = OpenAI.read(OpenAI.MCPToolForm.RequireApproval.Choice.fields, node) { return .choice(value) }
                 throw .shape(path: [], expected: "one of 2 forms")
             },
             write: { (value: Self, node: inout Form.Node) throws(Form.Error) in
                 switch value {
-                case .object(let value): try OpenAI.MCPToolForm.RequireApproval.Object.fields.serialize(value, into: &node)
+                case .mcpToolApprovalFilter(let value): try OpenAI.MCPToolForm.RequireApproval.McpToolApprovalFilter.fields.serialize(value, into: &node)
                 case .choice(let value): try OpenAI.MCPToolForm.RequireApproval.Choice.fields.serialize(value, into: &node)
                 }
             }
@@ -133,7 +133,7 @@ extension OpenAI.MCPToolForm.RequireApproval {
 
 extension OpenAI.MCPToolForm.RequireApproval {
     @Form(keys: .snake, arrays: .repeated)
-    public struct Object: Hashable, Sendable, Form.Coded {
+    public struct McpToolApprovalFilter: Hashable, Sendable, Form.Coded {
         public var always: OpenAI.MCPToolFilterForm?
         public var never: OpenAI.MCPToolFilterForm?
 
@@ -186,7 +186,7 @@ extension OpenAI.MCPToolForm {
 
 extension OpenAI.MCPToolForm {
     public indirect enum RequireApproval: Hashable, Sendable, Form.Coded {
-        case object(OpenAI.MCPToolForm.RequireApproval.Object)
+        case mcpToolApprovalFilter(OpenAI.MCPToolForm.RequireApproval.McpToolApprovalFilter)
         case choice(OpenAI.MCPToolForm.RequireApproval.Choice)
     }
 }

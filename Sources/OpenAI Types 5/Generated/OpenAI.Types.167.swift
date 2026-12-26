@@ -1,82 +1,34 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
+public import OpenAI_Types_4
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct AutomationAgentConfigResource: Hashable, Sendable, JSON.Coded {
-        public var model: String
-        public var reasoning: OpenAI.ReasoningResource
-        public var text: OpenAI.TextResource
-        public var serviceTier: OpenAI.AutomationAgentConfigResource.ServiceTier
-        public var tools: [OpenAI.AgentToolResource]
-        public var multiAgent: OpenAI.MultiAgentConfigResource
-        public var instructions: String?
-        public var compaction: OpenAI.CompactionResource?
-        public var experimental: OpenAI.ExperimentalConfigResource?
-
-        public init(
-            model: String,
-            reasoning: OpenAI.ReasoningResource,
-            text: OpenAI.TextResource,
-            serviceTier: OpenAI.AutomationAgentConfigResource.ServiceTier,
-            tools: [OpenAI.AgentToolResource],
-            multiAgent: OpenAI.MultiAgentConfigResource,
-            instructions: String? = nil,
-            compaction: OpenAI.CompactionResource? = nil,
-            experimental: OpenAI.ExperimentalConfigResource? = nil
-        ) {
-            self.model = model
-            self.reasoning = reasoning
-            self.text = text
-            self.serviceTier = serviceTier
-            self.tools = tools
-            self.multiAgent = multiAgent
-            self.instructions = instructions
-            self.compaction = compaction
-            self.experimental = experimental
-        }
+    public enum InputAudioParam: Hashable, Sendable, JSON.Coded {
+        indirect case inputAudioUrlParam(OpenAI.InputAudioUrlParam)
+        indirect case inputAudioFileParam(OpenAI.InputAudioFileParam)
+        case other(JSON)
     }
 }
 
-extension OpenAI.AutomationAgentConfigResource.ServiceTier {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "auto": .auto
-            case "default": .`default`
-            case "flex": .flex
-            case "priority": .priority
-            case "fast": .fast
-            case "ultrafast": .ultrafast
-            default: .other(rawValue)
+extension OpenAI.InputAudioParam {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("input_audio") {
+                    do throws(JSON.Error) {
+                        return .inputAudioUrlParam(try OpenAI.InputAudioUrlParam.coder.parse(json: json))
+                    } catch {}
+                }
+                if json.isObject && json["type"] == .string("input_audio") { return .inputAudioFileParam(try OpenAI.InputAudioFileParam.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .inputAudioUrlParam(let value): try OpenAI.InputAudioUrlParam.coder.json(value)
+                case .inputAudioFileParam(let value): try OpenAI.InputAudioFileParam.coder.json(value)
+                case .other(let value): value
+                }
             }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .auto: "auto"
-        case .`default`: "default"
-        case .flex: "flex"
-        case .priority: "priority"
-        case .fast: "fast"
-        case .ultrafast: "ultrafast"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.AutomationAgentConfigResource {
-    public enum ServiceTier: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case auto
-        case `default`
-        case flex
-        case priority
-        case fast
-        case ultrafast
-        case other(String)
+        )
     }
 }

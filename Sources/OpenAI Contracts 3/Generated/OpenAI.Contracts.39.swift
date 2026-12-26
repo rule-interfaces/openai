@@ -25,7 +25,7 @@ extension OpenAIContracts3.Threads {
             var steps: OpenAIContracts3.Threads.Runs.Steps { get }
             func createStream(_ request: OpenAIContracts3.Threads.Runs.Request.CreateRequest) async throws(OpenAI.Failure) -> HTTP.Stream<OpenAI.AssistantStreamEvent, OpenAI.Failure>
             func create(_ request: OpenAIContracts3.Threads.Runs.Request.CreateRequest) async throws(OpenAI.Failure) -> OpenAI.RunObject
-            func get(threadId: String, _ query: OpenAIContracts3.Threads.Runs.Request.GetThreadIdQueryQuery) async throws(OpenAI.Failure) -> OpenAI.ListRunsResponse
+            func get(threadId: String, _ query: OpenAIContracts3.Threads.Runs.Request.GetThreadIdQuery) async throws(OpenAI.Failure) -> OpenAI.ListRunsResponse
             func createStream(
                 threadId: String,
                 _ query: OpenAIContracts3.Threads.Runs.Request.CreateThreadIdQuery,
@@ -81,7 +81,7 @@ extension OpenAIContracts3.Threads.Runs.GetThreadIdQuery: HTTP.Operation {
         "v1/threads"
         \.threadId
         "runs"
-        HTTP.Query.form(OpenAIContracts3.Threads.Runs.Request.GetThreadIdQueryQuery.self)
+        HTTP.Query.form(OpenAIContracts3.Threads.Runs.Request.GetThreadIdQuery.self)
     }
 }
 
@@ -241,13 +241,13 @@ extension OpenAIContracts3.Threads.Runs.Request {
 
 extension OpenAIContracts3.Threads.Runs.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct GetThreadIdQueryQuery: Hashable, Sendable, Form.Coded {
+    public struct GetThreadIdQuery: Hashable, Sendable, Form.Coded {
         public var limit: Int64?
-        public var order: OpenAIContracts3.Threads.Runs.Request.GetThreadIdQueryQuery.Order?
+        public var order: OpenAIContracts3.Threads.Runs.Request.GetThreadIdQuery.Order?
         public var after: String?
         public var before: String?
 
-        public init(limit: Int64? = nil, order: OpenAIContracts3.Threads.Runs.Request.GetThreadIdQueryQuery.Order? = nil, after: String? = nil, before: String? = nil) {
+        public init(limit: Int64? = nil, order: OpenAIContracts3.Threads.Runs.Request.GetThreadIdQuery.Order? = nil, after: String? = nil, before: String? = nil) {
             self.limit = limit
             self.order = order
             self.after = after
@@ -726,11 +726,11 @@ extension OpenAIContracts3.Threads.Runs.Request.CreateRequest {
     }
 }
 
-extension OpenAIContracts3.Threads.Runs.Request.GetThreadIdQueryQuery.Order {
+extension OpenAIContracts3.Threads.Runs.Request.GetThreadIdQuery.Order {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.Threads.Runs.Request.GetThreadIdQueryQuery {
+extension OpenAIContracts3.Threads.Runs.Request.GetThreadIdQuery {
     public enum Order: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case asc
         case desc

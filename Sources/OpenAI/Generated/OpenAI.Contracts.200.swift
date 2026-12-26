@@ -1,7 +1,6 @@
 public import Byte
 import OpenAI_Contracts_4
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAI.Path.Agents.Session.Artifact {
     public struct Content: Sendable {

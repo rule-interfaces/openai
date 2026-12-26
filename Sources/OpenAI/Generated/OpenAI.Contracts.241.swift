@@ -1,6 +1,5 @@
 public import OpenAI_Contracts_3
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_4
 public import OpenAI_Types_5
 
@@ -18,14 +17,14 @@ extension OpenAI.Path.Thread {
 extension OpenAI.Path.Thread.Messages {
     public func get(
         limit: Int64? = nil,
-        order: OpenAIContracts3.Threads.Messages.Request.GetThreadIdQueryQuery.Order? = nil,
+        order: OpenAIContracts3.Threads.Messages.Request.GetThreadIdQuery.Order? = nil,
         after: String? = nil,
         before: String? = nil,
         runId: String? = nil
     ) async throws(OpenAI.Failure) -> OpenAI.ListMessagesResponse {
         try await self.contract.threads.messages.get(
             threadId: self.threadId,
-            OpenAIContracts3.Threads.Messages.Request.GetThreadIdQueryQuery(limit: limit, order: order, after: after, before: before, runId: runId)
+            OpenAIContracts3.Threads.Messages.Request.GetThreadIdQuery(limit: limit, order: order, after: after, before: before, runId: runId)
         )
     }
 

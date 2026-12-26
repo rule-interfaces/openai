@@ -1,1 +1,1 @@
-@frozen public enum OpenAI {}
+public enum OpenAI {}

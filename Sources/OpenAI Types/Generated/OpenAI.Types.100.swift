@@ -1,35 +1,34 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_5
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct LiveDecisionsDelegationParam: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.LiveDecisionsDelegationParam.TypeValue
-        public var decisions: OpenAI.LiveDecisionsSettingsInputParam
+    public struct LiveResponsesDelegationParam: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.LiveResponsesDelegationParam.TypeValue
+        public var responses: OpenAI.LiveResponsesDelegationSettingsInputParam
         public var acknowledgementDelayMs: Int64?
 
-        public init(decisions: OpenAI.LiveDecisionsSettingsInputParam, acknowledgementDelayMs: Int64? = nil) {
-            self.decisions = decisions
+        public init(responses: OpenAI.LiveResponsesDelegationSettingsInputParam, acknowledgementDelayMs: Int64? = nil) {
+            self.responses = responses
             self.acknowledgementDelayMs = acknowledgementDelayMs
-            self.type = .decisions
+            self.type = .responses
         }
 
-        private init(type: OpenAI.LiveDecisionsDelegationParam.TypeValue, decisions: OpenAI.LiveDecisionsSettingsInputParam, acknowledgementDelayMs: Int64?) {
+        private init(type: OpenAI.LiveResponsesDelegationParam.TypeValue, responses: OpenAI.LiveResponsesDelegationSettingsInputParam, acknowledgementDelayMs: Int64?) {
             self.type = type
-            self.decisions = decisions
+            self.responses = responses
             self.acknowledgementDelayMs = acknowledgementDelayMs
         }
     }
 }
 
-extension OpenAI.LiveDecisionsDelegationParam.TypeValue {
+extension OpenAI.LiveResponsesDelegationParam.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.LiveDecisionsDelegationParam {
+extension OpenAI.LiveResponsesDelegationParam {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case decisions
+        case responses
     }
 }

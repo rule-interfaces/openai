@@ -1,41 +1,23 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
+public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct VaultListResource: Hashable, Sendable, JSON.Coded {
-        public let object: OpenAI.VaultListResource.Object
-        public var data: [OpenAI.VaultResource]
-        public var hasMore: Bool
-        public var firstId: String?
-        public var lastId: String?
+    public struct ErrorDetail: Hashable, Sendable, JSON.Coded {
+        public var message: String
+        public var type: String
+        public var code: String?
+        public var param: String?
+        public var misalignment: OpenAI.MisalignmentErrorDetailsResource?
 
-        public init(data: [OpenAI.VaultResource], hasMore: Bool, firstId: String? = nil, lastId: String? = nil) {
-            self.data = data
-            self.hasMore = hasMore
-            self.firstId = firstId
-            self.lastId = lastId
-            self.object = .list
+        public init(message: String, type: String, code: String? = nil, param: String? = nil, misalignment: OpenAI.MisalignmentErrorDetailsResource? = nil) {
+            self.message = message
+            self.type = type
+            self.code = code
+            self.param = param
+            self.misalignment = misalignment
         }
-
-        private init(object: OpenAI.VaultListResource.Object, data: [OpenAI.VaultResource], hasMore: Bool, firstId: String?, lastId: String?) {
-            self.object = object
-            self.data = data
-            self.hasMore = hasMore
-            self.firstId = firstId
-            self.lastId = lastId
-        }
-    }
-}
-
-extension OpenAI.VaultListResource.Object {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.VaultListResource {
-    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case list
     }
 }

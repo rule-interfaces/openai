@@ -246,31 +246,31 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.In
     }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.Object.TypeValue {
+extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ServerVad.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.Object {
+extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ServerVad {
     public enum TypeValue: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case serverVad = "server_vad"
     }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue.TypeValue {
+extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue.Eagerness {
+extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad.Eagerness {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue {
+extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad {
     public enum TypeValue: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case semanticVad = "semantic_vad"
     }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue {
+extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad {
     public enum Eagerness: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case low
         case medium
@@ -283,14 +283,14 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.In
     public static var fields: OpenAI.Choices<Self> {
         .init(
             read: { (node: Form.Node) throws(Form.Error) in
-                if let value = OpenAI.read(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.Object.fields, node) { return .object(value) }
-                if let value = OpenAI.read(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue.fields, node) { return .objectValue(value) }
+                if let value = OpenAI.read(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ServerVad.fields, node) { return .serverVad(value) }
+                if let value = OpenAI.read(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad.fields, node) { return .semanticVad(value) }
                 throw .shape(path: [], expected: "one of 2 forms")
             },
             write: { (value: Self, node: inout Form.Node) throws(Form.Error) in
                 switch value {
-                case .object(let value): try OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.Object.fields.serialize(value, into: &node)
-                case .objectValue(let value): try OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue.fields.serialize(value, into: &node)
+                case .serverVad(let value): try OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ServerVad.fields.serialize(value, into: &node)
+                case .semanticVad(let value): try OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad.fields.serialize(value, into: &node)
                 }
             }
         )
@@ -299,8 +299,8 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.In
 
 extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection {
     @Form(keys: .snake, arrays: .repeated)
-    public struct Object: Hashable, Sendable, Form.Coded {
-        public let type: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.Object.TypeValue
+    public struct ServerVad: Hashable, Sendable, Form.Coded {
+        public let type: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ServerVad.TypeValue
         public var threshold: Double?
         public var prefixPaddingMs: Int64?
         public var silenceDurationMs: Int64?
@@ -326,7 +326,7 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.In
         }
 
         private init(
-            type: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.Object.TypeValue,
+            type: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ServerVad.TypeValue,
             threshold: Double?,
             prefixPaddingMs: Int64?,
             silenceDurationMs: Int64?,
@@ -347,14 +347,14 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.In
 
 extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection {
     @Form(keys: .snake, arrays: .repeated)
-    public struct ObjectValue: Hashable, Sendable, Form.Coded {
-        public let type: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue.TypeValue
-        public var eagerness: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue.Eagerness?
+    public struct SemanticVad: Hashable, Sendable, Form.Coded {
+        public let type: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad.TypeValue
+        public var eagerness: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad.Eagerness?
         public var createResponse: Bool?
         public var interruptResponse: Bool?
 
         public init(
-            eagerness: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue.Eagerness? = nil,
+            eagerness: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad.Eagerness? = nil,
             createResponse: Bool? = nil,
             interruptResponse: Bool? = nil
         ) {
@@ -365,8 +365,8 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.In
         }
 
         private init(
-            type: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue.TypeValue,
-            eagerness: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue.Eagerness?,
+            type: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad.TypeValue,
+            eagerness: OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad.Eagerness?,
             createResponse: Bool?,
             interruptResponse: Bool?
         ) {
@@ -393,8 +393,8 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.In
 
 extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input {
     public indirect enum TurnDetection: Hashable, Sendable, Form.Coded {
-        case object(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.Object)
-        case objectValue(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ObjectValue)
+        case serverVad(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.ServerVad)
+        case semanticVad(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Audio.Input.TurnDetection.SemanticVad)
     }
 }
 
@@ -440,13 +440,13 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Tracing 
         .init(
             read: { (node: Form.Node) throws(Form.Error) in
                 if let value = OpenAI.read(String.fields, node) { return .auto(value) }
-                if let value = OpenAI.read(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Tracing.Object.fields, node) { return .object(value) }
+                if let value = OpenAI.read(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Tracing.TracingConfiguration.fields, node) { return .tracingConfiguration(value) }
                 throw .shape(path: [], expected: "one of 2 forms")
             },
             write: { (value: Self, node: inout Form.Node) throws(Form.Error) in
                 switch value {
                 case .auto(let value): try String.fields.serialize(value, into: &node)
-                case .object(let value): try OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Tracing.Object.fields.serialize(value, into: &node)
+                case .tracingConfiguration(let value): try OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Tracing.TracingConfiguration.fields.serialize(value, into: &node)
                 }
             }
         )
@@ -455,7 +455,7 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Tracing 
 
 extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Tracing {
     @Form(keys: .snake, arrays: .repeated)
-    public struct Object: Hashable, Sendable, Form.Coded {
+    public struct TracingConfiguration: Hashable, Sendable, Form.Coded {
         public var workflowName: String?
         public var groupId: String?
         public var metadata: [String: String]?
@@ -524,12 +524,14 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.MaxOutpu
             read: { (node: Form.Node) throws(Form.Error) in
                 if let value = OpenAI.read(Int64.fields, node) { return .integer(value) }
                 if let value = OpenAI.read(String.fields, node) { return .inf(value) }
+                if case .value(let text) = node { return .other(text) }
                 throw .shape(path: [], expected: "one of 2 forms")
             },
             write: { (value: Self, node: inout Form.Node) throws(Form.Error) in
                 switch value {
                 case .integer(let value): try Int64.fields.serialize(value, into: &node)
                 case .inf(let value): try String.fields.serialize(value, into: &node)
+                case .other(let value): node = .value(value)
                 }
             }
         )
@@ -599,7 +601,7 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session {
 extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session {
     public indirect enum Tracing: Hashable, Sendable, Form.Coded {
         case auto(String)
-        case object(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Tracing.Object)
+        case tracingConfiguration(OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session.Tracing.TracingConfiguration)
     }
 }
 
@@ -622,6 +624,7 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create.Values.Session {
     public indirect enum MaxOutputTokens: Hashable, Sendable, Form.Coded {
         case integer(Int64)
         case inf(String)
+        case other(String)
     }
 }
 
@@ -731,8 +734,7 @@ extension OpenAIContracts3.Realtime.Calls.Request.Create {
     public var values: Values { .init(sdp: sdp, session: session) }
 
     public var files: [String: [HTTP.Body.Multipart.File]] {
-        let parts: [String: [HTTP.Body.Multipart.File]] = [:]
-        return parts
+        [:]
     }
 }
 
@@ -952,21 +954,21 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.NoiseReduct
     }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.Object.TypeValue {
+extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ServerVad.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.Object {
+extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ServerVad {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case serverVad = "server_vad"
     }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue.TypeValue {
+extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue.Eagerness {
+extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad.Eagerness {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -991,13 +993,13 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetecti
     }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue {
+extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case semanticVad = "semantic_vad"
     }
 }
 
-extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue {
+extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad {
     public enum Eagerness: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case low
         case medium
@@ -1012,17 +1014,17 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetecti
         .init(
             read: { (json: JSON) throws(JSON.Error) in
                 if json.isObject && json["type"] == .string("server_vad") {
-                    return .object(try OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.Object.coder.parse(json: json))
+                    return .serverVad(try OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ServerVad.coder.parse(json: json))
                 }
                 if json.isObject && json["type"] == .string("semantic_vad") {
-                    return .objectValue(try OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue.coder.parse(json: json))
+                    return .semanticVad(try OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad.coder.parse(json: json))
                 }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .object(let value): try OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.Object.coder.json(value)
-                case .objectValue(let value): try OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue.coder.json(value)
+                case .serverVad(let value): try OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ServerVad.coder.json(value)
+                case .semanticVad(let value): try OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -1032,8 +1034,8 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetecti
 
 extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.Object.TypeValue
+    public struct ServerVad: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ServerVad.TypeValue
         public var threshold: Double?
         public var prefixPaddingMs: Int64?
         public var silenceDurationMs: Int64?
@@ -1059,7 +1061,7 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetecti
         }
 
         private init(
-            type: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.Object.TypeValue,
+            type: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ServerVad.TypeValue,
             threshold: Double?,
             prefixPaddingMs: Int64?,
             silenceDurationMs: Int64?,
@@ -1080,13 +1082,13 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetecti
 
 extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ObjectValue: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue.TypeValue
-        public var eagerness: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue.Eagerness?
+    public struct SemanticVad: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad.TypeValue
+        public var eagerness: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad.Eagerness?
         public var createResponse: Bool?
         public var interruptResponse: Bool?
 
-        public init(eagerness: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue.Eagerness? = nil, createResponse: Bool? = nil, interruptResponse: Bool? = nil) {
+        public init(eagerness: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad.Eagerness? = nil, createResponse: Bool? = nil, interruptResponse: Bool? = nil) {
             self.eagerness = eagerness
             self.createResponse = createResponse
             self.interruptResponse = interruptResponse
@@ -1094,8 +1096,8 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetecti
         }
 
         private init(
-            type: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue.TypeValue,
-            eagerness: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue.Eagerness?,
+            type: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad.TypeValue,
+            eagerness: OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad.Eagerness?,
             createResponse: Bool?,
             interruptResponse: Bool?
         ) {
@@ -1122,8 +1124,8 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input {
 
 extension OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input {
     public enum TurnDetection: Hashable, Sendable, JSON.Coded {
-        indirect case object(OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.Object)
-        indirect case objectValue(OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ObjectValue)
+        indirect case serverVad(OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.ServerVad)
+        indirect case semanticVad(OpenAIContracts3.Realtime.Calls.Request.Accept.Audio.Input.TurnDetection.SemanticVad)
         case other(JSON)
     }
 }
@@ -1170,13 +1172,13 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept.Tracing {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
                 if json.isString && [.string("auto")].contains(json) { return .auto(try String.coder.parse(json: json)) }
-                if json.isObject { return .object(try OpenAIContracts3.Realtime.Calls.Request.Accept.Tracing.Object.coder.parse(json: json)) }
+                if json.isObject { return .tracingConfiguration(try OpenAIContracts3.Realtime.Calls.Request.Accept.Tracing.TracingConfiguration.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
                 case .auto(let value): try String.coder.json(value)
-                case .object(let value): try OpenAIContracts3.Realtime.Calls.Request.Accept.Tracing.Object.coder.json(value)
+                case .tracingConfiguration(let value): try OpenAIContracts3.Realtime.Calls.Request.Accept.Tracing.TracingConfiguration.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -1186,7 +1188,7 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept.Tracing {
 
 extension OpenAIContracts3.Realtime.Calls.Request.Accept.Tracing {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
+    public struct TracingConfiguration: Hashable, Sendable, JSON.Coded {
         public var workflowName: String?
         public var groupId: String?
         public var metadata: JSON?
@@ -1363,7 +1365,7 @@ extension OpenAIContracts3.Realtime.Calls.Request.Accept {
 extension OpenAIContracts3.Realtime.Calls.Request.Accept {
     public enum Tracing: Hashable, Sendable, JSON.Coded {
         indirect case auto(String)
-        indirect case object(OpenAIContracts3.Realtime.Calls.Request.Accept.Tracing.Object)
+        indirect case tracingConfiguration(OpenAIContracts3.Realtime.Calls.Request.Accept.Tracing.TracingConfiguration)
         case other(JSON)
     }
 }

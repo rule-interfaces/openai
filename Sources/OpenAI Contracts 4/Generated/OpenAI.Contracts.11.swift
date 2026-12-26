@@ -5,7 +5,6 @@ import IETF_RFC_9110
 public import Interface
 public import JSON
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAIContracts4.Skills.Versions {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])

@@ -5,44 +5,50 @@ public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct RunStepDetailsToolCallsFileSearchObject: Hashable, Sendable, JSON.Coded {
+    public struct TaskGroupItem: Hashable, Sendable, JSON.Coded {
         public var id: String
-        public let type: OpenAI.RunStepDetailsToolCallsFileSearchObject.TypeValue
-        public var fileSearch: OpenAI.RunStepDetailsToolCallsFileSearchObject.FileSearch
+        public let object: OpenAI.TaskGroupItem.Object
+        public var createdAt: Int64
+        public var threadId: String
+        public let type: OpenAI.TaskGroupItem.TypeValue
+        public var tasks: [OpenAI.TaskGroupTask]
 
-        public init(id: String, fileSearch: OpenAI.RunStepDetailsToolCallsFileSearchObject.FileSearch) {
+        public init(id: String, createdAt: Int64, threadId: String, tasks: [OpenAI.TaskGroupTask]) {
             self.id = id
-            self.fileSearch = fileSearch
-            self.type = .fileSearch
+            self.createdAt = createdAt
+            self.threadId = threadId
+            self.tasks = tasks
+            self.object = .chatkitThreadItem
+            self.type = .chatkitTaskGroup
         }
 
-        private init(id: String, type: OpenAI.RunStepDetailsToolCallsFileSearchObject.TypeValue, fileSearch: OpenAI.RunStepDetailsToolCallsFileSearchObject.FileSearch) {
+        private init(id: String, object: OpenAI.TaskGroupItem.Object, createdAt: Int64, threadId: String, type: OpenAI.TaskGroupItem.TypeValue, tasks: [OpenAI.TaskGroupTask]) {
             self.id = id
+            self.object = object
+            self.createdAt = createdAt
+            self.threadId = threadId
             self.type = type
-            self.fileSearch = fileSearch
+            self.tasks = tasks
         }
     }
 }
 
-extension OpenAI.RunStepDetailsToolCallsFileSearchObject.TypeValue {
+extension OpenAI.TaskGroupItem.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.RunStepDetailsToolCallsFileSearchObject {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case fileSearch = "file_search"
+extension OpenAI.TaskGroupItem.TypeValue {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.TaskGroupItem {
+    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case chatkitThreadItem = "chatkit.thread_item"
     }
 }
 
-extension OpenAI.RunStepDetailsToolCallsFileSearchObject {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct FileSearch: Hashable, Sendable, JSON.Coded {
-        public var rankingOptions: OpenAI.RunStepDetailsToolCallsFileSearchRankingOptionsObject?
-        public var results: [OpenAI.RunStepDetailsToolCallsFileSearchResultObject]?
-
-        public init(rankingOptions: OpenAI.RunStepDetailsToolCallsFileSearchRankingOptionsObject? = nil, results: [OpenAI.RunStepDetailsToolCallsFileSearchResultObject]? = nil) {
-            self.rankingOptions = rankingOptions
-            self.results = results
-        }
+extension OpenAI.TaskGroupItem {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case chatkitTaskGroup = "chatkit.task_group"
     }
 }

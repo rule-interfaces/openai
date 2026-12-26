@@ -1,64 +1,76 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
 public import OpenAI_Types_3
 public import OpenAI_Types_4
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct LiveHostedShellToolInputParam: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.LiveHostedShellToolInputParam.TypeValue
-        public var environment: OpenAI.LiveHostedShellToolInputParam.Environment?
-
-        public init(environment: OpenAI.LiveHostedShellToolInputParam.Environment? = nil) {
-            self.environment = environment
-            self.type = .shell
-        }
-
-        private init(type: OpenAI.LiveHostedShellToolInputParam.TypeValue, environment: OpenAI.LiveHostedShellToolInputParam.Environment?) {
-            self.type = type
-            self.environment = environment
-        }
+    public enum BetaToolSearchOutputTool: Hashable, Sendable, JSON.Coded {
+        indirect case betaFunctionTool(OpenAI.BetaFunctionTool)
+        indirect case betaFileSearchTool(OpenAI.BetaFileSearchTool)
+        indirect case betaComputerTool(OpenAI.BetaComputerTool)
+        indirect case betaComputerUsePreviewTool(OpenAI.BetaComputerUsePreviewTool)
+        indirect case betaWebSearchTool(OpenAI.BetaWebSearchTool)
+        indirect case betaMcpTool(OpenAI.BetaMCPTool)
+        indirect case betaCodeInterpreterTool(OpenAI.BetaCodeInterpreterTool)
+        indirect case betaProgrammaticToolCallingParam(OpenAI.BetaProgrammaticToolCallingParam)
+        indirect case betaImageGenTool(OpenAI.BetaImageGenTool)
+        indirect case betaFunctionShellToolParam(OpenAI.BetaFunctionShellToolParam)
+        indirect case betaCustomToolParam(OpenAI.BetaCustomToolParam)
+        indirect case betaToolSearchOutputNamespaceToolParam(OpenAI.BetaToolSearchOutputNamespaceToolParam)
+        indirect case betaToolSearchToolParam(OpenAI.BetaToolSearchToolParam)
+        indirect case betaWebSearchPreviewTool(OpenAI.BetaWebSearchPreviewTool)
+        indirect case betaApplyPatchToolParam(OpenAI.BetaApplyPatchToolParam)
+        case other(JSON)
     }
 }
 
-extension OpenAI.LiveHostedShellToolInputParam.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.LiveHostedShellToolInputParam.Environment {
+extension OpenAI.BetaToolSearchOutputTool {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("container_reference") { return .liveContainerReferenceParam(try OpenAI.LiveContainerReferenceParam.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("container_auto") { return .liveHostedShellContainerAutoParam(try OpenAI.LiveHostedShellContainerAutoParam.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("local") { return .liveLocalEnvironmentParam(try OpenAI.LiveLocalEnvironmentParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("computer_use_preview") { return .betaComputerUsePreviewTool(try OpenAI.BetaComputerUsePreviewTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("namespace") { return .betaToolSearchOutputNamespaceToolParam(try OpenAI.BetaToolSearchOutputNamespaceToolParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("function") { return .betaFunctionTool(try OpenAI.BetaFunctionTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("file_search") { return .betaFileSearchTool(try OpenAI.BetaFileSearchTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("mcp") { return .betaMcpTool(try OpenAI.BetaMCPTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("code_interpreter") { return .betaCodeInterpreterTool(try OpenAI.BetaCodeInterpreterTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("custom") { return .betaCustomToolParam(try OpenAI.BetaCustomToolParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("computer") { return .betaComputerTool(try OpenAI.BetaComputerTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("programmatic_tool_calling") {
+                    return .betaProgrammaticToolCallingParam(try OpenAI.BetaProgrammaticToolCallingParam.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("image_generation") { return .betaImageGenTool(try OpenAI.BetaImageGenTool.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("shell") { return .betaFunctionShellToolParam(try OpenAI.BetaFunctionShellToolParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("tool_search") { return .betaToolSearchToolParam(try OpenAI.BetaToolSearchToolParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("apply_patch") { return .betaApplyPatchToolParam(try OpenAI.BetaApplyPatchToolParam.coder.parse(json: json)) }
+                if json.isObject && OpenAI.has(json, ["type"]) {
+                    do throws(JSON.Error) {
+                        return .betaWebSearchTool(try OpenAI.BetaWebSearchTool.coder.parse(json: json))
+                    } catch {}
+                }
+                if json.isObject && OpenAI.has(json, ["type"]) { return .betaWebSearchPreviewTool(try OpenAI.BetaWebSearchPreviewTool.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .liveHostedShellContainerAutoParam(let value): try OpenAI.LiveHostedShellContainerAutoParam.coder.json(value)
-                case .liveContainerReferenceParam(let value): try OpenAI.LiveContainerReferenceParam.coder.json(value)
-                case .liveLocalEnvironmentParam(let value): try OpenAI.LiveLocalEnvironmentParam.coder.json(value)
+                case .betaFunctionTool(let value): try OpenAI.BetaFunctionTool.coder.json(value)
+                case .betaFileSearchTool(let value): try OpenAI.BetaFileSearchTool.coder.json(value)
+                case .betaComputerTool(let value): try OpenAI.BetaComputerTool.coder.json(value)
+                case .betaComputerUsePreviewTool(let value): try OpenAI.BetaComputerUsePreviewTool.coder.json(value)
+                case .betaWebSearchTool(let value): try OpenAI.BetaWebSearchTool.coder.json(value)
+                case .betaMcpTool(let value): try OpenAI.BetaMCPTool.coder.json(value)
+                case .betaCodeInterpreterTool(let value): try OpenAI.BetaCodeInterpreterTool.coder.json(value)
+                case .betaProgrammaticToolCallingParam(let value): try OpenAI.BetaProgrammaticToolCallingParam.coder.json(value)
+                case .betaImageGenTool(let value): try OpenAI.BetaImageGenTool.coder.json(value)
+                case .betaFunctionShellToolParam(let value): try OpenAI.BetaFunctionShellToolParam.coder.json(value)
+                case .betaCustomToolParam(let value): try OpenAI.BetaCustomToolParam.coder.json(value)
+                case .betaToolSearchOutputNamespaceToolParam(let value): try OpenAI.BetaToolSearchOutputNamespaceToolParam.coder.json(value)
+                case .betaToolSearchToolParam(let value): try OpenAI.BetaToolSearchToolParam.coder.json(value)
+                case .betaWebSearchPreviewTool(let value): try OpenAI.BetaWebSearchPreviewTool.coder.json(value)
+                case .betaApplyPatchToolParam(let value): try OpenAI.BetaApplyPatchToolParam.coder.json(value)
                 case .other(let value): value
                 }
             }
         )
-    }
-}
-
-extension OpenAI.LiveHostedShellToolInputParam {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case shell
-    }
-}
-
-extension OpenAI.LiveHostedShellToolInputParam {
-    public enum Environment: Hashable, Sendable, JSON.Coded {
-        indirect case liveHostedShellContainerAutoParam(OpenAI.LiveHostedShellContainerAutoParam)
-        indirect case liveContainerReferenceParam(OpenAI.LiveContainerReferenceParam)
-        indirect case liveLocalEnvironmentParam(OpenAI.LiveLocalEnvironmentParam)
-        case other(JSON)
     }
 }

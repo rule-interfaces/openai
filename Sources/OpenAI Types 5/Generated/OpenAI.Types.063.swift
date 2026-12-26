@@ -5,57 +5,57 @@ public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct FunctionShellCallOutputItemParam: Hashable, Sendable, JSON.Coded {
+    public struct ComputerToolCall: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ComputerToolCall.TypeValue
+        public var id: String
         public var callId: String
-        public let type: OpenAI.FunctionShellCallOutputItemParam.TypeValue
-        public var output: [OpenAI.FunctionShellCallOutputContentParam]
-        public var id: String?
-        public var caller: OpenAI.ToolCallCallerParam?
-        public var status: OpenAI.FunctionShellCallOutputItemParam.Status?
-        public var maxOutputLength: Int64?
+        public var pendingSafetyChecks: [OpenAI.ComputerCallSafetyCheckParam]
+        public var status: OpenAI.ComputerToolCall.Status
+        public var action: OpenAI.ComputerAction?
+        public var actions: [OpenAI.ComputerAction]?
 
         public init(
+            id: String,
             callId: String,
-            output: [OpenAI.FunctionShellCallOutputContentParam],
-            id: String? = nil,
-            caller: OpenAI.ToolCallCallerParam? = nil,
-            status: OpenAI.FunctionShellCallOutputItemParam.Status? = nil,
-            maxOutputLength: Int64? = nil
+            pendingSafetyChecks: [OpenAI.ComputerCallSafetyCheckParam],
+            status: OpenAI.ComputerToolCall.Status,
+            action: OpenAI.ComputerAction? = nil,
+            actions: [OpenAI.ComputerAction]? = nil
         ) {
-            self.callId = callId
-            self.output = output
             self.id = id
-            self.caller = caller
+            self.callId = callId
+            self.pendingSafetyChecks = pendingSafetyChecks
             self.status = status
-            self.maxOutputLength = maxOutputLength
-            self.type = .shellCallOutput
+            self.action = action
+            self.actions = actions
+            self.type = .computerCall
         }
 
         private init(
+            type: OpenAI.ComputerToolCall.TypeValue,
+            id: String,
             callId: String,
-            type: OpenAI.FunctionShellCallOutputItemParam.TypeValue,
-            output: [OpenAI.FunctionShellCallOutputContentParam],
-            id: String?,
-            caller: OpenAI.ToolCallCallerParam?,
-            status: OpenAI.FunctionShellCallOutputItemParam.Status?,
-            maxOutputLength: Int64?
+            pendingSafetyChecks: [OpenAI.ComputerCallSafetyCheckParam],
+            status: OpenAI.ComputerToolCall.Status,
+            action: OpenAI.ComputerAction?,
+            actions: [OpenAI.ComputerAction]?
         ) {
-            self.callId = callId
             self.type = type
-            self.output = output
             self.id = id
-            self.caller = caller
+            self.callId = callId
+            self.pendingSafetyChecks = pendingSafetyChecks
             self.status = status
-            self.maxOutputLength = maxOutputLength
+            self.action = action
+            self.actions = actions
         }
     }
 }
 
-extension OpenAI.FunctionShellCallOutputItemParam.TypeValue {
+extension OpenAI.ComputerToolCall.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.FunctionShellCallOutputItemParam.Status {
+extension OpenAI.ComputerToolCall.Status {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -78,13 +78,13 @@ extension OpenAI.FunctionShellCallOutputItemParam.Status {
     }
 }
 
-extension OpenAI.FunctionShellCallOutputItemParam {
+extension OpenAI.ComputerToolCall {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case shellCallOutput = "shell_call_output"
+        case computerCall = "computer_call"
     }
 }
 
-extension OpenAI.FunctionShellCallOutputItemParam {
+extension OpenAI.ComputerToolCall {
     public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case inProgress
         case completed

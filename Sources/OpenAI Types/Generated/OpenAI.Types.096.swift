@@ -3,41 +3,45 @@ public import JSON_Macros
 public import OpenAI_Types_1
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct EvalGraderLabelModel: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.EvalGraderLabelModel.TypeValue
-        public var name: String
-        public var model: String
-        public var input: [OpenAI.EvalItem]
-        public var labels: [String]
-        public var passingLabels: [String]
-
-        public init(name: String, model: String, input: [OpenAI.EvalItem], labels: [String], passingLabels: [String]) {
-            self.name = name
-            self.model = model
-            self.input = input
-            self.labels = labels
-            self.passingLabels = passingLabels
-            self.type = .labelModel
-        }
-
-        private init(type: OpenAI.EvalGraderLabelModel.TypeValue, name: String, model: String, input: [OpenAI.EvalItem], labels: [String], passingLabels: [String]) {
-            self.type = type
-            self.name = name
-            self.model = model
-            self.input = input
-            self.labels = labels
-            self.passingLabels = passingLabels
-        }
+    public enum CreateEvalItem: Hashable, Sendable, JSON.Coded {
+        indirect case simpleInputMessage(OpenAI.CreateEvalItem.SimpleInputMessage)
+        indirect case evalItem(OpenAI.EvalItem)
+        case other(JSON)
     }
 }
 
-extension OpenAI.EvalGraderLabelModel.TypeValue {
-    public var description: String { rawValue }
+extension OpenAI.CreateEvalItem {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && OpenAI.has(json, ["role", "content"]) {
+                    do throws(JSON.Error) {
+                        return .simpleInputMessage(try OpenAI.CreateEvalItem.SimpleInputMessage.coder.parse(json: json))
+                    } catch {}
+                }
+                if json.isObject && OpenAI.has(json, ["role", "content"]) { return .evalItem(try OpenAI.EvalItem.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .simpleInputMessage(let value): try OpenAI.CreateEvalItem.SimpleInputMessage.coder.json(value)
+                case .evalItem(let value): try OpenAI.EvalItem.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
+    }
 }
 
-extension OpenAI.EvalGraderLabelModel {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case labelModel = "label_model"
+extension OpenAI.CreateEvalItem {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct SimpleInputMessage: Hashable, Sendable, JSON.Coded {
+        public var role: String
+        public var content: String
+
+        public init(role: String, content: String) {
+            self.role = role
+            self.content = content
+        }
     }
 }

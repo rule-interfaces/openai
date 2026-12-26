@@ -1,47 +1,54 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_5
 
 extension OpenAI {
-    public enum CreateEvalItem: Hashable, Sendable, JSON.Coded {
-        indirect case object(OpenAI.CreateEvalItem.Object)
-        indirect case evalItem(OpenAI.EvalItem)
-        case other(JSON)
-    }
-}
-
-extension OpenAI.CreateEvalItem {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && OpenAI.has(json, ["role", "content"]) {
-                    do throws(JSON.Error) {
-                        return .object(try OpenAI.CreateEvalItem.Object.coder.parse(json: json))
-                    } catch {}
-                }
-                if json.isObject && OpenAI.has(json, ["role", "content"]) { return .evalItem(try OpenAI.EvalItem.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .object(let value): try OpenAI.CreateEvalItem.Object.coder.json(value)
-                case .evalItem(let value): try OpenAI.EvalItem.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
-}
-
-extension OpenAI.CreateEvalItem {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
-        public var role: String
-        public var content: String
+    public struct EvalItem: Hashable, Sendable, JSON.Coded {
+        public var role: OpenAI.EvalItem.Role
+        public var content: OpenAI.EvalItemContent
+        public var type: String?
 
-        public init(role: String, content: String) {
+        public init(role: OpenAI.EvalItem.Role, content: OpenAI.EvalItemContent, type: String? = nil) {
             self.role = role
             self.content = content
+            self.type = type
         }
+    }
+}
+
+extension OpenAI.EvalItem.Role {
+    public init(rawValue: String) {
+        self =
+            switch rawValue {
+            case "user": .user
+            case "assistant": .assistant
+            case "system": .system
+            case "developer": .developer
+            default: .other(rawValue)
+            }
+    }
+
+    public var rawValue: String { description }
+
+    public var description: String {
+        switch self {
+        case .user: "user"
+        case .assistant: "assistant"
+        case .system: "system"
+        case .developer: "developer"
+        case .other(let value): value
+        }
+    }
+}
+
+extension OpenAI.EvalItem {
+    public enum Role: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case user
+        case assistant
+        case system
+        case developer
+        case other(String)
     }
 }

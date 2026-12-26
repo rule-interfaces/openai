@@ -8,12 +8,12 @@
         func `Routes 1`() {
             Self.record("OpenAIContracts4.Safety.CasesValue.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Safety.CasesValue.Get.route) }
             Self.record("OpenAIContracts4.Safety.Alerts.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Safety.Alerts.Get.route) }
-            Self.record("OpenAIContracts4.ContentProvenanceChecks.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts4.ContentProvenanceChecks.Create.route) }
+            Self.record("OpenAIContracts4.ContentProvenanceChecks.Create.route", expected: 3) { Benchmark.consume(OpenAIContracts4.ContentProvenanceChecks.Create.route) }
             Self.record("OpenAIContracts4.Videos.Characters.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Videos.Characters.Create.route) }
             Self.record("OpenAIContracts4.Videos.Characters.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Videos.Characters.Get.route) }
             Self.record("OpenAIContracts4.Videos.Edits.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Videos.Edits.Create.route) }
             Self.record("OpenAIContracts4.Videos.Extensions.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Videos.Extensions.Create.route) }
-            Self.record("OpenAIContracts4.Videos.Content.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Videos.Content.Get.route) }
+            Self.record("OpenAIContracts4.Videos.Content.Get.route", expected: 4) { Benchmark.consume(OpenAIContracts4.Videos.Content.Get.route) }
             Self.record("OpenAIContracts4.Videos.List.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Videos.List.route) }
             Self.record("OpenAIContracts4.Videos.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Videos.Create.route) }
             Self.record("OpenAIContracts4.Videos.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Videos.Get.route) }
@@ -47,8 +47,8 @@
             Self.record("OpenAIContracts4.Agents.Automations.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.Automations.Delete.route) }
             Self.record("OpenAIContracts4.Agents.Automations.Pause.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Agents.Automations.Pause.route) }
             Self.record("OpenAIContracts4.Agents.Automations.Resume.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Agents.Automations.Resume.route) }
-            Self.record("OpenAIContracts4.Agents.Environments.Files.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Agents.Environments.Files.Get.route) }
-            Self.record("OpenAIContracts4.Agents.Environments.Files.Update.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Agents.Environments.Files.Update.route) }
+            Self.record("OpenAIContracts4.Agents.Environments.Files.Get.route", expected: 4) { Benchmark.consume(OpenAIContracts4.Agents.Environments.Files.Get.route) }
+            Self.record("OpenAIContracts4.Agents.Environments.Files.Update.route", expected: 4) { Benchmark.consume(OpenAIContracts4.Agents.Environments.Files.Update.route) }
             Self.record("OpenAIContracts4.Agents.Environments.Templates.List.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.Environments.Templates.List.route) }
             Self.record("OpenAIContracts4.Agents.Environments.Templates.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.Environments.Templates.Create.route) }
             Self.record("OpenAIContracts4.Agents.Environments.Templates.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.Environments.Templates.Get.route) }
@@ -60,7 +60,7 @@
 
         @Test
         func `Routes 2`() {
-            Self.record("OpenAIContracts4.Agents.Environments.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.Environments.Get.route) }
+            Self.record("OpenAIContracts4.Agents.Environments.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Agents.Environments.Get.route) }
             Self.record("OpenAIContracts4.Agents.HistoryStores.Sessions.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Agents.HistoryStores.Sessions.Get.route) }
             Self.record("OpenAIContracts4.Agents.HistoryStores.GetQuery.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.HistoryStores.GetQuery.route) }
             Self.record("OpenAIContracts4.Agents.HistoryStores.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.HistoryStores.Create.route) }
@@ -103,8 +103,8 @@
             Self.record("OpenAIContracts4.Agents.Sessions.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.Sessions.Delete.route) }
             Self.record("OpenAIContracts4.Agents.List.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.List.route) }
             Self.record("OpenAIContracts4.Agents.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.Create.route) }
-            Self.record("OpenAIContracts4.Agents.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.Get.route) }
-            Self.record("OpenAIContracts4.Agents.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.Update.route) }
+            Self.record("OpenAIContracts4.Agents.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Agents.Get.route) }
+            Self.record("OpenAIContracts4.Agents.Update.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Agents.Update.route) }
             Self.record("OpenAIContracts4.Agents.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Agents.Delete.route) }
             Self.record("OpenAIContracts4.Vaults.Credentials.List.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Vaults.Credentials.List.route) }
             Self.record("OpenAIContracts4.Vaults.Credentials.Create.route", expected: 3) { Benchmark.consume(OpenAIContracts4.Vaults.Credentials.Create.route) }
@@ -120,14 +120,14 @@
             Self.record("OpenAIContracts4.Vaults.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Vaults.Get.route) }
             Self.record("OpenAIContracts4.Vaults.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Vaults.Update.route) }
             Self.record("OpenAIContracts4.Vaults.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts4.Vaults.Delete.route) }
-            Self.record("OpenAIContracts4.WebhookEndpoints.List.route", expected: 2) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.List.route) }
-            Self.record("OpenAIContracts4.WebhookEndpoints.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.Create.route) }
-            Self.record("OpenAIContracts4.WebhookEndpoints.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.Get.route) }
-            Self.record("OpenAIContracts4.WebhookEndpoints.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.Update.route) }
-            Self.record("OpenAIContracts4.WebhookEndpoints.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.Delete.route) }
-            Self.record("OpenAIContracts4.WebhookEndpoints.RotateSecret.route", expected: 3) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.RotateSecret.route) }
-            Self.record("OpenAIContracts4.WebhookEndpoints.Test.route", expected: 3) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.Test.route) }
-            Self.record("OpenAIContracts4.WebhookEventTypes.List.route", expected: 2) { Benchmark.consume(OpenAIContracts4.WebhookEventTypes.List.route) }
+            Self.record("OpenAIContracts4.WebhookEndpoints.List.route", expected: 3) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.List.route) }
+            Self.record("OpenAIContracts4.WebhookEndpoints.Create.route", expected: 3) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.Create.route) }
+            Self.record("OpenAIContracts4.WebhookEndpoints.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.Get.route) }
+            Self.record("OpenAIContracts4.WebhookEndpoints.Update.route", expected: 3) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.Update.route) }
+            Self.record("OpenAIContracts4.WebhookEndpoints.Delete.route", expected: 3) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.Delete.route) }
+            Self.record("OpenAIContracts4.WebhookEndpoints.RotateSecret.route", expected: 4) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.RotateSecret.route) }
+            Self.record("OpenAIContracts4.WebhookEndpoints.Test.route", expected: 4) { Benchmark.consume(OpenAIContracts4.WebhookEndpoints.Test.route) }
+            Self.record("OpenAIContracts4.WebhookEventTypes.List.route", expected: 3) { Benchmark.consume(OpenAIContracts4.WebhookEventTypes.List.route) }
         }
     }
 #endif

@@ -5,28 +5,51 @@ public import OpenAI_Types_5
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionInputParamAgentSessionInputSetOutcome: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SessionInputParamAgentSessionInputSetOutcome.TypeValue
-        public var outcome: OpenAI.OutcomeParams
+    public struct SessionEventAgentSessionTurnItemDone: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.SessionEventAgentSessionTurnItemDone.TypeValue
+        public var eventId: String
+        public var sessionId: String
+        public var outputIndex: Int64
+        public var item: OpenAI.AgentOutputItemResource
+        public var turnId: String?
+        public var obfuscation: String?
 
-        public init(outcome: OpenAI.OutcomeParams) {
-            self.outcome = outcome
-            self.type = .agentSessionInputSetOutcome
+        public init(eventId: String, sessionId: String, outputIndex: Int64, item: OpenAI.AgentOutputItemResource, turnId: String? = nil, obfuscation: String? = nil) {
+            self.eventId = eventId
+            self.sessionId = sessionId
+            self.outputIndex = outputIndex
+            self.item = item
+            self.turnId = turnId
+            self.obfuscation = obfuscation
+            self.type = .agentSessionTurnItemDone
         }
 
-        private init(type: OpenAI.SessionInputParamAgentSessionInputSetOutcome.TypeValue, outcome: OpenAI.OutcomeParams) {
+        private init(
+            type: OpenAI.SessionEventAgentSessionTurnItemDone.TypeValue,
+            eventId: String,
+            sessionId: String,
+            outputIndex: Int64,
+            item: OpenAI.AgentOutputItemResource,
+            turnId: String?,
+            obfuscation: String?
+        ) {
             self.type = type
-            self.outcome = outcome
+            self.eventId = eventId
+            self.sessionId = sessionId
+            self.outputIndex = outputIndex
+            self.item = item
+            self.turnId = turnId
+            self.obfuscation = obfuscation
         }
     }
 }
 
-extension OpenAI.SessionInputParamAgentSessionInputSetOutcome.TypeValue {
+extension OpenAI.SessionEventAgentSessionTurnItemDone.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SessionInputParamAgentSessionInputSetOutcome {
+extension OpenAI.SessionEventAgentSessionTurnItemDone {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case agentSessionInputSetOutcome = "agent.session.input.set_outcome"
+        case agentSessionTurnItemDone = "agent.session.turn.item.done"
     }
 }

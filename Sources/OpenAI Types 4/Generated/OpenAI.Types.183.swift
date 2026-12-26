@@ -6,19 +6,19 @@ public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct DecisionInputUserMessage: Hashable, Sendable, JSON.Coded {
-        public let role: OpenAI.DecisionInputUserMessage.Role
-        public var content: OpenAI.DecisionInputContent
-        @Absent(OpenAI.DecisionInputUserMessage.TypeValue.message)
-        public let type: OpenAI.DecisionInputUserMessage.TypeValue
+    public struct DecisionInputSystemMessage: Hashable, Sendable, JSON.Coded {
+        public let role: OpenAI.DecisionInputSystemMessage.Role
+        public var content: OpenAI.DecisionInputDeveloperContent
+        @Absent(OpenAI.DecisionInputSystemMessage.TypeValue.message)
+        public let type: OpenAI.DecisionInputSystemMessage.TypeValue
 
-        public init(content: OpenAI.DecisionInputContent) {
+        public init(content: OpenAI.DecisionInputDeveloperContent) {
             self.content = content
-            self.role = .user
+            self.role = .system
             self.type = .message
         }
 
-        private init(role: OpenAI.DecisionInputUserMessage.Role, content: OpenAI.DecisionInputContent, type: OpenAI.DecisionInputUserMessage.TypeValue) {
+        private init(role: OpenAI.DecisionInputSystemMessage.Role, content: OpenAI.DecisionInputDeveloperContent, type: OpenAI.DecisionInputSystemMessage.TypeValue) {
             self.role = role
             self.content = content
             self.type = type
@@ -26,21 +26,21 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.DecisionInputUserMessage.Role {
+extension OpenAI.DecisionInputSystemMessage.Role {
     public var description: String { rawValue }
 }
 
-extension OpenAI.DecisionInputUserMessage.TypeValue {
+extension OpenAI.DecisionInputSystemMessage.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.DecisionInputUserMessage {
+extension OpenAI.DecisionInputSystemMessage {
     public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case user
+        case system
     }
 }
 
-extension OpenAI.DecisionInputUserMessage {
+extension OpenAI.DecisionInputSystemMessage {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case message
     }

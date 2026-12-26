@@ -1,38 +1,30 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
 public import OpenAI_Types_2
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionRequiredActionResourceMcpApprovalRequest: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SessionRequiredActionResourceMcpApprovalRequest.TypeValue
-        public var turnId: String
-        public var requestId: String
-        public var request: OpenAI.McpApprovalRequestResourceMcpToolCall
-
-        public init(turnId: String, requestId: String, request: OpenAI.McpApprovalRequestResourceMcpToolCall) {
-            self.turnId = turnId
-            self.requestId = requestId
-            self.request = request
-            self.type = .mcpApprovalRequest
-        }
-
-        private init(type: OpenAI.SessionRequiredActionResourceMcpApprovalRequest.TypeValue, turnId: String, requestId: String, request: OpenAI.McpApprovalRequestResourceMcpToolCall) {
-            self.type = type
-            self.turnId = turnId
-            self.requestId = requestId
-            self.request = request
-        }
+    public enum TextFormatResource: Hashable, Sendable, JSON.Coded {
+        indirect case textFormatResourceText(OpenAI.TextFormatResourceText)
+        indirect case textFormatResourceJsonSchema(OpenAI.TextFormatResourceJsonSchema)
+        case other(JSON)
     }
 }
 
-extension OpenAI.SessionRequiredActionResourceMcpApprovalRequest.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.SessionRequiredActionResourceMcpApprovalRequest {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case mcpApprovalRequest = "mcp_approval_request"
+extension OpenAI.TextFormatResource {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("json_schema") { return .textFormatResourceJsonSchema(try OpenAI.TextFormatResourceJsonSchema.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("text") { return .textFormatResourceText(try OpenAI.TextFormatResourceText.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .textFormatResourceText(let value): try OpenAI.TextFormatResourceText.coder.json(value)
+                case .textFormatResourceJsonSchema(let value): try OpenAI.TextFormatResourceJsonSchema.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }

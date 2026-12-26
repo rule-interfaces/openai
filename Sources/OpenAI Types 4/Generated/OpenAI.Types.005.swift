@@ -58,11 +58,11 @@ extension OpenAI.BetaResponsesCustomToolCallOutputItemParam.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.Object.TypeValue {
+extension OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.InputAudio.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.Object {
+extension OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.InputAudio {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case inputAudio = "input_audio"
     }
@@ -75,7 +75,7 @@ extension OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output {
                 if json.isObject && json["type"] == .string("input_text") { return .betaInputTextContentParam(try OpenAI.BetaInputTextContentParam.coder.parse(json: json)) }
                 if json.isObject && json["type"] == .string("input_image") { return .betaInputImageContentParamAutoParam(try OpenAI.BetaInputImageContentParamAutoParam.coder.parse(json: json)) }
                 if json.isObject && json["type"] == .string("input_file") { return .betaInputFileContentParam(try OpenAI.BetaInputFileContentParam.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("input_audio") { return .object(try OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.Object.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("input_audio") { return .inputAudio(try OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.InputAudio.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
@@ -83,7 +83,7 @@ extension OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output {
                 case .betaInputTextContentParam(let value): try OpenAI.BetaInputTextContentParam.coder.json(value)
                 case .betaInputImageContentParamAutoParam(let value): try OpenAI.BetaInputImageContentParamAutoParam.coder.json(value)
                 case .betaInputFileContentParam(let value): try OpenAI.BetaInputFileContentParam.coder.json(value)
-                case .object(let value): try OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.Object.coder.json(value)
+                case .inputAudio(let value): try OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.InputAudio.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -93,8 +93,8 @@ extension OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output {
 
 extension OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.Object.TypeValue
+    public struct InputAudio: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.InputAudio.TypeValue
         public var audioUrl: Coder::Coder.Text<IETF.RFC.`3986`.URI>?
         public var format: OpenAI.BetaInputAudioFormat?
         public var promptCacheBreakpoint: OpenAI.BetaPromptCacheBreakpointParam?
@@ -114,7 +114,7 @@ extension OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output {
         }
 
         private init(
-            type: OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.Object.TypeValue,
+            type: OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.InputAudio.TypeValue,
             audioUrl: Coder::Coder.Text<IETF.RFC.`3986`.URI>?,
             format: OpenAI.BetaInputAudioFormat?,
             promptCacheBreakpoint: OpenAI.BetaPromptCacheBreakpointParam?,
@@ -163,7 +163,7 @@ extension OpenAI.BetaResponsesCustomToolCallOutputItemParam {
         indirect case betaInputTextContentParam(OpenAI.BetaInputTextContentParam)
         indirect case betaInputImageContentParamAutoParam(OpenAI.BetaInputImageContentParamAutoParam)
         indirect case betaInputFileContentParam(OpenAI.BetaInputFileContentParam)
-        indirect case object(OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.Object)
+        indirect case inputAudio(OpenAI.BetaResponsesCustomToolCallOutputItemParam.Output.InputAudio)
         case other(JSON)
     }
 }

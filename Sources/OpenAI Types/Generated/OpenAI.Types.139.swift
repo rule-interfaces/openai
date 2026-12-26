@@ -8,27 +8,29 @@ public import OpenAI_Types_5
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct LiveResponsesDelegationSettingsUpdateInputParam: Hashable, Sendable, JSON.Coded {
-        public var model: String?
+    public struct LiveResponsesDelegationSettingsInputParam: Hashable, Sendable, JSON.Coded {
+        public var model: String
         public var instructions: String?
         public var maxOutputTokens: Int64?
-        public var serviceTier: OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ServiceTier?
+        public var serviceTier: OpenAI.LiveResponsesDelegationSettingsInputParam.ServiceTier?
         public var reasoning: OpenAI.LiveDelegationReasoningInputParam?
         public var text: OpenAI.LiveDelegationTextInputParam?
-        public var tools: [OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.Tools]?
-        public var toolChoice: OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice?
+        public var tools: [OpenAI.LiveResponsesDelegationSettingsInputParam.Tools]?
+        public var toolChoice: OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice?
         public var parallelToolCalls: Bool?
+        public var includeInputAudio: Bool?
 
         public init(
-            model: String? = nil,
+            model: String,
             instructions: String? = nil,
             maxOutputTokens: Int64? = nil,
-            serviceTier: OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ServiceTier? = nil,
+            serviceTier: OpenAI.LiveResponsesDelegationSettingsInputParam.ServiceTier? = nil,
             reasoning: OpenAI.LiveDelegationReasoningInputParam? = nil,
             text: OpenAI.LiveDelegationTextInputParam? = nil,
-            tools: [OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.Tools]? = nil,
-            toolChoice: OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice? = nil,
-            parallelToolCalls: Bool? = nil
+            tools: [OpenAI.LiveResponsesDelegationSettingsInputParam.Tools]? = nil,
+            toolChoice: OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice? = nil,
+            parallelToolCalls: Bool? = nil,
+            includeInputAudio: Bool? = nil
         ) {
             self.model = model
             self.instructions = instructions
@@ -39,11 +41,12 @@ extension OpenAI {
             self.tools = tools
             self.toolChoice = toolChoice
             self.parallelToolCalls = parallelToolCalls
+            self.includeInputAudio = includeInputAudio
         }
     }
 }
 
-extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ServiceTier {
+extension OpenAI.LiveResponsesDelegationSettingsInputParam.ServiceTier {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -72,7 +75,7 @@ extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ServiceTier {
     }
 }
 
-extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.Tools {
+extension OpenAI.LiveResponsesDelegationSettingsInputParam.Tools {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
@@ -113,7 +116,7 @@ extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.Tools {
     }
 }
 
-extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice.Choice {
+extension OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice.Choice {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -136,7 +139,7 @@ extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice.Choi
     }
 }
 
-extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice.AnyValue {
+extension OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice.`Any` {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
@@ -177,21 +180,21 @@ extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice.AnyV
     }
 }
 
-extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice {
+extension OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
                 if json.isObject && json["type"] == .string("allowed_tools") { return .liveAllowedToolsChoiceParam(try OpenAI.LiveAllowedToolsChoiceParam.coder.parse(json: json)) }
                 if json.isString && [.string("auto"), .string("none"), .string("required")].contains(json) {
-                    return .choice(try OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice.Choice.coder.parse(json: json))
+                    return .choice(try OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice.Choice.coder.parse(json: json))
                 }
-                if true { return .any(try OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice.AnyValue.coder.parse(json: json)) }
+                if true { return .any(try OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice.`Any`.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .choice(let value): try OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice.Choice.coder.json(value)
-                case .any(let value): try OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice.AnyValue.coder.json(value)
+                case .choice(let value): try OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice.Choice.coder.json(value)
+                case .any(let value): try OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice.`Any`.coder.json(value)
                 case .liveAllowedToolsChoiceParam(let value): try OpenAI.LiveAllowedToolsChoiceParam.coder.json(value)
                 case .other(let value): value
                 }
@@ -200,7 +203,7 @@ extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice {
     }
 }
 
-extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice {
+extension OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice {
     public enum Choice: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case auto
         case none
@@ -209,8 +212,8 @@ extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice {
     }
 }
 
-extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice {
-    public enum AnyValue: Hashable, Sendable, JSON.Coded {
+extension OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice {
+    public enum `Any`: Hashable, Sendable, JSON.Coded {
         indirect case liveFunctionToolChoiceParam(OpenAI.LiveFunctionToolChoiceParam)
         indirect case liveMcpToolChoiceParam(OpenAI.LiveMCPToolChoiceParam)
         indirect case liveSpecificFileSearchParam(OpenAI.LiveSpecificFileSearchParam)
@@ -227,7 +230,7 @@ extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice {
     }
 }
 
-extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam {
+extension OpenAI.LiveResponsesDelegationSettingsInputParam {
     public enum ServiceTier: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case auto
         case `default`
@@ -239,7 +242,7 @@ extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam {
     }
 }
 
-extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam {
+extension OpenAI.LiveResponsesDelegationSettingsInputParam {
     public enum Tools: Hashable, Sendable, JSON.Coded {
         indirect case liveFunctionToolInputParam(OpenAI.LiveFunctionToolInputParam)
         indirect case liveWebSearchToolInputParam(OpenAI.LiveWebSearchToolInputParam)
@@ -258,10 +261,10 @@ extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam {
     }
 }
 
-extension OpenAI.LiveResponsesDelegationSettingsUpdateInputParam {
+extension OpenAI.LiveResponsesDelegationSettingsInputParam {
     public enum ToolChoice: Hashable, Sendable, JSON.Coded {
-        indirect case choice(OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice.Choice)
-        indirect case any(OpenAI.LiveResponsesDelegationSettingsUpdateInputParam.ToolChoice.AnyValue)
+        indirect case choice(OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice.Choice)
+        indirect case any(OpenAI.LiveResponsesDelegationSettingsInputParam.ToolChoice.`Any`)
         indirect case liveAllowedToolsChoiceParam(OpenAI.LiveAllowedToolsChoiceParam)
         case other(JSON)
     }

@@ -18,12 +18,12 @@ extension OpenAI.Path.Organization.Health {
 
 extension OpenAI.Path.Organization.Health.AlertRules {
     public func get(
-        type: OpenAIContracts2.Organization.Health.AlertRules.Request.GetQueryQuery.TypeValue? = nil,
+        type: OpenAIContracts2.Organization.Health.AlertRules.Request.GetQuery.TypeValue? = nil,
         enabled: Bool? = nil,
         limit: Int64? = nil,
         page: String? = nil
     ) async throws(OpenAI.Failure) -> OpenAI.HealthAlertRulePageResource {
-        try await self.contract.organization.health.alertRules.get(OpenAIContracts2.Organization.Health.AlertRules.Request.GetQueryQuery(type: type, enabled: enabled, limit: limit, page: page))
+        try await self.contract.organization.health.alertRules.get(OpenAIContracts2.Organization.Health.AlertRules.Request.GetQuery(type: type, enabled: enabled, limit: limit, page: page))
     }
 
     public func create(

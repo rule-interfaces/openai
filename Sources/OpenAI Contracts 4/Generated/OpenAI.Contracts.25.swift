@@ -17,7 +17,7 @@ extension OpenAIContracts4.Agents {
     public struct HistoryStores: HistoryStores.Interface, Sendable {
         public protocol Interface {
             var sessions: OpenAIContracts4.Agents.HistoryStores.Sessions { get }
-            func get(_ query: OpenAIContracts4.Agents.HistoryStores.Request.GetQueryQuery) async throws(OpenAI.Failure) -> OpenAI.HistoryStoreList
+            func get(_ query: OpenAIContracts4.Agents.HistoryStores.Request.GetQuery) async throws(OpenAI.Failure) -> OpenAI.HistoryStoreList
             func create(_ request: OpenAIContracts4.Agents.HistoryStores.Request.Create) async throws(OpenAI.Failure) -> OpenAI.HistoryStoreResource
             func get(storeId: String) async throws(OpenAI.Failure) -> OpenAI.HistoryStoreResource
             func update(storeId: String, _ request: OpenAIContracts4.Agents.HistoryStores.Request.Update) async throws(OpenAI.Failure) -> OpenAI.HistoryStoreResource
@@ -33,7 +33,7 @@ extension OpenAIContracts4.Agents.HistoryStores.GetQuery: HTTP.Operation {
     public static var route: HTTP.Route<Input> {
         .get
         "v1/agents/history_stores"
-        HTTP.Query.form(OpenAIContracts4.Agents.HistoryStores.Request.GetQueryQuery.self)
+        HTTP.Query.form(OpenAIContracts4.Agents.HistoryStores.Request.GetQuery.self)
     }
 }
 
@@ -80,7 +80,7 @@ extension OpenAIContracts4.Agents.HistoryStores {
 
 extension OpenAIContracts4.Agents.HistoryStores.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct GetQueryQuery: Hashable, Sendable, Form.Coded {
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
         public var limit: Int64?
         public var page: String?
 

@@ -19,14 +19,14 @@ extension OpenAI.Path.Organization.Project.Health {
 
 extension OpenAI.Path.Organization.Project.Health.AlertRules {
     public func get(
-        type: OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQueryQuery.TypeValue? = nil,
+        type: OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQuery.TypeValue? = nil,
         enabled: Bool? = nil,
         limit: Int64? = nil,
         page: String? = nil
     ) async throws(OpenAI.Failure) -> OpenAI.HealthAlertRulePageResource {
         try await self.contract.organization.projects.health.alertRules.get(
             projectId: self.projectId,
-            OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQueryQuery(type: type, enabled: enabled, limit: limit, page: page)
+            OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQuery(type: type, enabled: enabled, limit: limit, page: page)
         )
     }
 

@@ -2,83 +2,73 @@ import Coder_Macros
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_4
+public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionMessageParamAssistant: Hashable, Sendable, JSON.Coded {
-        public let role: OpenAI.SessionMessageParamAssistant.Role
-        @Absent(OpenAI.SessionMessageParamAssistant.TypeValue.message)
-        public let type: OpenAI.SessionMessageParamAssistant.TypeValue
-        public var content: OpenAI.AssistantTextParam
-        public var phase: OpenAI.SessionMessageParamAssistant.Phase?
+    public struct SessionMessageParamUser: Hashable, Sendable, JSON.Coded {
+        public let role: OpenAI.SessionMessageParamUser.Role
+        @Absent(OpenAI.SessionMessageParamUser.TypeValue.message)
+        public let type: OpenAI.SessionMessageParamUser.TypeValue
+        public var content: OpenAI.SessionMessageParamUser.Content
 
-        public init(content: OpenAI.AssistantTextParam, phase: OpenAI.SessionMessageParamAssistant.Phase? = nil) {
+        public init(content: OpenAI.SessionMessageParamUser.Content) {
             self.content = content
-            self.phase = phase
-            self.role = .assistant
+            self.role = .user
             self.type = .message
         }
 
-        private init(
-            role: OpenAI.SessionMessageParamAssistant.Role,
-            type: OpenAI.SessionMessageParamAssistant.TypeValue,
-            content: OpenAI.AssistantTextParam,
-            phase: OpenAI.SessionMessageParamAssistant.Phase?
-        ) {
+        private init(role: OpenAI.SessionMessageParamUser.Role, type: OpenAI.SessionMessageParamUser.TypeValue, content: OpenAI.SessionMessageParamUser.Content) {
             self.role = role
             self.type = type
             self.content = content
-            self.phase = phase
         }
     }
 }
 
-extension OpenAI.SessionMessageParamAssistant.Role {
+extension OpenAI.SessionMessageParamUser.Role {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SessionMessageParamAssistant.TypeValue {
+extension OpenAI.SessionMessageParamUser.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SessionMessageParamAssistant.Phase {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "commentary": .commentary
-            case "final_answer": .finalAnswer
-            default: .other(rawValue)
+extension OpenAI.SessionMessageParamUser.Content {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isString { return .text(try String.coder.parse(json: json)) }
+                if json.isArray { return .list(try JSON.Array(OpenAI.InputContentParam.coder).parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .text(let value): try String.coder.json(value)
+                case .list(let value): try JSON.Array(OpenAI.InputContentParam.coder).json(value)
+                case .other(let value): value
+                }
             }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .commentary: "commentary"
-        case .finalAnswer: "final_answer"
-        case .other(let value): value
-        }
+        )
     }
 }
 
-extension OpenAI.SessionMessageParamAssistant {
+extension OpenAI.SessionMessageParamUser {
     public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case assistant
+        case user
     }
 }
 
-extension OpenAI.SessionMessageParamAssistant {
+extension OpenAI.SessionMessageParamUser {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case message
     }
 }
 
-extension OpenAI.SessionMessageParamAssistant {
-    public enum Phase: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case commentary
-        case finalAnswer
-        case other(String)
+extension OpenAI.SessionMessageParamUser {
+    public enum Content: Hashable, Sendable, JSON.Coded {
+        indirect case text(String)
+        indirect case list([OpenAI.InputContentParam])
+        case other(JSON)
     }
 }

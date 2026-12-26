@@ -61,19 +61,19 @@ extension OpenAIContracts3.Moderations.Reply {
     }
 }
 
-extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object.TypeValue {
+extension OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object {
+extension OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case imageUrl = "image_url"
     }
 }
 
-extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object {
+extension OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ImageUrl: Hashable, Sendable, JSON.Coded {
+    public struct ImageUrlValue: Hashable, Sendable, JSON.Coded {
         public var url: Coder::Coder.Text<IETF.RFC.`3986`.URI>
 
         public init(url: Coder::Coder.Text<IETF.RFC.`3986`.URI>) {
@@ -82,28 +82,28 @@ extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object {
     }
 }
 
-extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue.ObjectValue.TypeValue {
+extension OpenAIContracts3.Moderations.Request.Create.Input.AnyList.Text.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue.ObjectValue {
+extension OpenAIContracts3.Moderations.Request.Create.Input.AnyList.Text {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case text
     }
 }
 
-extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue {
+extension OpenAIContracts3.Moderations.Request.Create.Input.AnyList {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("image_url") { return .object(try OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("text") { return .objectValue(try OpenAIContracts3.Moderations.Request.Create.Input.ListValue.ObjectValue.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("image_url") { return .imageUrl(try OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("text") { return .text(try OpenAIContracts3.Moderations.Request.Create.Input.AnyList.Text.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .object(let value): try OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object.coder.json(value)
-                case .objectValue(let value): try OpenAIContracts3.Moderations.Request.Create.Input.ListValue.ObjectValue.coder.json(value)
+                case .imageUrl(let value): try OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl.coder.json(value)
+                case .text(let value): try OpenAIContracts3.Moderations.Request.Create.Input.AnyList.Text.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -111,28 +111,28 @@ extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue {
     }
 }
 
-extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue {
+extension OpenAIContracts3.Moderations.Request.Create.Input.AnyList {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object.TypeValue
-        public var imageUrl: OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object.ImageUrl
+    public struct ImageUrl: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl.TypeValue
+        public var imageUrl: OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl.ImageUrlValue
 
-        public init(imageUrl: OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object.ImageUrl) {
+        public init(imageUrl: OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl.ImageUrlValue) {
             self.imageUrl = imageUrl
             self.type = .imageUrl
         }
 
-        private init(type: OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object.TypeValue, imageUrl: OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object.ImageUrl) {
+        private init(type: OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl.TypeValue, imageUrl: OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl.ImageUrlValue) {
             self.type = type
             self.imageUrl = imageUrl
         }
     }
 }
 
-extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue {
+extension OpenAIContracts3.Moderations.Request.Create.Input.AnyList {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ObjectValue: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAIContracts3.Moderations.Request.Create.Input.ListValue.ObjectValue.TypeValue
+    public struct Text: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAIContracts3.Moderations.Request.Create.Input.AnyList.Text.TypeValue
         public var text: String
 
         public init(text: String) {
@@ -140,7 +140,7 @@ extension OpenAIContracts3.Moderations.Request.Create.Input.ListValue {
             self.type = .text
         }
 
-        private init(type: OpenAIContracts3.Moderations.Request.Create.Input.ListValue.ObjectValue.TypeValue, text: String) {
+        private init(type: OpenAIContracts3.Moderations.Request.Create.Input.AnyList.Text.TypeValue, text: String) {
             self.type = type
             self.text = text
         }
@@ -157,14 +157,14 @@ extension OpenAIContracts3.Moderations.Request.Create.Input {
                         return .textList(try JSON.Array(String.coder).parse(json: json))
                     } catch {}
                 }
-                if json.isArray { return .anyList(try JSON.Array(OpenAIContracts3.Moderations.Request.Create.Input.ListValue.coder).parse(json: json)) }
+                if json.isArray { return .anyList(try JSON.Array(OpenAIContracts3.Moderations.Request.Create.Input.AnyList.coder).parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
                 case .text(let value): try String.coder.json(value)
                 case .textList(let value): try JSON.Array(String.coder).json(value)
-                case .anyList(let value): try JSON.Array(OpenAIContracts3.Moderations.Request.Create.Input.ListValue.coder).json(value)
+                case .anyList(let value): try JSON.Array(OpenAIContracts3.Moderations.Request.Create.Input.AnyList.coder).json(value)
                 case .other(let value): value
                 }
             }
@@ -173,9 +173,9 @@ extension OpenAIContracts3.Moderations.Request.Create.Input {
 }
 
 extension OpenAIContracts3.Moderations.Request.Create.Input {
-    public enum ListValue: Hashable, Sendable, JSON.Coded {
-        indirect case object(OpenAIContracts3.Moderations.Request.Create.Input.ListValue.Object)
-        indirect case objectValue(OpenAIContracts3.Moderations.Request.Create.Input.ListValue.ObjectValue)
+    public enum AnyList: Hashable, Sendable, JSON.Coded {
+        indirect case imageUrl(OpenAIContracts3.Moderations.Request.Create.Input.AnyList.ImageUrl)
+        indirect case text(OpenAIContracts3.Moderations.Request.Create.Input.AnyList.Text)
         case other(JSON)
     }
 }
@@ -251,7 +251,7 @@ extension OpenAIContracts3.Moderations.Request.Create {
     public enum Input: Hashable, Sendable, JSON.Coded {
         indirect case text(String)
         indirect case textList([String])
-        indirect case anyList([OpenAIContracts3.Moderations.Request.Create.Input.ListValue])
+        indirect case anyList([OpenAIContracts3.Moderations.Request.Create.Input.AnyList])
         case other(JSON)
     }
 }

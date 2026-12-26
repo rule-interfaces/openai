@@ -16,7 +16,7 @@
             Self.record("OpenAIContracts1.Organization.Certificates.List.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Certificates.List.route) }
             Self.record("OpenAIContracts1.Organization.Certificates.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Certificates.Create.route) }
             Self.record("OpenAIContracts1.Organization.Certificates.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Certificates.Get.route) }
-            Self.record("OpenAIContracts1.Organization.Certificates.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Certificates.Update.route) }
+            Self.record("OpenAIContracts1.Organization.Certificates.Update.route", expected: 3) { Benchmark.consume(OpenAIContracts1.Organization.Certificates.Update.route) }
             Self.record("OpenAIContracts1.Organization.Certificates.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Certificates.Delete.route) }
             Self.record("OpenAIContracts1.Organization.Costs.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Costs.Get.route) }
             Self.record("OpenAIContracts1.Organization.DataRetention.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.DataRetention.Get.route) }
@@ -142,8 +142,8 @@
             Self.record("OpenAIContracts1.Organization.SpendAlerts.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.SpendAlerts.Update.route) }
             Self.record("OpenAIContracts1.Organization.SpendAlerts.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.SpendAlerts.Delete.route) }
             Self.record("OpenAIContracts1.Organization.Usage.AudioSpeeches.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Usage.AudioSpeeches.Get.route) }
-            Self.record("OpenAIContracts1.Organization.Usage.AudioTranscriptions.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Usage.AudioTranscriptions.Get.route) }
-            Self.record("OpenAIContracts1.Organization.Usage.CodeInterpreterSessions.Get.route", expected: 2) {
+            Self.record("OpenAIContracts1.Organization.Usage.AudioTranscriptions.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts1.Organization.Usage.AudioTranscriptions.Get.route) }
+            Self.record("OpenAIContracts1.Organization.Usage.CodeInterpreterSessions.Get.route", expected: 3) {
                 Benchmark.consume(OpenAIContracts1.Organization.Usage.CodeInterpreterSessions.Get.route)
             }
         }
@@ -152,11 +152,11 @@
         func `Routes 3`() {
             Self.record("OpenAIContracts1.Organization.Usage.Completions.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Usage.Completions.Get.route) }
             Self.record("OpenAIContracts1.Organization.Usage.Embeddings.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Usage.Embeddings.Get.route) }
-            Self.record("OpenAIContracts1.Organization.Usage.FileSearchCalls.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Usage.FileSearchCalls.Get.route) }
+            Self.record("OpenAIContracts1.Organization.Usage.FileSearchCalls.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts1.Organization.Usage.FileSearchCalls.Get.route) }
             Self.record("OpenAIContracts1.Organization.Usage.Images.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Usage.Images.Get.route) }
             Self.record("OpenAIContracts1.Organization.Usage.Moderations.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Usage.Moderations.Get.route) }
             Self.record("OpenAIContracts1.Organization.Usage.VectorStores.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Usage.VectorStores.Get.route) }
-            Self.record("OpenAIContracts1.Organization.Usage.WebSearchCalls.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Usage.WebSearchCalls.Get.route) }
+            Self.record("OpenAIContracts1.Organization.Usage.WebSearchCalls.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts1.Organization.Usage.WebSearchCalls.Get.route) }
             Self.record("OpenAIContracts1.Organization.Usage.Decisions.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts1.Organization.Usage.Decisions.Get.route) }
             Self.record("OpenAIContracts1.Organization.Users.Roles.List.route", expected: 3) { Benchmark.consume(OpenAIContracts1.Organization.Users.Roles.List.route) }
             Self.record("OpenAIContracts1.Organization.Users.Roles.Create.route", expected: 3) { Benchmark.consume(OpenAIContracts1.Organization.Users.Roles.Create.route) }

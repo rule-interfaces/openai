@@ -21,10 +21,10 @@ extension OpenAI.Path.Files {
     public func get(
         purpose: String? = nil,
         limit: Int64? = nil,
-        order: OpenAIContracts3.Files.Request.GetQueryQuery.Order? = nil,
+        order: OpenAIContracts3.Files.Request.GetQuery.Order? = nil,
         after: String? = nil
     ) async throws(OpenAI.Failure) -> OpenAI.ListFilesResponse {
-        try await self.contract.files.get(OpenAIContracts3.Files.Request.GetQueryQuery(purpose: purpose, limit: limit, order: order, after: after))
+        try await self.contract.files.get(OpenAIContracts3.Files.Request.GetQuery(purpose: purpose, limit: limit, order: order, after: after))
     }
 
     public func create(

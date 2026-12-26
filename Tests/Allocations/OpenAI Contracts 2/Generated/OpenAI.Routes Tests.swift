@@ -76,47 +76,47 @@
             Self.record("OpenAIContracts2.Conversations.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Conversations.Update.route) }
             Self.record("OpenAIContracts2.Conversations.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Conversations.Delete.route) }
             Self.record("OpenAIContracts2.Embeddings.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Embeddings.Create.route) }
-            Self.record("OpenAIContracts2.Organization.TextWatermarking.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.TextWatermarking.Get.route) }
-            Self.record("OpenAIContracts2.Organization.TextWatermarking.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.TextWatermarking.Update.route) }
-            Self.record("OpenAIContracts2.Organization.ServiceTierSettings.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.ServiceTierSettings.Get.route) }
-            Self.record("OpenAIContracts2.Organization.ServiceTierSettings.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.ServiceTierSettings.Update.route) }
-            Self.record("OpenAIContracts2.Organization.ApiKeySettings.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.ApiKeySettings.Get.route) }
-            Self.record("OpenAIContracts2.Organization.ApiKeySettings.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.ApiKeySettings.Update.route) }
-            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.List.route", expected: 3) {
+            Self.record("OpenAIContracts2.Organization.TextWatermarking.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.TextWatermarking.Get.route) }
+            Self.record("OpenAIContracts2.Organization.TextWatermarking.Update.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.TextWatermarking.Update.route) }
+            Self.record("OpenAIContracts2.Organization.ServiceTierSettings.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.ServiceTierSettings.Get.route) }
+            Self.record("OpenAIContracts2.Organization.ServiceTierSettings.Update.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.ServiceTierSettings.Update.route) }
+            Self.record("OpenAIContracts2.Organization.ApiKeySettings.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.ApiKeySettings.Get.route) }
+            Self.record("OpenAIContracts2.Organization.ApiKeySettings.Update.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.ApiKeySettings.Update.route) }
+            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.List.route", expected: 4) {
                 Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.List.route)
             }
-            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Create.route", expected: 3) {
+            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Create.route", expected: 4) {
                 Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Create.route)
             }
-            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Get.route", expected: 3) {
+            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Get.route", expected: 4) {
                 Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Get.route)
             }
-            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Update.route", expected: 3) {
+            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Update.route", expected: 4) {
                 Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Update.route)
             }
-            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Delete.route", expected: 3) {
+            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Delete.route", expected: 4) {
                 Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Delete.route)
             }
-            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.List.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.List.route) }
-            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.Create.route", expected: 2) {
+            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.List.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.List.route) }
+            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.Create.route", expected: 3) {
                 Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.Create.route)
             }
-            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.Get.route) }
-            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.Update.route", expected: 2) {
+            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.Get.route) }
+            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.Update.route", expected: 3) {
                 Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.Update.route)
             }
-            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.Delete.route", expected: 2) {
+            Self.record("OpenAIContracts2.Organization.WorkloadIdentityProviders.Delete.route", expected: 3) {
                 Benchmark.consume(OpenAIContracts2.Organization.WorkloadIdentityProviders.Delete.route)
             }
-            Self.record("OpenAIContracts2.Organization.ExternalStorage.List.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.ExternalStorage.List.route) }
-            Self.record("OpenAIContracts2.Organization.ExternalStorage.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.ExternalStorage.Create.route) }
-            Self.record("OpenAIContracts2.Organization.ExternalStorage.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.ExternalStorage.Get.route) }
-            Self.record("OpenAIContracts2.Organization.ExternalStorage.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.ExternalStorage.Delete.route) }
-            Self.record("OpenAIContracts2.Organization.ExternalStorage.Validate.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.ExternalStorage.Validate.route) }
+            Self.record("OpenAIContracts2.Organization.ExternalStorage.List.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.ExternalStorage.List.route) }
+            Self.record("OpenAIContracts2.Organization.ExternalStorage.Create.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.ExternalStorage.Create.route) }
+            Self.record("OpenAIContracts2.Organization.ExternalStorage.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.ExternalStorage.Get.route) }
+            Self.record("OpenAIContracts2.Organization.ExternalStorage.Delete.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.ExternalStorage.Delete.route) }
+            Self.record("OpenAIContracts2.Organization.ExternalStorage.Validate.route", expected: 4) { Benchmark.consume(OpenAIContracts2.Organization.ExternalStorage.Validate.route) }
             Self.record("OpenAIContracts2.Organization.SpendLimit.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.SpendLimit.Get.route) }
             Self.record("OpenAIContracts2.Organization.SpendLimit.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.SpendLimit.Update.route) }
             Self.record("OpenAIContracts2.Organization.SpendLimit.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.SpendLimit.Delete.route) }
-            Self.record("OpenAIContracts2.Organization.ApiKeyExpiryPolicy.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.ApiKeyExpiryPolicy.Get.route) }
+            Self.record("OpenAIContracts2.Organization.ApiKeyExpiryPolicy.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.ApiKeyExpiryPolicy.Get.route) }
             Self.record("OpenAIContracts2.Organization.Health.Alerts.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.Health.Alerts.Get.route) }
             Self.record("OpenAIContracts2.Organization.Health.AlertRules.GetQuery.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.Health.AlertRules.GetQuery.route) }
             Self.record("OpenAIContracts2.Organization.Health.AlertRules.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.Health.AlertRules.Create.route) }
@@ -125,18 +125,18 @@
             }
             Self.record("OpenAIContracts2.Organization.Health.AlertRules.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.Health.AlertRules.Update.route) }
             Self.record("OpenAIContracts2.Organization.Health.AlertRules.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.Health.AlertRules.Delete.route) }
-            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.List.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.List.route) }
-            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.Create.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.Create.route) }
-            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.Get.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.Get.route) }
+            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.List.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.List.route) }
+            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.Create.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.Create.route) }
+            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.Get.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.Get.route) }
         }
 
         @Test
         func `Routes 3`() {
-            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.Update.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.Update.route) }
-            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.Delete.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.Delete.route) }
-            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.RotateSecret.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.RotateSecret.route) }
-            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.Test.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.Test.route) }
-            Self.record("OpenAIContracts2.Organization.WebhookEventTypes.List.route", expected: 2) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEventTypes.List.route) }
+            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.Update.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.Update.route) }
+            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.Delete.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.Delete.route) }
+            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.RotateSecret.route", expected: 4) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.RotateSecret.route) }
+            Self.record("OpenAIContracts2.Organization.WebhookEndpoints.Test.route", expected: 4) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEndpoints.Test.route) }
+            Self.record("OpenAIContracts2.Organization.WebhookEventTypes.List.route", expected: 3) { Benchmark.consume(OpenAIContracts2.Organization.WebhookEventTypes.List.route) }
         }
     }
 #endif

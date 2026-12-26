@@ -5,40 +5,37 @@ public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct SafetyCaseResource: Hashable, Sendable, JSON.Coded {
-        public var id: String
-        public let object: OpenAI.SafetyCaseResource.Object
-        public var createdAt: Int64
-        public var entityIdentifier: String
-        public var notice: OpenAI.SafetyCaseNotice
-        public var reason: String?
+    public struct SkillVersionListResource: Hashable, Sendable, JSON.Coded {
+        public let object: OpenAI.SkillVersionListResource.Object
+        public var data: [OpenAI.SkillVersionResource]
+        public var hasMore: Bool
+        public var firstId: String?
+        public var lastId: String?
 
-        public init(id: String, createdAt: Int64, entityIdentifier: String, notice: OpenAI.SafetyCaseNotice, reason: String? = nil) {
-            self.id = id
-            self.createdAt = createdAt
-            self.entityIdentifier = entityIdentifier
-            self.notice = notice
-            self.reason = reason
-            self.object = .safetyCase
+        public init(data: [OpenAI.SkillVersionResource], hasMore: Bool, firstId: String? = nil, lastId: String? = nil) {
+            self.data = data
+            self.hasMore = hasMore
+            self.firstId = firstId
+            self.lastId = lastId
+            self.object = .list
         }
 
-        private init(id: String, object: OpenAI.SafetyCaseResource.Object, createdAt: Int64, entityIdentifier: String, notice: OpenAI.SafetyCaseNotice, reason: String?) {
-            self.id = id
+        private init(object: OpenAI.SkillVersionListResource.Object, data: [OpenAI.SkillVersionResource], hasMore: Bool, firstId: String?, lastId: String?) {
             self.object = object
-            self.createdAt = createdAt
-            self.entityIdentifier = entityIdentifier
-            self.notice = notice
-            self.reason = reason
+            self.data = data
+            self.hasMore = hasMore
+            self.firstId = firstId
+            self.lastId = lastId
         }
     }
 }
 
-extension OpenAI.SafetyCaseResource.Object {
+extension OpenAI.SkillVersionListResource.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SafetyCaseResource {
+extension OpenAI.SkillVersionListResource {
     public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case safetyCase = "safety.case"
+        case list
     }
 }

@@ -6,94 +6,37 @@ public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaFunctionShellToolParam: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaFunctionShellToolParam.TypeValue
-        public var environment: OpenAI.BetaFunctionShellToolParam.Environment?
-        public var allowedCallers: [OpenAI.BetaFunctionShellToolParam.AllowedCallers]?
+    public struct BetaFileSearchTool: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.BetaFileSearchTool.TypeValue
+        public var vectorStoreIds: [String]
+        public var maxNumResults: Int64?
+        public var rankingOptions: OpenAI.BetaRankingOptions?
+        public var filters: OpenAI.BetaFilters?
 
-        public init(environment: OpenAI.BetaFunctionShellToolParam.Environment? = nil, allowedCallers: [OpenAI.BetaFunctionShellToolParam.AllowedCallers]? = nil) {
-            self.environment = environment
-            self.allowedCallers = allowedCallers
-            self.type = .shell
+        public init(vectorStoreIds: [String], maxNumResults: Int64? = nil, rankingOptions: OpenAI.BetaRankingOptions? = nil, filters: OpenAI.BetaFilters? = nil) {
+            self.vectorStoreIds = vectorStoreIds
+            self.maxNumResults = maxNumResults
+            self.rankingOptions = rankingOptions
+            self.filters = filters
+            self.type = .fileSearch
         }
 
-        private init(
-            type: OpenAI.BetaFunctionShellToolParam.TypeValue,
-            environment: OpenAI.BetaFunctionShellToolParam.Environment?,
-            allowedCallers: [OpenAI.BetaFunctionShellToolParam.AllowedCallers]?
-        ) {
+        private init(type: OpenAI.BetaFileSearchTool.TypeValue, vectorStoreIds: [String], maxNumResults: Int64?, rankingOptions: OpenAI.BetaRankingOptions?, filters: OpenAI.BetaFilters?) {
             self.type = type
-            self.environment = environment
-            self.allowedCallers = allowedCallers
+            self.vectorStoreIds = vectorStoreIds
+            self.maxNumResults = maxNumResults
+            self.rankingOptions = rankingOptions
+            self.filters = filters
         }
     }
 }
 
-extension OpenAI.BetaFunctionShellToolParam.TypeValue {
+extension OpenAI.BetaFileSearchTool.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaFunctionShellToolParam.Environment {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("container_reference") { return .betaContainerReferenceParam(try OpenAI.BetaContainerReferenceParam.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("container_auto") { return .betaContainerAutoParam(try OpenAI.BetaContainerAutoParam.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("local") { return .betaLocalEnvironmentParam(try OpenAI.BetaLocalEnvironmentParam.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .betaContainerAutoParam(let value): try OpenAI.BetaContainerAutoParam.coder.json(value)
-                case .betaLocalEnvironmentParam(let value): try OpenAI.BetaLocalEnvironmentParam.coder.json(value)
-                case .betaContainerReferenceParam(let value): try OpenAI.BetaContainerReferenceParam.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
-}
-
-extension OpenAI.BetaFunctionShellToolParam.AllowedCallers {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "direct": .direct
-            case "programmatic": .programmatic
-            default: .other(rawValue)
-            }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .direct: "direct"
-        case .programmatic: "programmatic"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.BetaFunctionShellToolParam {
+extension OpenAI.BetaFileSearchTool {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case shell
-    }
-}
-
-extension OpenAI.BetaFunctionShellToolParam {
-    public enum Environment: Hashable, Sendable, JSON.Coded {
-        indirect case betaContainerAutoParam(OpenAI.BetaContainerAutoParam)
-        indirect case betaLocalEnvironmentParam(OpenAI.BetaLocalEnvironmentParam)
-        indirect case betaContainerReferenceParam(OpenAI.BetaContainerReferenceParam)
-        case other(JSON)
-    }
-}
-
-extension OpenAI.BetaFunctionShellToolParam {
-    public enum AllowedCallers: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case direct
-        case programmatic
-        case other(String)
+        case fileSearch = "file_search"
     }
 }

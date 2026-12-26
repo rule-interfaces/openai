@@ -5,40 +5,40 @@ public import OpenAI_Types_5
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ResponseContentPartDoneEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ResponseContentPartDoneEvent.TypeValue
+    public struct ResponseContentPartAddedEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ResponseContentPartAddedEvent.TypeValue
         public var itemId: String
         public var outputIndex: Int64
         public var contentIndex: Int64
-        public var sequenceNumber: Int64
         public var part: OpenAI.OutputContent
+        public var sequenceNumber: Int64
 
-        public init(itemId: String, outputIndex: Int64, contentIndex: Int64, sequenceNumber: Int64, part: OpenAI.OutputContent) {
+        public init(itemId: String, outputIndex: Int64, contentIndex: Int64, part: OpenAI.OutputContent, sequenceNumber: Int64) {
             self.itemId = itemId
             self.outputIndex = outputIndex
             self.contentIndex = contentIndex
-            self.sequenceNumber = sequenceNumber
             self.part = part
-            self.type = .responseContentPartDone
+            self.sequenceNumber = sequenceNumber
+            self.type = .responseContentPartAdded
         }
 
-        private init(type: OpenAI.ResponseContentPartDoneEvent.TypeValue, itemId: String, outputIndex: Int64, contentIndex: Int64, sequenceNumber: Int64, part: OpenAI.OutputContent) {
+        private init(type: OpenAI.ResponseContentPartAddedEvent.TypeValue, itemId: String, outputIndex: Int64, contentIndex: Int64, part: OpenAI.OutputContent, sequenceNumber: Int64) {
             self.type = type
             self.itemId = itemId
             self.outputIndex = outputIndex
             self.contentIndex = contentIndex
-            self.sequenceNumber = sequenceNumber
             self.part = part
+            self.sequenceNumber = sequenceNumber
         }
     }
 }
 
-extension OpenAI.ResponseContentPartDoneEvent.TypeValue {
+extension OpenAI.ResponseContentPartAddedEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ResponseContentPartDoneEvent {
+extension OpenAI.ResponseContentPartAddedEvent {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseContentPartDone = "response.content_part.done"
+        case responseContentPartAdded = "response.content_part.added"
     }
 }

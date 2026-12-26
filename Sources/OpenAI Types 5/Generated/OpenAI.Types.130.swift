@@ -1,67 +1,71 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
 public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaFunctionShellCallOutputItemParam: Hashable, Sendable, JSON.Coded {
+    public struct VideoReadCallOutput: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.VideoReadCallOutput.TypeValue
+        public var id: String
         public var callId: String
-        public let type: OpenAI.BetaFunctionShellCallOutputItemParam.TypeValue
-        public var output: [OpenAI.BetaFunctionShellCallOutputContentParam]
-        public var agent: OpenAI.BetaAgentTagParam?
-        public var id: String?
-        public var caller: OpenAI.BetaToolCallCallerParam?
-        public var status: OpenAI.BetaFunctionShellCallOutputItemParam.Status?
-        public var maxOutputLength: Int64?
+        public var execution: OpenAI.VideoReadCallOutput.Execution
+        public var status: OpenAI.VideoReadCallOutput.Status
+        public var output: OpenAI.VideoReadCallOutput.Output?
 
-        public init(
-            callId: String,
-            output: [OpenAI.BetaFunctionShellCallOutputContentParam],
-            agent: OpenAI.BetaAgentTagParam? = nil,
-            id: String? = nil,
-            caller: OpenAI.BetaToolCallCallerParam? = nil,
-            status: OpenAI.BetaFunctionShellCallOutputItemParam.Status? = nil,
-            maxOutputLength: Int64? = nil
-        ) {
-            self.callId = callId
-            self.output = output
-            self.agent = agent
+        public init(id: String, callId: String, execution: OpenAI.VideoReadCallOutput.Execution, status: OpenAI.VideoReadCallOutput.Status, output: OpenAI.VideoReadCallOutput.Output? = nil) {
             self.id = id
-            self.caller = caller
+            self.callId = callId
+            self.execution = execution
             self.status = status
-            self.maxOutputLength = maxOutputLength
-            self.type = .shellCallOutput
+            self.output = output
+            self.type = .videoReadCallOutput
         }
 
         private init(
+            type: OpenAI.VideoReadCallOutput.TypeValue,
+            id: String,
             callId: String,
-            type: OpenAI.BetaFunctionShellCallOutputItemParam.TypeValue,
-            output: [OpenAI.BetaFunctionShellCallOutputContentParam],
-            agent: OpenAI.BetaAgentTagParam?,
-            id: String?,
-            caller: OpenAI.BetaToolCallCallerParam?,
-            status: OpenAI.BetaFunctionShellCallOutputItemParam.Status?,
-            maxOutputLength: Int64?
+            execution: OpenAI.VideoReadCallOutput.Execution,
+            status: OpenAI.VideoReadCallOutput.Status,
+            output: OpenAI.VideoReadCallOutput.Output?
         ) {
-            self.callId = callId
             self.type = type
-            self.output = output
-            self.agent = agent
             self.id = id
-            self.caller = caller
+            self.callId = callId
+            self.execution = execution
             self.status = status
-            self.maxOutputLength = maxOutputLength
+            self.output = output
         }
     }
 }
 
-extension OpenAI.BetaFunctionShellCallOutputItemParam.TypeValue {
+extension OpenAI.VideoReadCallOutput.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaFunctionShellCallOutputItemParam.Status {
+extension OpenAI.VideoReadCallOutput.Execution {
+    public init(rawValue: String) {
+        self =
+            switch rawValue {
+            case "client": .client
+            case "server": .server
+            default: .other(rawValue)
+            }
+    }
+
+    public var rawValue: String { description }
+
+    public var description: String {
+        switch self {
+        case .client: "client"
+        case .server: "server"
+        case .other(let value): value
+        }
+    }
+}
+
+extension OpenAI.VideoReadCallOutput.Status {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -84,17 +88,52 @@ extension OpenAI.BetaFunctionShellCallOutputItemParam.Status {
     }
 }
 
-extension OpenAI.BetaFunctionShellCallOutputItemParam {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case shellCallOutput = "shell_call_output"
+extension OpenAI.VideoReadCallOutput.Output {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject { return .videoMedia(try OpenAI.VideoMedia.coder.parse(json: json)) }
+                if json.isString { return .text(try String.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .videoMedia(let value): try OpenAI.VideoMedia.coder.json(value)
+                case .text(let value): try String.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }
 
-extension OpenAI.BetaFunctionShellCallOutputItemParam {
+extension OpenAI.VideoReadCallOutput {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case videoReadCallOutput = "video_read_call_output"
+    }
+}
+
+extension OpenAI.VideoReadCallOutput {
+    public enum Execution: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case client
+        case server
+        case other(String)
+    }
+}
+
+extension OpenAI.VideoReadCallOutput {
     public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case inProgress
         case completed
         case incomplete
         case other(String)
+    }
+}
+
+extension OpenAI.VideoReadCallOutput {
+    public enum Output: Hashable, Sendable, JSON.Coded {
+        indirect case videoMedia(OpenAI.VideoMedia)
+        indirect case text(String)
+        case other(JSON)
     }
 }

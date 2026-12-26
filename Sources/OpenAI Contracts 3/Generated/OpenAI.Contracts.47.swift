@@ -21,7 +21,7 @@ extension OpenAIContracts3 {
         public protocol Interface {
             var fileBatches: OpenAIContracts3.VectorStores.FileBatches { get }
             var files: OpenAIContracts3.VectorStores.Files { get }
-            func get(_ query: OpenAIContracts3.VectorStores.Request.GetQueryQuery) async throws(OpenAI.Failure) -> OpenAI.ListVectorStoresResponse
+            func get(_ query: OpenAIContracts3.VectorStores.Request.GetQuery) async throws(OpenAI.Failure) -> OpenAI.ListVectorStoresResponse
             func create(_ request: OpenAIContracts3.VectorStores.Request.Create) async throws(OpenAI.Failure) -> OpenAI.VectorStoreObject
             func get(vectorStoreId: String) async throws(OpenAI.Failure) -> OpenAI.VectorStoreObject
             func update(vectorStoreId: String, _ request: OpenAIContracts3.VectorStores.Request.Update) async throws(OpenAI.Failure) -> OpenAI.VectorStoreObject
@@ -38,7 +38,7 @@ extension OpenAIContracts3.VectorStores.GetQuery: HTTP.Operation {
     public static var route: HTTP.Route<Input> {
         .get
         "v1/vector_stores"
-        HTTP.Query.form(OpenAIContracts3.VectorStores.Request.GetQueryQuery.self)
+        HTTP.Query.form(OpenAIContracts3.VectorStores.Request.GetQuery.self)
     }
 }
 
@@ -96,13 +96,13 @@ extension OpenAIContracts3.VectorStores {
 
 extension OpenAIContracts3.VectorStores.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct GetQueryQuery: Hashable, Sendable, Form.Coded {
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
         public var limit: Int64?
-        public var order: OpenAIContracts3.VectorStores.Request.GetQueryQuery.Order?
+        public var order: OpenAIContracts3.VectorStores.Request.GetQuery.Order?
         public var after: String?
         public var before: String?
 
-        public init(limit: Int64? = nil, order: OpenAIContracts3.VectorStores.Request.GetQueryQuery.Order? = nil, after: String? = nil, before: String? = nil) {
+        public init(limit: Int64? = nil, order: OpenAIContracts3.VectorStores.Request.GetQuery.Order? = nil, after: String? = nil, before: String? = nil) {
             self.limit = limit
             self.order = order
             self.after = after
@@ -179,11 +179,11 @@ extension OpenAIContracts3.VectorStores.Request {
     }
 }
 
-extension OpenAIContracts3.VectorStores.Request.GetQueryQuery.Order {
+extension OpenAIContracts3.VectorStores.Request.GetQuery.Order {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.VectorStores.Request.GetQueryQuery {
+extension OpenAIContracts3.VectorStores.Request.GetQuery {
     public enum Order: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case asc
         case desc

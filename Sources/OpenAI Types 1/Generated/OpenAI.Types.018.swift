@@ -23,21 +23,21 @@ extension OpenAI.CustomToolChatCompletions.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.CustomToolChatCompletions.Custom.Format.Object.TypeValue {
+extension OpenAI.CustomToolChatCompletions.Custom.Format.TextFormat.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.CustomToolChatCompletions.Custom.Format.Object {
+extension OpenAI.CustomToolChatCompletions.Custom.Format.TextFormat {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case text
     }
 }
 
-extension OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.TypeValue {
+extension OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.Grammar.Syntax {
+extension OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.Grammar.Syntax {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -58,7 +58,7 @@ extension OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.Grammar.Syn
     }
 }
 
-extension OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.Grammar {
+extension OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.Grammar {
     public enum Syntax: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case lark
         case regex
@@ -66,19 +66,19 @@ extension OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.Grammar {
     }
 }
 
-extension OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue {
+extension OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case grammar
     }
 }
 
-extension OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue {
+extension OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat {
     @Coded(keys: .snake, nulls: .omitted)
     public struct Grammar: Hashable, Sendable, JSON.Coded {
         public var definition: String
-        public var syntax: OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.Grammar.Syntax
+        public var syntax: OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.Grammar.Syntax
 
-        public init(definition: String, syntax: OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.Grammar.Syntax) {
+        public init(definition: String, syntax: OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.Grammar.Syntax) {
             self.definition = definition
             self.syntax = syntax
         }
@@ -89,14 +89,14 @@ extension OpenAI.CustomToolChatCompletions.Custom.Format {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("grammar") { return .objectValue(try OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("text") { return .object(try OpenAI.CustomToolChatCompletions.Custom.Format.Object.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("grammar") { return .grammarFormat(try OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("text") { return .textFormat(try OpenAI.CustomToolChatCompletions.Custom.Format.TextFormat.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .object(let value): try OpenAI.CustomToolChatCompletions.Custom.Format.Object.coder.json(value)
-                case .objectValue(let value): try OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.coder.json(value)
+                case .textFormat(let value): try OpenAI.CustomToolChatCompletions.Custom.Format.TextFormat.coder.json(value)
+                case .grammarFormat(let value): try OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -106,14 +106,14 @@ extension OpenAI.CustomToolChatCompletions.Custom.Format {
 
 extension OpenAI.CustomToolChatCompletions.Custom.Format {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.CustomToolChatCompletions.Custom.Format.Object.TypeValue
+    public struct TextFormat: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.CustomToolChatCompletions.Custom.Format.TextFormat.TypeValue
 
         public init() {
             self.type = .text
         }
 
-        private init(type: OpenAI.CustomToolChatCompletions.Custom.Format.Object.TypeValue) {
+        private init(type: OpenAI.CustomToolChatCompletions.Custom.Format.TextFormat.TypeValue) {
             self.type = type
         }
     }
@@ -121,16 +121,16 @@ extension OpenAI.CustomToolChatCompletions.Custom.Format {
 
 extension OpenAI.CustomToolChatCompletions.Custom.Format {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ObjectValue: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.TypeValue
-        public var grammar: OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.Grammar
+    public struct GrammarFormat: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.TypeValue
+        public var grammar: OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.Grammar
 
-        public init(grammar: OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.Grammar) {
+        public init(grammar: OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.Grammar) {
             self.grammar = grammar
             self.type = .grammar
         }
 
-        private init(type: OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.TypeValue, grammar: OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue.Grammar) {
+        private init(type: OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.TypeValue, grammar: OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat.Grammar) {
             self.type = type
             self.grammar = grammar
         }
@@ -139,8 +139,8 @@ extension OpenAI.CustomToolChatCompletions.Custom.Format {
 
 extension OpenAI.CustomToolChatCompletions.Custom {
     public enum Format: Hashable, Sendable, JSON.Coded {
-        indirect case object(OpenAI.CustomToolChatCompletions.Custom.Format.Object)
-        indirect case objectValue(OpenAI.CustomToolChatCompletions.Custom.Format.ObjectValue)
+        indirect case textFormat(OpenAI.CustomToolChatCompletions.Custom.Format.TextFormat)
+        indirect case grammarFormat(OpenAI.CustomToolChatCompletions.Custom.Format.GrammarFormat)
         case other(JSON)
     }
 }

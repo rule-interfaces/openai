@@ -1,15 +1,15 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
+public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct LiveClientConfigParam: Hashable, Sendable, JSON.Coded {
-        public var dataChannel: OpenAI.LiveDataChannelConfigParam
+    public struct SpendLimitEnforcement: Hashable, Sendable, JSON.Coded {
+        public var status: OpenAI.SpendLimitEnforcementStatus
 
-        public init(dataChannel: OpenAI.LiveDataChannelConfigParam) {
-            self.dataChannel = dataChannel
+        public init(status: OpenAI.SpendLimitEnforcementStatus) {
+            self.status = status
         }
     }
 }

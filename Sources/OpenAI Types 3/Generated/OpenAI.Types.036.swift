@@ -5,37 +5,24 @@ public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ListModelsResponse: Hashable, Sendable, JSON.Coded {
-        public let object: OpenAI.ListModelsResponse.Object
-        public var data: [OpenAI.Model]
-        public var hasMore: Bool
-        public var firstId: String?
-        public var lastId: String?
+    public struct LiveCreateResponse: Hashable, Sendable, JSON.Coded {
+        public var session: OpenAI.LiveCreateResponse.Session
+        public var transport: OpenAI.LiveWebRTCTransport
 
-        public init(data: [OpenAI.Model], hasMore: Bool, firstId: String? = nil, lastId: String? = nil) {
-            self.data = data
-            self.hasMore = hasMore
-            self.firstId = firstId
-            self.lastId = lastId
-            self.object = .list
-        }
-
-        private init(object: OpenAI.ListModelsResponse.Object, data: [OpenAI.Model], hasMore: Bool, firstId: String?, lastId: String?) {
-            self.object = object
-            self.data = data
-            self.hasMore = hasMore
-            self.firstId = firstId
-            self.lastId = lastId
+        public init(session: OpenAI.LiveCreateResponse.Session, transport: OpenAI.LiveWebRTCTransport) {
+            self.session = session
+            self.transport = transport
         }
     }
 }
 
-extension OpenAI.ListModelsResponse.Object {
-    public var description: String { rawValue }
-}
+extension OpenAI.LiveCreateResponse {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct Session: Hashable, Sendable, JSON.Coded {
+        public var id: String
 
-extension OpenAI.ListModelsResponse {
-    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case list
+        public init(id: String) {
+            self.id = id
+        }
     }
 }

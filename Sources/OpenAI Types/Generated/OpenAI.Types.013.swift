@@ -36,7 +36,7 @@ extension OpenAI {
         public var status: OpenAI.Response.Status?
         public var accessPrograms: OpenAI.AccessProgramsBody?
         public var completedAt: Double?
-        public var error: OpenAI.Response.ErrorValue?
+        public var error: OpenAI.Response.Error?
         public var incompleteDetails: OpenAI.Response.IncompleteDetails?
         public var inputTransformations: [OpenAI.ReasoningInputTransformation]?
         public var reasoning: OpenAI.ResolvedReasoning?
@@ -77,7 +77,7 @@ extension OpenAI {
             status: OpenAI.Response.Status? = nil,
             accessPrograms: OpenAI.AccessProgramsBody? = nil,
             completedAt: Double? = nil,
-            error: OpenAI.Response.ErrorValue? = nil,
+            error: OpenAI.Response.Error? = nil,
             incompleteDetails: OpenAI.Response.IncompleteDetails? = nil,
             inputTransformations: [OpenAI.ReasoningInputTransformation]? = nil,
             reasoning: OpenAI.ResolvedReasoning? = nil,
@@ -161,7 +161,7 @@ extension OpenAI {
             status: OpenAI.Response.Status?,
             accessPrograms: OpenAI.AccessProgramsBody?,
             completedAt: Double?,
-            error: OpenAI.Response.ErrorValue?,
+            error: OpenAI.Response.Error?,
             incompleteDetails: OpenAI.Response.IncompleteDetails?,
             inputTransformations: [OpenAI.ReasoningInputTransformation]?,
             reasoning: OpenAI.ResolvedReasoning?,
@@ -358,7 +358,7 @@ extension OpenAI.Response.Status {
     }
 }
 
-extension OpenAI.Response.ErrorValue.Code {
+extension OpenAI.Response.Error.Code {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -417,7 +417,7 @@ extension OpenAI.Response.ErrorValue.Code {
     }
 }
 
-extension OpenAI.Response.ErrorValue {
+extension OpenAI.Response.Error {
     public enum Code: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case serverError
         case rateLimitExceeded
@@ -565,14 +565,14 @@ extension OpenAI.Response {
 
 extension OpenAI.Response {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ErrorValue: Hashable, Sendable, JSON.Coded {
-        public var code: OpenAI.Response.ErrorValue.Code
+    public struct Error: Hashable, Sendable, JSON.Coded {
+        public var code: OpenAI.Response.Error.Code
         public var message: String
         public var type: String?
         public var param: String?
         public var misalignment: OpenAI.MisalignmentErrorDetailsResource?
 
-        public init(code: OpenAI.Response.ErrorValue.Code, message: String, type: String? = nil, param: String? = nil, misalignment: OpenAI.MisalignmentErrorDetailsResource? = nil) {
+        public init(code: OpenAI.Response.Error.Code, message: String, type: String? = nil, param: String? = nil, misalignment: OpenAI.MisalignmentErrorDetailsResource? = nil) {
             self.code = code
             self.message = message
             self.type = type

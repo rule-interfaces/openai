@@ -1,35 +1,38 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_2
 public import OpenAI_Types_5
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaResponsesAudioUserMessage: Hashable, Sendable, JSON.Coded {
-        public let role: OpenAI.BetaResponsesAudioUserMessage.Role
-        public var content: [OpenAI.BetaResponsesUserInputContent]
-        public var type: String?
-
-        public init(content: [OpenAI.BetaResponsesUserInputContent], type: String? = nil) {
-            self.content = content
-            self.type = type
-            self.role = .user
-        }
-
-        private init(role: OpenAI.BetaResponsesAudioUserMessage.Role, content: [OpenAI.BetaResponsesUserInputContent], type: String?) {
-            self.role = role
-            self.content = content
-            self.type = type
-        }
+    public enum VaultCredentialAuthResource: Hashable, Sendable, JSON.Coded {
+        indirect case vaultCredentialAuthResourceMcpOauth(OpenAI.VaultCredentialAuthResourceMcpOauth)
+        indirect case vaultCredentialAuthResourceStaticBearer(OpenAI.VaultCredentialAuthResourceStaticBearer)
+        indirect case vaultCredentialAuthResourceEnvironmentVariable(OpenAI.VaultCredentialAuthResourceEnvironmentVariable)
+        case other(JSON)
     }
 }
 
-extension OpenAI.BetaResponsesAudioUserMessage.Role {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.BetaResponsesAudioUserMessage {
-    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case user
+extension OpenAI.VaultCredentialAuthResource {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("environment_variable") {
+                    return .vaultCredentialAuthResourceEnvironmentVariable(try OpenAI.VaultCredentialAuthResourceEnvironmentVariable.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("mcp_oauth") { return .vaultCredentialAuthResourceMcpOauth(try OpenAI.VaultCredentialAuthResourceMcpOauth.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("static_bearer") {
+                    return .vaultCredentialAuthResourceStaticBearer(try OpenAI.VaultCredentialAuthResourceStaticBearer.coder.parse(json: json))
+                }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .vaultCredentialAuthResourceMcpOauth(let value): try OpenAI.VaultCredentialAuthResourceMcpOauth.coder.json(value)
+                case .vaultCredentialAuthResourceStaticBearer(let value): try OpenAI.VaultCredentialAuthResourceStaticBearer.coder.json(value)
+                case .vaultCredentialAuthResourceEnvironmentVariable(let value): try OpenAI.VaultCredentialAuthResourceEnvironmentVariable.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }

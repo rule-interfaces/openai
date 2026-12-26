@@ -1,59 +1,79 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
+public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct VectorStoreSearchResultItem: Hashable, Sendable, JSON.Coded {
-        public var fileId: String
-        public var filename: String
-        public var score: Double
-        public var content: [OpenAI.VectorStoreSearchResultContentObject]
-        public var attributes: [String: OpenAI.VectorStoreSearchResultItem.Attributes]?
+    public struct DecisionInputCustomToolCallOutput: Hashable, Sendable, JSON.Coded {
+        public var callId: String
+        public var output: OpenAI.DecisionInputToolOutputContent
+        public let type: OpenAI.DecisionInputCustomToolCallOutput.TypeValue
+        public var id: String?
+        public var status: OpenAI.DecisionInputCustomToolCallOutput.Status?
 
-        public init(
-            fileId: String,
-            filename: String,
-            score: Double,
-            content: [OpenAI.VectorStoreSearchResultContentObject],
-            attributes: [String: OpenAI.VectorStoreSearchResultItem.Attributes]? = nil
+        public init(callId: String, output: OpenAI.DecisionInputToolOutputContent, id: String? = nil, status: OpenAI.DecisionInputCustomToolCallOutput.Status? = nil) {
+            self.callId = callId
+            self.output = output
+            self.id = id
+            self.status = status
+            self.type = .customToolCallOutput
+        }
+
+        private init(
+            callId: String,
+            output: OpenAI.DecisionInputToolOutputContent,
+            type: OpenAI.DecisionInputCustomToolCallOutput.TypeValue,
+            id: String?,
+            status: OpenAI.DecisionInputCustomToolCallOutput.Status?
         ) {
-            self.fileId = fileId
-            self.filename = filename
-            self.score = score
-            self.content = content
-            self.attributes = attributes
+            self.callId = callId
+            self.output = output
+            self.type = type
+            self.id = id
+            self.status = status
         }
     }
 }
 
-extension OpenAI.VectorStoreSearchResultItem.Attributes {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isString { return .text(try String.coder.parse(json: json)) }
-                if json.isNumber { return .number(try Double.coder.parse(json: json)) }
-                if json.isBool { return .flag(try Bool.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .text(let value): try String.coder.json(value)
-                case .number(let value): try Double.coder.json(value)
-                case .flag(let value): try Bool.coder.json(value)
-                case .other(let value): value
-                }
+extension OpenAI.DecisionInputCustomToolCallOutput.Status {
+    public init(rawValue: String) {
+        self =
+            switch rawValue {
+            case "in_progress": .inProgress
+            case "completed": .completed
+            case "incomplete": .incomplete
+            default: .other(rawValue)
             }
-        )
+    }
+
+    public var rawValue: String { description }
+
+    public var description: String {
+        switch self {
+        case .inProgress: "in_progress"
+        case .completed: "completed"
+        case .incomplete: "incomplete"
+        case .other(let value): value
+        }
     }
 }
 
-extension OpenAI.VectorStoreSearchResultItem {
-    public enum Attributes: Hashable, Sendable, JSON.Coded {
-        indirect case text(String)
-        indirect case number(Double)
-        indirect case flag(Bool)
-        case other(JSON)
+extension OpenAI.DecisionInputCustomToolCallOutput.TypeValue {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.DecisionInputCustomToolCallOutput {
+    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case inProgress
+        case completed
+        case incomplete
+        case other(String)
+    }
+}
+
+extension OpenAI.DecisionInputCustomToolCallOutput {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case customToolCallOutput = "custom_tool_call_output"
     }
 }

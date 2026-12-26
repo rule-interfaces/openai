@@ -1,4 +1,4 @@
-public import OpenAI_Types_1
+public import OpenAI_Types
 
 extension OpenAI.Path.Project {
     public struct Groups: Sendable {

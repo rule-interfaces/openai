@@ -1,6 +1,5 @@
 public import OpenAI_Contracts_2
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_3
 public import OpenAI_Types_4
 public import OpenAI_Types_5
@@ -18,11 +17,11 @@ extension OpenAI.Path {
 extension OpenAI.Path.Assistants {
     public func get(
         limit: Int64? = nil,
-        order: OpenAIContracts2.Assistants.Request.GetQueryQuery.Order? = nil,
+        order: OpenAIContracts2.Assistants.Request.GetQuery.Order? = nil,
         after: String? = nil,
         before: String? = nil
     ) async throws(OpenAI.Failure) -> OpenAI.ListAssistantsResponse {
-        try await self.contract.assistants.get(OpenAIContracts2.Assistants.Request.GetQueryQuery(limit: limit, order: order, after: after, before: before))
+        try await self.contract.assistants.get(OpenAIContracts2.Assistants.Request.GetQuery(limit: limit, order: order, after: after, before: before))
     }
 
     public func create(

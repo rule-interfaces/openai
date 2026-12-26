@@ -1,68 +1,96 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_3
+public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct InputMessageResource: Hashable, Sendable, JSON.Coded {
+    public struct BetaFunctionToolCallOutputResource: Hashable, Sendable, JSON.Coded {
         public var id: String
-        public let type: OpenAI.InputMessageResource.TypeValue
-        public var role: OpenAI.InputMessageResource.Role
-        public var content: [OpenAI.ReturnedInputContent]
-        public var status: OpenAI.InputMessageResource.Status?
+        public let type: OpenAI.BetaFunctionToolCallOutputResource.TypeValue
+        public var output: OpenAI.BetaFunctionToolCallOutputResource.Output
+        public var status: OpenAI.BetaFunctionToolCallOutputResource.Status
+        public var agent: OpenAI.BetaAgentTag?
+        public var callId: String?
+        public var name: String?
+        public var namespace: String?
+        public var caller: OpenAI.BetaToolCallCallerParam?
+        public var createdBy: String?
 
-        public init(id: String, role: OpenAI.InputMessageResource.Role, content: [OpenAI.ReturnedInputContent], status: OpenAI.InputMessageResource.Status? = nil) {
+        public init(
+            id: String,
+            output: OpenAI.BetaFunctionToolCallOutputResource.Output,
+            status: OpenAI.BetaFunctionToolCallOutputResource.Status,
+            agent: OpenAI.BetaAgentTag? = nil,
+            callId: String? = nil,
+            name: String? = nil,
+            namespace: String? = nil,
+            caller: OpenAI.BetaToolCallCallerParam? = nil,
+            createdBy: String? = nil
+        ) {
             self.id = id
-            self.role = role
-            self.content = content
+            self.output = output
             self.status = status
-            self.type = .message
+            self.agent = agent
+            self.callId = callId
+            self.name = name
+            self.namespace = namespace
+            self.caller = caller
+            self.createdBy = createdBy
+            self.type = .functionCallOutput
         }
 
         private init(
             id: String,
-            type: OpenAI.InputMessageResource.TypeValue,
-            role: OpenAI.InputMessageResource.Role,
-            content: [OpenAI.ReturnedInputContent],
-            status: OpenAI.InputMessageResource.Status?
+            type: OpenAI.BetaFunctionToolCallOutputResource.TypeValue,
+            output: OpenAI.BetaFunctionToolCallOutputResource.Output,
+            status: OpenAI.BetaFunctionToolCallOutputResource.Status,
+            agent: OpenAI.BetaAgentTag?,
+            callId: String?,
+            name: String?,
+            namespace: String?,
+            caller: OpenAI.BetaToolCallCallerParam?,
+            createdBy: String?
         ) {
             self.id = id
             self.type = type
-            self.role = role
-            self.content = content
+            self.output = output
             self.status = status
+            self.agent = agent
+            self.callId = callId
+            self.name = name
+            self.namespace = namespace
+            self.caller = caller
+            self.createdBy = createdBy
         }
     }
 }
 
-extension OpenAI.InputMessageResource.TypeValue {
+extension OpenAI.BetaFunctionToolCallOutputResource.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.InputMessageResource.Role {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "user": .user
-            case "system": .system
-            case "developer": .developer
-            default: .other(rawValue)
+extension OpenAI.BetaFunctionToolCallOutputResource.Output {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isString { return .text(try String.coder.parse(json: json)) }
+                if json.isArray { return .list(try JSON.Array(OpenAI.BetaFunctionAndCustomToolCallOutput.coder).parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .text(let value): try String.coder.json(value)
+                case .list(let value): try JSON.Array(OpenAI.BetaFunctionAndCustomToolCallOutput.coder).json(value)
+                case .other(let value): value
+                }
             }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .user: "user"
-        case .system: "system"
-        case .developer: "developer"
-        case .other(let value): value
-        }
+        )
     }
 }
 
-extension OpenAI.InputMessageResource.Status {
+extension OpenAI.BetaFunctionToolCallOutputResource.Status {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -85,22 +113,21 @@ extension OpenAI.InputMessageResource.Status {
     }
 }
 
-extension OpenAI.InputMessageResource {
+extension OpenAI.BetaFunctionToolCallOutputResource {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case message
+        case functionCallOutput = "function_call_output"
     }
 }
 
-extension OpenAI.InputMessageResource {
-    public enum Role: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case user
-        case system
-        case developer
-        case other(String)
+extension OpenAI.BetaFunctionToolCallOutputResource {
+    public enum Output: Hashable, Sendable, JSON.Coded {
+        indirect case text(String)
+        indirect case list([OpenAI.BetaFunctionAndCustomToolCallOutput])
+        case other(JSON)
     }
 }
 
-extension OpenAI.InputMessageResource {
+extension OpenAI.BetaFunctionToolCallOutputResource {
     public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case inProgress
         case completed

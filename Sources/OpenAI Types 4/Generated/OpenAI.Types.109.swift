@@ -1,75 +1,66 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct FunctionToolCallResource: Hashable, Sendable, JSON.Coded {
+    public struct FunctionShellCallOutput: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.FunctionShellCallOutput.TypeValue
         public var id: String
-        public let type: OpenAI.FunctionToolCallResource.TypeValue
         public var callId: String
-        public var name: String
-        public var arguments: String
-        public var status: OpenAI.FunctionToolCallResource.Status
+        public var status: OpenAI.FunctionShellCallOutput.Status
+        public var output: [OpenAI.FunctionShellCallOutputContent]
         public var caller: OpenAI.ToolCallCaller?
-        public var namespace: String?
-        public var async: Bool?
+        public var maxOutputLength: Int64?
         public var createdBy: String?
 
         public init(
             id: String,
             callId: String,
-            name: String,
-            arguments: String,
-            status: OpenAI.FunctionToolCallResource.Status,
+            status: OpenAI.FunctionShellCallOutput.Status,
+            output: [OpenAI.FunctionShellCallOutputContent],
             caller: OpenAI.ToolCallCaller? = nil,
-            namespace: String? = nil,
-            async: Bool? = nil,
+            maxOutputLength: Int64? = nil,
             createdBy: String? = nil
         ) {
             self.id = id
             self.callId = callId
-            self.name = name
-            self.arguments = arguments
             self.status = status
+            self.output = output
             self.caller = caller
-            self.namespace = namespace
-            self.async = async
+            self.maxOutputLength = maxOutputLength
             self.createdBy = createdBy
-            self.type = .functionCall
+            self.type = .shellCallOutput
         }
 
         private init(
+            type: OpenAI.FunctionShellCallOutput.TypeValue,
             id: String,
-            type: OpenAI.FunctionToolCallResource.TypeValue,
             callId: String,
-            name: String,
-            arguments: String,
-            status: OpenAI.FunctionToolCallResource.Status,
+            status: OpenAI.FunctionShellCallOutput.Status,
+            output: [OpenAI.FunctionShellCallOutputContent],
             caller: OpenAI.ToolCallCaller?,
-            namespace: String?,
-            async: Bool?,
+            maxOutputLength: Int64?,
             createdBy: String?
         ) {
-            self.id = id
             self.type = type
+            self.id = id
             self.callId = callId
-            self.name = name
-            self.arguments = arguments
             self.status = status
+            self.output = output
             self.caller = caller
-            self.namespace = namespace
-            self.async = async
+            self.maxOutputLength = maxOutputLength
             self.createdBy = createdBy
         }
     }
 }
 
-extension OpenAI.FunctionToolCallResource.TypeValue {
+extension OpenAI.FunctionShellCallOutput.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.FunctionToolCallResource.Status {
+extension OpenAI.FunctionShellCallOutput.Status {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -92,13 +83,13 @@ extension OpenAI.FunctionToolCallResource.Status {
     }
 }
 
-extension OpenAI.FunctionToolCallResource {
+extension OpenAI.FunctionShellCallOutput {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case functionCall = "function_call"
+        case shellCallOutput = "shell_call_output"
     }
 }
 
-extension OpenAI.FunctionToolCallResource {
+extension OpenAI.FunctionShellCallOutput {
     public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case inProgress
         case completed

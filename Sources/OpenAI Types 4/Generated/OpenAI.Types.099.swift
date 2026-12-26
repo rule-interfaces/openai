@@ -1,70 +1,50 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct FunctionToolCall: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.FunctionToolCall.TypeValue
-        public var callId: String
-        public var name: String
-        public var arguments: String
-        public var id: String?
-        public var caller: OpenAI.ToolCallCaller?
-        public var namespace: String?
-        public var status: OpenAI.FunctionToolCall.Status?
-        public var async: Bool?
+    public struct ReasoningItem: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ReasoningItem.TypeValue
+        public var id: String
+        public var summary: [OpenAI.SummaryTextContent]
+        public var encryptedContent: String?
+        public var content: [OpenAI.ReasoningTextContent]?
+        public var status: OpenAI.ReasoningItem.Status?
 
-        public init(
-            callId: String,
-            name: String,
-            arguments: String,
-            id: String? = nil,
-            caller: OpenAI.ToolCallCaller? = nil,
-            namespace: String? = nil,
-            status: OpenAI.FunctionToolCall.Status? = nil,
-            async: Bool? = nil
-        ) {
-            self.callId = callId
-            self.name = name
-            self.arguments = arguments
+        public init(id: String, summary: [OpenAI.SummaryTextContent], encryptedContent: String? = nil, content: [OpenAI.ReasoningTextContent]? = nil, status: OpenAI.ReasoningItem.Status? = nil) {
             self.id = id
-            self.caller = caller
-            self.namespace = namespace
+            self.summary = summary
+            self.encryptedContent = encryptedContent
+            self.content = content
             self.status = status
-            self.async = async
-            self.type = .functionCall
+            self.type = .reasoning
         }
 
         private init(
-            type: OpenAI.FunctionToolCall.TypeValue,
-            callId: String,
-            name: String,
-            arguments: String,
-            id: String?,
-            caller: OpenAI.ToolCallCaller?,
-            namespace: String?,
-            status: OpenAI.FunctionToolCall.Status?,
-            async: Bool?
+            type: OpenAI.ReasoningItem.TypeValue,
+            id: String,
+            summary: [OpenAI.SummaryTextContent],
+            encryptedContent: String?,
+            content: [OpenAI.ReasoningTextContent]?,
+            status: OpenAI.ReasoningItem.Status?
         ) {
             self.type = type
-            self.callId = callId
-            self.name = name
-            self.arguments = arguments
             self.id = id
-            self.caller = caller
-            self.namespace = namespace
+            self.summary = summary
+            self.encryptedContent = encryptedContent
+            self.content = content
             self.status = status
-            self.async = async
         }
     }
 }
 
-extension OpenAI.FunctionToolCall.TypeValue {
+extension OpenAI.ReasoningItem.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.FunctionToolCall.Status {
+extension OpenAI.ReasoningItem.Status {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -87,13 +67,13 @@ extension OpenAI.FunctionToolCall.Status {
     }
 }
 
-extension OpenAI.FunctionToolCall {
+extension OpenAI.ReasoningItem {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case functionCall = "function_call"
+        case reasoning
     }
 }
 
-extension OpenAI.FunctionToolCall {
+extension OpenAI.ReasoningItem {
     public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case inProgress
         case completed

@@ -4,9 +4,9 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     public indirect enum RealtimeAudioFormatsForm: Hashable, Sendable, Form.Coded {
-        case object(OpenAI.RealtimeAudioFormatsForm.Object)
-        case objectValue(OpenAI.RealtimeAudioFormatsForm.ObjectValue)
-        case objectValueValue(OpenAI.RealtimeAudioFormatsForm.ObjectValueValue)
+        case pcmAudioFormat(OpenAI.RealtimeAudioFormatsForm.PcmAudioFormat)
+        case pcmuAudioFormat(OpenAI.RealtimeAudioFormatsForm.PcmuAudioFormat)
+        case pcmaAudioFormat(OpenAI.RealtimeAudioFormatsForm.PcmaAudioFormat)
     }
 }
 
@@ -14,16 +14,16 @@ extension OpenAI.RealtimeAudioFormatsForm {
     public static var fields: OpenAI.Choices<Self> {
         .init(
             read: { (node: Form.Node) throws(Form.Error) in
-                if let value = OpenAI.read(OpenAI.RealtimeAudioFormatsForm.Object.fields, node) { return .object(value) }
-                if let value = OpenAI.read(OpenAI.RealtimeAudioFormatsForm.ObjectValue.fields, node) { return .objectValue(value) }
-                if let value = OpenAI.read(OpenAI.RealtimeAudioFormatsForm.ObjectValueValue.fields, node) { return .objectValueValue(value) }
+                if let value = OpenAI.read(OpenAI.RealtimeAudioFormatsForm.PcmAudioFormat.fields, node) { return .pcmAudioFormat(value) }
+                if let value = OpenAI.read(OpenAI.RealtimeAudioFormatsForm.PcmuAudioFormat.fields, node) { return .pcmuAudioFormat(value) }
+                if let value = OpenAI.read(OpenAI.RealtimeAudioFormatsForm.PcmaAudioFormat.fields, node) { return .pcmaAudioFormat(value) }
                 throw .shape(path: [], expected: "one of 3 forms")
             },
             write: { (value: Self, node: inout Form.Node) throws(Form.Error) in
                 switch value {
-                case .object(let value): try OpenAI.RealtimeAudioFormatsForm.Object.fields.serialize(value, into: &node)
-                case .objectValue(let value): try OpenAI.RealtimeAudioFormatsForm.ObjectValue.fields.serialize(value, into: &node)
-                case .objectValueValue(let value): try OpenAI.RealtimeAudioFormatsForm.ObjectValueValue.fields.serialize(value, into: &node)
+                case .pcmAudioFormat(let value): try OpenAI.RealtimeAudioFormatsForm.PcmAudioFormat.fields.serialize(value, into: &node)
+                case .pcmuAudioFormat(let value): try OpenAI.RealtimeAudioFormatsForm.PcmuAudioFormat.fields.serialize(value, into: &node)
+                case .pcmaAudioFormat(let value): try OpenAI.RealtimeAudioFormatsForm.PcmaAudioFormat.fields.serialize(value, into: &node)
                 }
             }
         )
@@ -32,7 +32,7 @@ extension OpenAI.RealtimeAudioFormatsForm {
 
 extension OpenAI.RealtimeAudioFormatsForm {
     @Form(keys: .snake, arrays: .repeated)
-    public struct Object: Hashable, Sendable, Form.Coded {
+    public struct PcmAudioFormat: Hashable, Sendable, Form.Coded {
         public var type: String?
         public var rate: Int64?
 
@@ -45,7 +45,7 @@ extension OpenAI.RealtimeAudioFormatsForm {
 
 extension OpenAI.RealtimeAudioFormatsForm {
     @Form(keys: .snake, arrays: .repeated)
-    public struct ObjectValue: Hashable, Sendable, Form.Coded {
+    public struct PcmuAudioFormat: Hashable, Sendable, Form.Coded {
         public var type: String?
 
         public init(type: String? = nil) {
@@ -56,7 +56,7 @@ extension OpenAI.RealtimeAudioFormatsForm {
 
 extension OpenAI.RealtimeAudioFormatsForm {
     @Form(keys: .snake, arrays: .repeated)
-    public struct ObjectValueValue: Hashable, Sendable, Form.Coded {
+    public struct PcmaAudioFormat: Hashable, Sendable, Form.Coded {
         public var type: String?
 
         public init(type: String? = nil) {

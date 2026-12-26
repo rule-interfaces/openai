@@ -8,7 +8,6 @@ public import JSON_Macros
 public import OpenAI_Contracts_1
 public import OpenAI_Contracts_2
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_2
 
 extension OpenAIContracts5 {

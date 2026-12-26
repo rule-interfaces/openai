@@ -1,6 +1,5 @@
 public import OpenAI_Contracts_3
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_2
 public import OpenAI_Types_4
 
@@ -17,11 +16,11 @@ extension OpenAI.Path {
 extension OpenAI.Path.VectorStores {
     public func get(
         limit: Int64? = nil,
-        order: OpenAIContracts3.VectorStores.Request.GetQueryQuery.Order? = nil,
+        order: OpenAIContracts3.VectorStores.Request.GetQuery.Order? = nil,
         after: String? = nil,
         before: String? = nil
     ) async throws(OpenAI.Failure) -> OpenAI.ListVectorStoresResponse {
-        try await self.contract.vectorStores.get(OpenAIContracts3.VectorStores.Request.GetQueryQuery(limit: limit, order: order, after: after, before: before))
+        try await self.contract.vectorStores.get(OpenAIContracts3.VectorStores.Request.GetQuery(limit: limit, order: order, after: after, before: before))
     }
 
     public func create(

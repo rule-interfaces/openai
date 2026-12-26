@@ -1,91 +1,75 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaVideoReadCall: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaVideoReadCall.TypeValue
+    public struct CustomToolCallResource: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.CustomToolCallResource.TypeValue
         public var id: String
         public var callId: String
-        public var status: OpenAI.BetaVideoReadCall.Status
-        public var agent: OpenAI.BetaAgentTag?
-        public var execution: OpenAI.BetaVideoReadCall.Execution?
-        public var fileId: String?
-        public var videoId: String?
-        public var startSeconds: Double?
-        public var endSeconds: Double?
-        public var compression: Double?
-        public var modalities: [OpenAI.BetaVideoReadCall.Modalities]?
-        public var frames: OpenAI.BetaVideoFrameOptions?
+        public var name: String
+        public var input: String
+        public var status: OpenAI.CustomToolCallResource.Status
+        public var caller: OpenAI.ToolCallCaller?
+        public var namespace: String?
+        public var async: Bool?
+        public var createdBy: String?
 
         public init(
             id: String,
             callId: String,
-            status: OpenAI.BetaVideoReadCall.Status,
-            agent: OpenAI.BetaAgentTag? = nil,
-            execution: OpenAI.BetaVideoReadCall.Execution? = nil,
-            fileId: String? = nil,
-            videoId: String? = nil,
-            startSeconds: Double? = nil,
-            endSeconds: Double? = nil,
-            compression: Double? = nil,
-            modalities: [OpenAI.BetaVideoReadCall.Modalities]? = nil,
-            frames: OpenAI.BetaVideoFrameOptions? = nil
+            name: String,
+            input: String,
+            status: OpenAI.CustomToolCallResource.Status,
+            caller: OpenAI.ToolCallCaller? = nil,
+            namespace: String? = nil,
+            async: Bool? = nil,
+            createdBy: String? = nil
         ) {
             self.id = id
             self.callId = callId
+            self.name = name
+            self.input = input
             self.status = status
-            self.agent = agent
-            self.execution = execution
-            self.fileId = fileId
-            self.videoId = videoId
-            self.startSeconds = startSeconds
-            self.endSeconds = endSeconds
-            self.compression = compression
-            self.modalities = modalities
-            self.frames = frames
-            self.type = .videoReadCall
+            self.caller = caller
+            self.namespace = namespace
+            self.async = async
+            self.createdBy = createdBy
+            self.type = .customToolCall
         }
 
         private init(
-            type: OpenAI.BetaVideoReadCall.TypeValue,
+            type: OpenAI.CustomToolCallResource.TypeValue,
             id: String,
             callId: String,
-            status: OpenAI.BetaVideoReadCall.Status,
-            agent: OpenAI.BetaAgentTag?,
-            execution: OpenAI.BetaVideoReadCall.Execution?,
-            fileId: String?,
-            videoId: String?,
-            startSeconds: Double?,
-            endSeconds: Double?,
-            compression: Double?,
-            modalities: [OpenAI.BetaVideoReadCall.Modalities]?,
-            frames: OpenAI.BetaVideoFrameOptions?
+            name: String,
+            input: String,
+            status: OpenAI.CustomToolCallResource.Status,
+            caller: OpenAI.ToolCallCaller?,
+            namespace: String?,
+            async: Bool?,
+            createdBy: String?
         ) {
             self.type = type
             self.id = id
             self.callId = callId
+            self.name = name
+            self.input = input
             self.status = status
-            self.agent = agent
-            self.execution = execution
-            self.fileId = fileId
-            self.videoId = videoId
-            self.startSeconds = startSeconds
-            self.endSeconds = endSeconds
-            self.compression = compression
-            self.modalities = modalities
-            self.frames = frames
+            self.caller = caller
+            self.namespace = namespace
+            self.async = async
+            self.createdBy = createdBy
         }
     }
 }
 
-extension OpenAI.BetaVideoReadCall.TypeValue {
+extension OpenAI.CustomToolCallResource.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaVideoReadCall.Status {
+extension OpenAI.CustomToolCallResource.Status {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -108,75 +92,17 @@ extension OpenAI.BetaVideoReadCall.Status {
     }
 }
 
-extension OpenAI.BetaVideoReadCall.Execution {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "client": .client
-            case "server": .server
-            default: .other(rawValue)
-            }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .client: "client"
-        case .server: "server"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.BetaVideoReadCall.Modalities {
-    public init(rawValue: String) {
-        self =
-            switch rawValue {
-            case "frames": .frames
-            case "audio": .audio
-            default: .other(rawValue)
-            }
-    }
-
-    public var rawValue: String { description }
-
-    public var description: String {
-        switch self {
-        case .frames: "frames"
-        case .audio: "audio"
-        case .other(let value): value
-        }
-    }
-}
-
-extension OpenAI.BetaVideoReadCall {
+extension OpenAI.CustomToolCallResource {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case videoReadCall = "video_read_call"
+        case customToolCall = "custom_tool_call"
     }
 }
 
-extension OpenAI.BetaVideoReadCall {
+extension OpenAI.CustomToolCallResource {
     public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case inProgress
         case completed
         case incomplete
-        case other(String)
-    }
-}
-
-extension OpenAI.BetaVideoReadCall {
-    public enum Execution: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case client
-        case server
-        case other(String)
-    }
-}
-
-extension OpenAI.BetaVideoReadCall {
-    public enum Modalities: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case frames
-        case audio
         case other(String)
     }
 }

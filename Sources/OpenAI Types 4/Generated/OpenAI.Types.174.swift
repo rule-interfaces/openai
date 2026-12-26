@@ -5,15 +5,34 @@ public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct FunctionShellCallOutputContentParam: Hashable, Sendable, JSON.Coded {
-        public var stdout: String
-        public var stderr: String
-        public var outcome: OpenAI.FunctionShellCallOutputOutcomeParam
+    public struct OutputTextContent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.OutputTextContent.TypeValue
+        public var text: String
+        public var annotations: [OpenAI.Annotation]
+        public var logprobs: [OpenAI.LogProb]
 
-        public init(stdout: String, stderr: String, outcome: OpenAI.FunctionShellCallOutputOutcomeParam) {
-            self.stdout = stdout
-            self.stderr = stderr
-            self.outcome = outcome
+        public init(text: String, annotations: [OpenAI.Annotation], logprobs: [OpenAI.LogProb]) {
+            self.text = text
+            self.annotations = annotations
+            self.logprobs = logprobs
+            self.type = .outputText
         }
+
+        private init(type: OpenAI.OutputTextContent.TypeValue, text: String, annotations: [OpenAI.Annotation], logprobs: [OpenAI.LogProb]) {
+            self.type = type
+            self.text = text
+            self.annotations = annotations
+            self.logprobs = logprobs
+        }
+    }
+}
+
+extension OpenAI.OutputTextContent.TypeValue {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.OutputTextContent {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case outputText = "output_text"
     }
 }

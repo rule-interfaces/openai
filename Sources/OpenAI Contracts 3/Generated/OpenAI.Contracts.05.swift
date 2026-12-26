@@ -19,7 +19,7 @@ extension OpenAIContracts3 {
     public struct Files: Files.Interface, Sendable {
         public protocol Interface {
             var content: OpenAIContracts3.Files.Content { get }
-            func get(_ query: OpenAIContracts3.Files.Request.GetQueryQuery) async throws(OpenAI.Failure) -> OpenAI.ListFilesResponse
+            func get(_ query: OpenAIContracts3.Files.Request.GetQuery) async throws(OpenAI.Failure) -> OpenAI.ListFilesResponse
             func create(_ request: OpenAIContracts3.Files.Request.Create) async throws(OpenAI.Failure) -> OpenAI.OpenAIFile
             func get(fileId: String) async throws(OpenAI.Failure) -> OpenAI.OpenAIFile
             func delete(fileId: String) async throws(OpenAI.Failure) -> OpenAI.DeleteFileResponse
@@ -34,7 +34,7 @@ extension OpenAIContracts3.Files.GetQuery: HTTP.Operation {
     public static var route: HTTP.Route<Input> {
         .get
         "v1/files"
-        HTTP.Query.form(OpenAIContracts3.Files.Request.GetQueryQuery.self)
+        HTTP.Query.form(OpenAIContracts3.Files.Request.GetQuery.self)
     }
 }
 
@@ -71,13 +71,13 @@ extension OpenAIContracts3.Files {
 
 extension OpenAIContracts3.Files.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct GetQueryQuery: Hashable, Sendable, Form.Coded {
+    public struct GetQuery: Hashable, Sendable, Form.Coded {
         public var purpose: String?
         public var limit: Int64?
-        public var order: OpenAIContracts3.Files.Request.GetQueryQuery.Order?
+        public var order: OpenAIContracts3.Files.Request.GetQuery.Order?
         public var after: String?
 
-        public init(purpose: String? = nil, limit: Int64? = nil, order: OpenAIContracts3.Files.Request.GetQueryQuery.Order? = nil, after: String? = nil) {
+        public init(purpose: String? = nil, limit: Int64? = nil, order: OpenAIContracts3.Files.Request.GetQuery.Order? = nil, after: String? = nil) {
             self.purpose = purpose
             self.limit = limit
             self.order = order
@@ -100,11 +100,11 @@ extension OpenAIContracts3.Files.Request {
     }
 }
 
-extension OpenAIContracts3.Files.Request.GetQueryQuery.Order {
+extension OpenAIContracts3.Files.Request.GetQuery.Order {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.Files.Request.GetQueryQuery {
+extension OpenAIContracts3.Files.Request.GetQuery {
     public enum Order: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case asc
         case desc

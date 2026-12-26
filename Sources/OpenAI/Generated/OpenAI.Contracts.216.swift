@@ -1,7 +1,6 @@
 public import Byte
 import OpenAI_Contracts_2
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAI.Path.Container.File {
     public struct Content: Sendable {

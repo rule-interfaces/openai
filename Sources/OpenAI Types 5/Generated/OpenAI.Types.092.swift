@@ -5,8 +5,8 @@ public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionEventAgentSessionTurnCancelled: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SessionEventAgentSessionTurnCancelled.TypeValue
+    public struct SessionEventAgentSessionTurnCompleted: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.SessionEventAgentSessionTurnCompleted.TypeValue
         public var eventId: String
         public var sessionId: String
         public var turnId: String
@@ -21,11 +21,11 @@ extension OpenAI {
             self.turn = turn
             self.usage = usage
             self.obfuscation = obfuscation
-            self.type = .agentSessionTurnCancelled
+            self.type = .agentSessionTurnCompleted
         }
 
         private init(
-            type: OpenAI.SessionEventAgentSessionTurnCancelled.TypeValue,
+            type: OpenAI.SessionEventAgentSessionTurnCompleted.TypeValue,
             eventId: String,
             sessionId: String,
             turnId: String,
@@ -44,12 +44,12 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.SessionEventAgentSessionTurnCancelled.TypeValue {
+extension OpenAI.SessionEventAgentSessionTurnCompleted.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SessionEventAgentSessionTurnCancelled {
+extension OpenAI.SessionEventAgentSessionTurnCompleted {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case agentSessionTurnCancelled = "agent.session.turn.cancelled"
+        case agentSessionTurnCompleted = "agent.session.turn.completed"
     }
 }

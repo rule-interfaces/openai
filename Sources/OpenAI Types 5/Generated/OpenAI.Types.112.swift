@@ -1,43 +1,41 @@
 public import JSON
+public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
 public import OpenAI_Types_4
 
 extension OpenAI {
-    public enum BetaVideoInputItemParam: Hashable, Sendable, JSON.Coded {
-        indirect case betaVideoMetadataCallItemParam(OpenAI.BetaVideoMetadataCallItemParam)
-        indirect case betaVideoReadCallItemParam(OpenAI.BetaVideoReadCallItemParam)
-        indirect case betaVideoMetadataCallOutputItemParam(OpenAI.BetaVideoMetadataCallOutputItemParam)
-        indirect case betaVideoReadCallOutputItemParam(OpenAI.BetaVideoReadCallOutputItemParam)
-        case other(JSON)
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct CreateVaultCredentialAuthParamMcpOauth: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.CreateVaultCredentialAuthParamMcpOauth.TypeValue
+        public var mcpServerUrl: String
+        public var accessToken: String
+        public var expiresAt: String?
+        public var refresh: OpenAI.CreateMcpOauthRefreshParam?
+
+        public init(mcpServerUrl: String, accessToken: String, expiresAt: String? = nil, refresh: OpenAI.CreateMcpOauthRefreshParam? = nil) {
+            self.mcpServerUrl = mcpServerUrl
+            self.accessToken = accessToken
+            self.expiresAt = expiresAt
+            self.refresh = refresh
+            self.type = .mcpOauth
+        }
+
+        private init(type: OpenAI.CreateVaultCredentialAuthParamMcpOauth.TypeValue, mcpServerUrl: String, accessToken: String, expiresAt: String?, refresh: OpenAI.CreateMcpOauthRefreshParam?) {
+            self.type = type
+            self.mcpServerUrl = mcpServerUrl
+            self.accessToken = accessToken
+            self.expiresAt = expiresAt
+            self.refresh = refresh
+        }
     }
 }
 
-extension OpenAI.BetaVideoInputItemParam {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("video_read_call") && json["status"] == .string("completed") {
-                    return .betaVideoReadCallItemParam(try OpenAI.BetaVideoReadCallItemParam.coder.parse(json: json))
-                }
-                if json.isObject && json["type"] == .string("video_read_call_output") && json["status"] == .string("completed") {
-                    return .betaVideoReadCallOutputItemParam(try OpenAI.BetaVideoReadCallOutputItemParam.coder.parse(json: json))
-                }
-                if json.isObject && json["type"] == .string("video_metadata_call") { return .betaVideoMetadataCallItemParam(try OpenAI.BetaVideoMetadataCallItemParam.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("video_metadata_call_output") {
-                    return .betaVideoMetadataCallOutputItemParam(try OpenAI.BetaVideoMetadataCallOutputItemParam.coder.parse(json: json))
-                }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .betaVideoMetadataCallItemParam(let value): try OpenAI.BetaVideoMetadataCallItemParam.coder.json(value)
-                case .betaVideoReadCallItemParam(let value): try OpenAI.BetaVideoReadCallItemParam.coder.json(value)
-                case .betaVideoMetadataCallOutputItemParam(let value): try OpenAI.BetaVideoMetadataCallOutputItemParam.coder.json(value)
-                case .betaVideoReadCallOutputItemParam(let value): try OpenAI.BetaVideoReadCallOutputItemParam.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
+extension OpenAI.CreateVaultCredentialAuthParamMcpOauth.TypeValue {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.CreateVaultCredentialAuthParamMcpOauth {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case mcpOauth = "mcp_oauth"
     }
 }

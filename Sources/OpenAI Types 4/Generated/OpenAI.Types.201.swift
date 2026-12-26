@@ -1,83 +1,71 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
 public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct EnvironmentResourceOpenaiHosted: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.EnvironmentResourceOpenaiHosted.TypeValue
-        public var id: String
-        public var packages: OpenAI.EnvironmentPackagesResource
-        public var network: OpenAI.NetworkPolicyResource
-        public var desktop: OpenAI.DesktopResource
-        public var capabilityDirectories: [String]
-        public var skills: [OpenAI.HostedSkillResource]
-        public var plugins: [OpenAI.HostedPluginResourceInline]
-        public var files: [OpenAI.HostedEnvironmentFileResource]
-        public var containerSize: OpenAI.EnvironmentResourceOpenaiHosted.ContainerSize?
+    public struct PersistedAgentToolResourceMcp: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.PersistedAgentToolResourceMcp.TypeValue
+        public var serverLabel: String
+        public var transport: OpenAI.PersistedMcpTransportResource
+        public var requestMetadata: JSON
+        public var required: Bool
+        public var connectionOrigin: OpenAI.PersistedAgentToolResourceMcp.ConnectionOrigin
+        public var credentialId: String?
+        public var allowedTools: [String]?
 
         public init(
-            id: String,
-            packages: OpenAI.EnvironmentPackagesResource,
-            network: OpenAI.NetworkPolicyResource,
-            desktop: OpenAI.DesktopResource,
-            capabilityDirectories: [String],
-            skills: [OpenAI.HostedSkillResource],
-            plugins: [OpenAI.HostedPluginResourceInline],
-            files: [OpenAI.HostedEnvironmentFileResource],
-            containerSize: OpenAI.EnvironmentResourceOpenaiHosted.ContainerSize? = nil
+            serverLabel: String,
+            transport: OpenAI.PersistedMcpTransportResource,
+            requestMetadata: JSON,
+            required: Bool,
+            connectionOrigin: OpenAI.PersistedAgentToolResourceMcp.ConnectionOrigin,
+            credentialId: String? = nil,
+            allowedTools: [String]? = nil
         ) {
-            self.id = id
-            self.packages = packages
-            self.network = network
-            self.desktop = desktop
-            self.capabilityDirectories = capabilityDirectories
-            self.skills = skills
-            self.plugins = plugins
-            self.files = files
-            self.containerSize = containerSize
-            self.type = .openaiHosted
+            self.serverLabel = serverLabel
+            self.transport = transport
+            self.requestMetadata = requestMetadata
+            self.required = required
+            self.connectionOrigin = connectionOrigin
+            self.credentialId = credentialId
+            self.allowedTools = allowedTools
+            self.type = .mcp
         }
 
         private init(
-            type: OpenAI.EnvironmentResourceOpenaiHosted.TypeValue,
-            id: String,
-            packages: OpenAI.EnvironmentPackagesResource,
-            network: OpenAI.NetworkPolicyResource,
-            desktop: OpenAI.DesktopResource,
-            capabilityDirectories: [String],
-            skills: [OpenAI.HostedSkillResource],
-            plugins: [OpenAI.HostedPluginResourceInline],
-            files: [OpenAI.HostedEnvironmentFileResource],
-            containerSize: OpenAI.EnvironmentResourceOpenaiHosted.ContainerSize?
+            type: OpenAI.PersistedAgentToolResourceMcp.TypeValue,
+            serverLabel: String,
+            transport: OpenAI.PersistedMcpTransportResource,
+            requestMetadata: JSON,
+            required: Bool,
+            connectionOrigin: OpenAI.PersistedAgentToolResourceMcp.ConnectionOrigin,
+            credentialId: String?,
+            allowedTools: [String]?
         ) {
             self.type = type
-            self.id = id
-            self.packages = packages
-            self.network = network
-            self.desktop = desktop
-            self.capabilityDirectories = capabilityDirectories
-            self.skills = skills
-            self.plugins = plugins
-            self.files = files
-            self.containerSize = containerSize
+            self.serverLabel = serverLabel
+            self.transport = transport
+            self.requestMetadata = requestMetadata
+            self.required = required
+            self.connectionOrigin = connectionOrigin
+            self.credentialId = credentialId
+            self.allowedTools = allowedTools
         }
     }
 }
 
-extension OpenAI.EnvironmentResourceOpenaiHosted.TypeValue {
+extension OpenAI.PersistedAgentToolResourceMcp.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.EnvironmentResourceOpenaiHosted.ContainerSize {
+extension OpenAI.PersistedAgentToolResourceMcp.ConnectionOrigin {
     public init(rawValue: String) {
         self =
             switch rawValue {
-            case "small": .small
-            case "medium": .medium
-            case "large": .large
+            case "service": .service
+            case "environment": .environment
             default: .other(rawValue)
             }
     }
@@ -86,25 +74,23 @@ extension OpenAI.EnvironmentResourceOpenaiHosted.ContainerSize {
 
     public var description: String {
         switch self {
-        case .small: "small"
-        case .medium: "medium"
-        case .large: "large"
+        case .service: "service"
+        case .environment: "environment"
         case .other(let value): value
         }
     }
 }
 
-extension OpenAI.EnvironmentResourceOpenaiHosted {
+extension OpenAI.PersistedAgentToolResourceMcp {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case openaiHosted = "openai_hosted"
+        case mcp
     }
 }
 
-extension OpenAI.EnvironmentResourceOpenaiHosted {
-    public enum ContainerSize: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case small
-        case medium
-        case large
+extension OpenAI.PersistedAgentToolResourceMcp {
+    public enum ConnectionOrigin: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case service
+        case environment
         case other(String)
     }
 }

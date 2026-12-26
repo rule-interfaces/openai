@@ -1,30 +1,25 @@
 public import JSON
+public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
+public import OpenAI_Types_3
 
 extension OpenAI {
-    public enum TextFormatResource: Hashable, Sendable, JSON.Coded {
-        indirect case textFormatResourceText(OpenAI.TextFormatResourceText)
-        indirect case textFormatResourceJsonSchema(OpenAI.TextFormatResourceJsonSchema)
-        case other(JSON)
-    }
-}
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct CreateMcpOauthRefreshParam: Hashable, Sendable, JSON.Coded {
+        public var tokenEndpoint: String
+        public var clientId: String
+        public var refreshToken: String
+        public var tokenEndpointAuth: OpenAI.CreateMcpOauthTokenEndpointAuthParam
+        public var resource: String?
+        public var scope: String?
 
-extension OpenAI.TextFormatResource {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("json_schema") { return .textFormatResourceJsonSchema(try OpenAI.TextFormatResourceJsonSchema.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("text") { return .textFormatResourceText(try OpenAI.TextFormatResourceText.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .textFormatResourceText(let value): try OpenAI.TextFormatResourceText.coder.json(value)
-                case .textFormatResourceJsonSchema(let value): try OpenAI.TextFormatResourceJsonSchema.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
+        public init(tokenEndpoint: String, clientId: String, refreshToken: String, tokenEndpointAuth: OpenAI.CreateMcpOauthTokenEndpointAuthParam, resource: String? = nil, scope: String? = nil) {
+            self.tokenEndpoint = tokenEndpoint
+            self.clientId = clientId
+            self.refreshToken = refreshToken
+            self.tokenEndpointAuth = tokenEndpointAuth
+            self.resource = resource
+            self.scope = scope
+        }
     }
 }

@@ -11,7 +11,6 @@ import IETF_RFC_9110
 public import Interface
 public import JSON
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_2
 public import OpenAI_Types_3
 public import OpenAI_Types_4

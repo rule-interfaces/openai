@@ -1,45 +1,30 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
+public import OpenAI_Types_2
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct InputMessageResource2: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.InputMessageResource2.TypeValue
-        public let role: OpenAI.InputMessageResource2.Role
-        public var content: [OpenAI.InputContentResource]
-
-        public init(content: [OpenAI.InputContentResource]) {
-            self.content = content
-            self.type = .message
-            self.role = .user
-        }
-
-        private init(type: OpenAI.InputMessageResource2.TypeValue, role: OpenAI.InputMessageResource2.Role, content: [OpenAI.InputContentResource]) {
-            self.type = type
-            self.role = role
-            self.content = content
-        }
+    public enum AssistantTextParam: Hashable, Sendable, JSON.Coded {
+        indirect case any(OpenAI.SessionTextParam)
+        indirect case list([OpenAI.SessionOutputTextParamOutputText])
+        case other(JSON)
     }
 }
 
-extension OpenAI.InputMessageResource2.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.InputMessageResource2.Role {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.InputMessageResource2 {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case message
-    }
-}
-
-extension OpenAI.InputMessageResource2 {
-    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case user
+extension OpenAI.AssistantTextParam {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if true { return .any(try OpenAI.SessionTextParam.coder.parse(json: json)) }
+                if json.isArray { return .list(try JSON.Array(OpenAI.SessionOutputTextParamOutputText.coder).parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .any(let value): try OpenAI.SessionTextParam.coder.json(value)
+                case .list(let value): try JSON.Array(OpenAI.SessionOutputTextParamOutputText.coder).json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }

@@ -1,57 +1,47 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
-public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ResponseConfigurationUpdate: Hashable, Sendable, JSON.Coded {
+    public struct AdditionalTools: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.AdditionalTools.TypeValue
         public var id: String
-        public let type: OpenAI.ResponseConfigurationUpdate.TypeValue
-        public var reasoning: OpenAI.ResponseConfigurationUpdate.Reasoning?
-        public var text: OpenAI.ResponseConfigurationUpdate.Text?
-        public var tools: OpenAI.ConfigurationToolUpdate?
+        public var role: OpenAI.AdditionalTools.Role
+        public var tools: [OpenAI.ReplayTool]
 
-        public init(id: String, reasoning: OpenAI.ResponseConfigurationUpdate.Reasoning? = nil, text: OpenAI.ResponseConfigurationUpdate.Text? = nil, tools: OpenAI.ConfigurationToolUpdate? = nil) {
+        public init(id: String, role: OpenAI.AdditionalTools.Role, tools: [OpenAI.ReplayTool]) {
             self.id = id
-            self.reasoning = reasoning
-            self.text = text
+            self.role = role
             self.tools = tools
-            self.type = .configurationUpdate
+            self.type = .additionalTools
         }
 
-        private init(
-            id: String,
-            type: OpenAI.ResponseConfigurationUpdate.TypeValue,
-            reasoning: OpenAI.ResponseConfigurationUpdate.Reasoning?,
-            text: OpenAI.ResponseConfigurationUpdate.Text?,
-            tools: OpenAI.ConfigurationToolUpdate?
-        ) {
-            self.id = id
+        private init(type: OpenAI.AdditionalTools.TypeValue, id: String, role: OpenAI.AdditionalTools.Role, tools: [OpenAI.ReplayTool]) {
             self.type = type
-            self.reasoning = reasoning
-            self.text = text
+            self.id = id
+            self.role = role
             self.tools = tools
         }
     }
 }
 
-extension OpenAI.ResponseConfigurationUpdate.TypeValue {
+extension OpenAI.AdditionalTools.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ResponseConfigurationUpdate.Reasoning.Effort {
+extension OpenAI.AdditionalTools.Role {
     public init(rawValue: String) {
         self =
             switch rawValue {
-            case "none": .none
-            case "minimal": .minimal
-            case "low": .low
-            case "medium": .medium
-            case "high": .high
-            case "xhigh": .xhigh
-            case "max": .max
+            case "unknown": .unknown
+            case "user": .user
+            case "assistant": .assistant
+            case "system": .system
+            case "critic": .critic
+            case "discriminator": .discriminator
+            case "developer": .developer
+            case "tool": .tool
             default: .other(rawValue)
             }
     }
@@ -60,84 +50,35 @@ extension OpenAI.ResponseConfigurationUpdate.Reasoning.Effort {
 
     public var description: String {
         switch self {
-        case .none: "none"
-        case .minimal: "minimal"
-        case .low: "low"
-        case .medium: "medium"
-        case .high: "high"
-        case .xhigh: "xhigh"
-        case .max: "max"
+        case .unknown: "unknown"
+        case .user: "user"
+        case .assistant: "assistant"
+        case .system: "system"
+        case .critic: "critic"
+        case .discriminator: "discriminator"
+        case .developer: "developer"
+        case .tool: "tool"
         case .other(let value): value
         }
     }
 }
 
-extension OpenAI.ResponseConfigurationUpdate.Reasoning {
-    public enum Effort: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case none
-        case minimal
-        case low
-        case medium
-        case high
-        case xhigh
-        case max
-        case other(String)
-    }
-}
-
-extension OpenAI.ResponseConfigurationUpdate.Text.Format {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("json_schema") { return .textResponseFormatJsonSchema(try OpenAI.TextResponseFormatJsonSchema.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("text") { return .responseFormatText(try OpenAI.ResponseFormatText.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .responseFormatText(let value): try OpenAI.ResponseFormatText.coder.json(value)
-                case .textResponseFormatJsonSchema(let value): try OpenAI.TextResponseFormatJsonSchema.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
-}
-
-extension OpenAI.ResponseConfigurationUpdate.Text {
-    public enum Format: Hashable, Sendable, JSON.Coded {
-        indirect case responseFormatText(OpenAI.ResponseFormatText)
-        indirect case textResponseFormatJsonSchema(OpenAI.TextResponseFormatJsonSchema)
-        case other(JSON)
-    }
-}
-
-extension OpenAI.ResponseConfigurationUpdate {
+extension OpenAI.AdditionalTools {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case configurationUpdate = "configuration_update"
+        case additionalTools = "additional_tools"
     }
 }
 
-extension OpenAI.ResponseConfigurationUpdate {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Reasoning: Hashable, Sendable, JSON.Coded {
-        public var experimental: OpenAI.ExperimentalReasoning?
-        public var effort: OpenAI.ResponseConfigurationUpdate.Reasoning.Effort?
-
-        public init(experimental: OpenAI.ExperimentalReasoning? = nil, effort: OpenAI.ResponseConfigurationUpdate.Reasoning.Effort? = nil) {
-            self.experimental = experimental
-            self.effort = effort
-        }
-    }
-}
-
-extension OpenAI.ResponseConfigurationUpdate {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Text: Hashable, Sendable, JSON.Coded {
-        public var format: OpenAI.ResponseConfigurationUpdate.Text.Format
-
-        public init(format: OpenAI.ResponseConfigurationUpdate.Text.Format) {
-            self.format = format
-        }
+extension OpenAI.AdditionalTools {
+    public enum Role: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case unknown
+        case user
+        case assistant
+        case system
+        case critic
+        case discriminator
+        case developer
+        case tool
+        case other(String)
     }
 }

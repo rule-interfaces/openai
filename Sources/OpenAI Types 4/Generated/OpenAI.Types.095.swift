@@ -5,26 +5,30 @@ public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ChatCompletionRequestDeveloperMessage: Hashable, Sendable, JSON.Coded {
-        public var content: OpenAI.ChatCompletionRequestDeveloperMessage.Content
-        public let role: OpenAI.ChatCompletionRequestDeveloperMessage.Role
-        public var name: String?
+    public struct ChatCompletionRequestToolMessage: Hashable, Sendable, JSON.Coded {
+        public let role: OpenAI.ChatCompletionRequestToolMessage.Role
+        public var content: OpenAI.ChatCompletionRequestToolMessage.Content
+        public var toolCallId: String
 
-        public init(content: OpenAI.ChatCompletionRequestDeveloperMessage.Content, name: String? = nil) {
+        public init(content: OpenAI.ChatCompletionRequestToolMessage.Content, toolCallId: String) {
             self.content = content
-            self.name = name
-            self.role = .developer
+            self.toolCallId = toolCallId
+            self.role = .tool
         }
 
-        private init(content: OpenAI.ChatCompletionRequestDeveloperMessage.Content, role: OpenAI.ChatCompletionRequestDeveloperMessage.Role, name: String?) {
-            self.content = content
+        private init(role: OpenAI.ChatCompletionRequestToolMessage.Role, content: OpenAI.ChatCompletionRequestToolMessage.Content, toolCallId: String) {
             self.role = role
-            self.name = name
+            self.content = content
+            self.toolCallId = toolCallId
         }
     }
 }
 
-extension OpenAI.ChatCompletionRequestDeveloperMessage.Content {
+extension OpenAI.ChatCompletionRequestToolMessage.Role {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.ChatCompletionRequestToolMessage.Content {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
@@ -43,20 +47,16 @@ extension OpenAI.ChatCompletionRequestDeveloperMessage.Content {
     }
 }
 
-extension OpenAI.ChatCompletionRequestDeveloperMessage.Role {
-    public var description: String { rawValue }
+extension OpenAI.ChatCompletionRequestToolMessage {
+    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case tool
+    }
 }
 
-extension OpenAI.ChatCompletionRequestDeveloperMessage {
+extension OpenAI.ChatCompletionRequestToolMessage {
     public enum Content: Hashable, Sendable, JSON.Coded {
         indirect case text(String)
         indirect case list([OpenAI.ChatCompletionRequestMessageContentPartText])
         case other(JSON)
-    }
-}
-
-extension OpenAI.ChatCompletionRequestDeveloperMessage {
-    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case developer
     }
 }

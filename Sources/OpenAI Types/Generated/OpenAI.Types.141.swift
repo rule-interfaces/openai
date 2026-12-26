@@ -1,31 +1,31 @@
 public import JSON
+public import JSON_Macros
 public import OpenAI_Types_1
 
 extension OpenAI {
-    public enum AutomationTargetResource: Hashable, Sendable, JSON.Coded {
-        indirect case automationTargetResourceNewSession(OpenAI.AutomationTargetResourceNewSession)
-        indirect case automationTargetResourceExistingSession(OpenAI.AutomationTargetResourceExistingSession)
-        case other(JSON)
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct AutomationInvocationSourceResourceAutomation: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.AutomationInvocationSourceResourceAutomation.TypeValue
+        public var automation: OpenAI.AutomationResource
+
+        public init(automation: OpenAI.AutomationResource) {
+            self.automation = automation
+            self.type = .automation
+        }
+
+        private init(type: OpenAI.AutomationInvocationSourceResourceAutomation.TypeValue, automation: OpenAI.AutomationResource) {
+            self.type = type
+            self.automation = automation
+        }
     }
 }
 
-extension OpenAI.AutomationTargetResource {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("new_session") { return .automationTargetResourceNewSession(try OpenAI.AutomationTargetResourceNewSession.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("existing_session") {
-                    return .automationTargetResourceExistingSession(try OpenAI.AutomationTargetResourceExistingSession.coder.parse(json: json))
-                }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .automationTargetResourceNewSession(let value): try OpenAI.AutomationTargetResourceNewSession.coder.json(value)
-                case .automationTargetResourceExistingSession(let value): try OpenAI.AutomationTargetResourceExistingSession.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
+extension OpenAI.AutomationInvocationSourceResourceAutomation.TypeValue {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.AutomationInvocationSourceResourceAutomation {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case automation
     }
 }

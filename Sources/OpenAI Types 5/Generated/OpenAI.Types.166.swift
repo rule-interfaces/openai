@@ -1,31 +1,31 @@
 public import JSON
 public import OpenAI_Types_1
-public import OpenAI_Types_3
+public import OpenAI_Types_4
 
 extension OpenAI {
-    public enum VideoReferenceParam: Hashable, Sendable, JSON.Coded {
-        indirect case clientVideoReferenceParam(OpenAI.ClientVideoReferenceParam)
-        indirect case hostedVideoReferenceParam(OpenAI.HostedVideoReferenceParam)
+    public enum BetaInputAudioParam: Hashable, Sendable, JSON.Coded {
+        indirect case betaInputAudioUrlParam(OpenAI.BetaInputAudioUrlParam)
+        indirect case betaInputAudioFileParam(OpenAI.BetaInputAudioFileParam)
         case other(JSON)
     }
 }
 
-extension OpenAI.VideoReferenceParam {
+extension OpenAI.BetaInputAudioParam {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("input_video_reference") && json["execution"] == .string("client") {
-                    return .clientVideoReferenceParam(try OpenAI.ClientVideoReferenceParam.coder.parse(json: json))
+                if json.isObject && json["type"] == .string("input_audio") {
+                    do throws(JSON.Error) {
+                        return .betaInputAudioUrlParam(try OpenAI.BetaInputAudioUrlParam.coder.parse(json: json))
+                    } catch {}
                 }
-                if json.isObject && json["type"] == .string("input_video_reference") && json["execution"] == .string("server") {
-                    return .hostedVideoReferenceParam(try OpenAI.HostedVideoReferenceParam.coder.parse(json: json))
-                }
+                if json.isObject && json["type"] == .string("input_audio") { return .betaInputAudioFileParam(try OpenAI.BetaInputAudioFileParam.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .clientVideoReferenceParam(let value): try OpenAI.ClientVideoReferenceParam.coder.json(value)
-                case .hostedVideoReferenceParam(let value): try OpenAI.HostedVideoReferenceParam.coder.json(value)
+                case .betaInputAudioUrlParam(let value): try OpenAI.BetaInputAudioUrlParam.coder.json(value)
+                case .betaInputAudioFileParam(let value): try OpenAI.BetaInputAudioFileParam.coder.json(value)
                 case .other(let value): value
                 }
             }

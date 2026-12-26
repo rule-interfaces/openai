@@ -47,11 +47,11 @@ extension OpenAI.CreateEvalCompletionsRunDataSource.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object.TypeValue {
+extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object.Template {
+extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages.Template {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
@@ -74,13 +74,13 @@ extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object.Templat
     }
 }
 
-extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object {
+extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case template
     }
 }
 
-extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object {
+extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages {
     public enum Template: Hashable, Sendable, JSON.Coded {
         indirect case easyInputMessage(OpenAI.EasyInputMessage)
         indirect case evalItem(OpenAI.EvalItem)
@@ -88,11 +88,11 @@ extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object {
     }
 }
 
-extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ObjectValue.TypeValue {
+extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ItemReferenceInputMessages.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ObjectValue {
+extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ItemReferenceInputMessages {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case itemReference = "item_reference"
     }
@@ -102,14 +102,18 @@ extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("template") { return .object(try OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("item_reference") { return .objectValue(try OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ObjectValue.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("template") {
+                    return .templateInputMessages(try OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("item_reference") {
+                    return .itemReferenceInputMessages(try OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ItemReferenceInputMessages.coder.parse(json: json))
+                }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .object(let value): try OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object.coder.json(value)
-                case .objectValue(let value): try OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ObjectValue.coder.json(value)
+                case .templateInputMessages(let value): try OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages.coder.json(value)
+                case .itemReferenceInputMessages(let value): try OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ItemReferenceInputMessages.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -119,16 +123,19 @@ extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages {
 
 extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object.TypeValue
-        public var template: [OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object.Template]
+    public struct TemplateInputMessages: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages.TypeValue
+        public var template: [OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages.Template]
 
-        public init(template: [OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object.Template]) {
+        public init(template: [OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages.Template]) {
             self.template = template
             self.type = .template
         }
 
-        private init(type: OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object.TypeValue, template: [OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object.Template]) {
+        private init(
+            type: OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages.TypeValue,
+            template: [OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages.Template]
+        ) {
             self.type = type
             self.template = template
         }
@@ -137,8 +144,8 @@ extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages {
 
 extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ObjectValue: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ObjectValue.TypeValue
+    public struct ItemReferenceInputMessages: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ItemReferenceInputMessages.TypeValue
         public var itemReference: String
 
         public init(itemReference: String) {
@@ -146,7 +153,7 @@ extension OpenAI.CreateEvalCompletionsRunDataSource.InputMessages {
             self.type = .itemReference
         }
 
-        private init(type: OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ObjectValue.TypeValue, itemReference: String) {
+        private init(type: OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ItemReferenceInputMessages.TypeValue, itemReference: String) {
             self.type = type
             self.itemReference = itemReference
         }
@@ -256,8 +263,8 @@ extension OpenAI.CreateEvalCompletionsRunDataSource {
 
 extension OpenAI.CreateEvalCompletionsRunDataSource {
     public enum InputMessages: Hashable, Sendable, JSON.Coded {
-        indirect case object(OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.Object)
-        indirect case objectValue(OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ObjectValue)
+        indirect case templateInputMessages(OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.TemplateInputMessages)
+        indirect case itemReferenceInputMessages(OpenAI.CreateEvalCompletionsRunDataSource.InputMessages.ItemReferenceInputMessages)
         case other(JSON)
     }
 }

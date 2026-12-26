@@ -1,6 +1,7 @@
 public import Form
 public import Form_Macros
 public import HTTP
+import HTTP_Router
 import HTTP_Router_Form
 public import HTTP_Router_Interface
 public import HTTP_Router_JSON
@@ -55,6 +56,7 @@ extension OpenAIContracts4.Agents.Get: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .get
+        HTTP.Segments.Except("v1/agents/automations", "v1/agents/environments", "v1/agents/history_stores", "v1/agents/memory_stores", "v1/agents/sessions")
         "v1/agents"
         \.agentId
     }
@@ -64,6 +66,7 @@ extension OpenAIContracts4.Agents.Update: HTTP.Operation {
     @HTTP.Route<Input>.Builder
     public static var route: HTTP.Route<Input> {
         .post
+        HTTP.Segments.Except("v1/agents/automations", "v1/agents/environments", "v1/agents/history_stores", "v1/agents/memory_stores", "v1/agents/sessions")
         "v1/agents"
         \.agentId
         HTTP.Body.json(OpenAIContracts4.Agents.Request.Update.self)

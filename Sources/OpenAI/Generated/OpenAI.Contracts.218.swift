@@ -1,6 +1,5 @@
 public import OpenAI_Contracts_2
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAI.Path.Conversation {
     public struct Items: Sendable {

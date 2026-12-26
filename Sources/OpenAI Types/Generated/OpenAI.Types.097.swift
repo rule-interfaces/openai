@@ -4,8 +4,8 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct GraderLabelModel: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.GraderLabelModel.TypeValue
+    public struct EvalGraderLabelModel: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.EvalGraderLabelModel.TypeValue
         public var name: String
         public var model: String
         public var input: [OpenAI.EvalItem]
@@ -21,7 +21,7 @@ extension OpenAI {
             self.type = .labelModel
         }
 
-        private init(type: OpenAI.GraderLabelModel.TypeValue, name: String, model: String, input: [OpenAI.EvalItem], labels: [String], passingLabels: [String]) {
+        private init(type: OpenAI.EvalGraderLabelModel.TypeValue, name: String, model: String, input: [OpenAI.EvalItem], labels: [String], passingLabels: [String]) {
             self.type = type
             self.name = name
             self.model = model
@@ -32,11 +32,11 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.GraderLabelModel.TypeValue {
+extension OpenAI.EvalGraderLabelModel.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.GraderLabelModel {
+extension OpenAI.EvalGraderLabelModel {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case labelModel = "label_model"
     }

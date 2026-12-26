@@ -18,7 +18,7 @@ extension OpenAIContracts3.Threads {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct Messages: Messages.Interface, Sendable {
         public protocol Interface {
-            func get(threadId: String, _ query: OpenAIContracts3.Threads.Messages.Request.GetThreadIdQueryQuery) async throws(OpenAI.Failure) -> OpenAI.ListMessagesResponse
+            func get(threadId: String, _ query: OpenAIContracts3.Threads.Messages.Request.GetThreadIdQuery) async throws(OpenAI.Failure) -> OpenAI.ListMessagesResponse
             func create(threadId: String, _ request: OpenAIContracts3.Threads.Messages.Request.Create) async throws(OpenAI.Failure) -> OpenAI.MessageObject
             func get(threadId: String, messageId: String) async throws(OpenAI.Failure) -> OpenAI.MessageObject
             func update(threadId: String, messageId: String, _ request: OpenAIContracts3.Threads.Messages.Request.Update) async throws(OpenAI.Failure) -> OpenAI.MessageObject
@@ -36,7 +36,7 @@ extension OpenAIContracts3.Threads.Messages.GetThreadIdQuery: HTTP.Operation {
         "v1/threads"
         \.threadId
         "messages"
-        HTTP.Query.form(OpenAIContracts3.Threads.Messages.Request.GetThreadIdQueryQuery.self)
+        HTTP.Query.form(OpenAIContracts3.Threads.Messages.Request.GetThreadIdQuery.self)
     }
 }
 
@@ -91,14 +91,14 @@ extension OpenAIContracts3.Threads.Messages {
 
 extension OpenAIContracts3.Threads.Messages.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct GetThreadIdQueryQuery: Hashable, Sendable, Form.Coded {
+    public struct GetThreadIdQuery: Hashable, Sendable, Form.Coded {
         public var limit: Int64?
-        public var order: OpenAIContracts3.Threads.Messages.Request.GetThreadIdQueryQuery.Order?
+        public var order: OpenAIContracts3.Threads.Messages.Request.GetThreadIdQuery.Order?
         public var after: String?
         public var before: String?
         public var runId: String?
 
-        public init(limit: Int64? = nil, order: OpenAIContracts3.Threads.Messages.Request.GetThreadIdQueryQuery.Order? = nil, after: String? = nil, before: String? = nil, runId: String? = nil) {
+        public init(limit: Int64? = nil, order: OpenAIContracts3.Threads.Messages.Request.GetThreadIdQuery.Order? = nil, after: String? = nil, before: String? = nil, runId: String? = nil) {
             self.limit = limit
             self.order = order
             self.after = after
@@ -141,11 +141,11 @@ extension OpenAIContracts3.Threads.Messages.Request {
     }
 }
 
-extension OpenAIContracts3.Threads.Messages.Request.GetThreadIdQueryQuery.Order {
+extension OpenAIContracts3.Threads.Messages.Request.GetThreadIdQuery.Order {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.Threads.Messages.Request.GetThreadIdQueryQuery {
+extension OpenAIContracts3.Threads.Messages.Request.GetThreadIdQuery {
     public enum Order: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case asc
         case desc

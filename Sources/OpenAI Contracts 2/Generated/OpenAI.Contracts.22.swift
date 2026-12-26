@@ -6,7 +6,6 @@ public import Interface
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_3
 
 extension OpenAIContracts2 {
@@ -73,7 +72,7 @@ extension OpenAIContracts2.Embeddings.Request.Create.Input {
                         return .integerList(try JSON.Array(Int64.coder).parse(json: json))
                     } catch {}
                 }
-                if json.isArray { return .integerListList(try JSON.Array(JSON.Array(Int64.coder)).parse(json: json)) }
+                if json.isArray { return .integerLists(try JSON.Array(JSON.Array(Int64.coder)).parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
@@ -81,7 +80,7 @@ extension OpenAIContracts2.Embeddings.Request.Create.Input {
                 case .text(let value): try String.coder.json(value)
                 case .textList(let value): try JSON.Array(String.coder).json(value)
                 case .integerList(let value): try JSON.Array(Int64.coder).json(value)
-                case .integerListList(let value): try JSON.Array(JSON.Array(Int64.coder)).json(value)
+                case .integerLists(let value): try JSON.Array(JSON.Array(Int64.coder)).json(value)
                 case .other(let value): value
                 }
             }
@@ -168,7 +167,7 @@ extension OpenAIContracts2.Embeddings.Request.Create {
         indirect case text(String)
         indirect case textList([String])
         indirect case integerList([Int64])
-        indirect case integerListList([[Int64]])
+        indirect case integerLists([[Int64]])
         case other(JSON)
     }
 }

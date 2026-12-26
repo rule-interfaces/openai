@@ -5,54 +5,60 @@ public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaContainerAutoParam: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaContainerAutoParam.TypeValue
-        public var fileIds: [String]?
-        public var memoryLimit: OpenAI.BetaContainerAutoParam.MemoryLimit?
-        public var networkPolicy: OpenAI.BetaContainerAutoParam.NetworkPolicy?
-        public var skills: [OpenAI.BetaContainerAutoParam.Skills]?
+    public struct BetaWebSearchToolCall: Hashable, Sendable, JSON.Coded {
+        public var id: String
+        public let type: OpenAI.BetaWebSearchToolCall.TypeValue
+        public var status: OpenAI.BetaWebSearchToolCall.Status
+        public var agent: OpenAI.BetaAgentTag?
+        public var action: OpenAI.BetaWebSearchToolCall.Action?
+        public var results: [OpenAI.BetaWebSearchResult]?
 
         public init(
-            fileIds: [String]? = nil,
-            memoryLimit: OpenAI.BetaContainerAutoParam.MemoryLimit? = nil,
-            networkPolicy: OpenAI.BetaContainerAutoParam.NetworkPolicy? = nil,
-            skills: [OpenAI.BetaContainerAutoParam.Skills]? = nil
+            id: String,
+            status: OpenAI.BetaWebSearchToolCall.Status,
+            agent: OpenAI.BetaAgentTag? = nil,
+            action: OpenAI.BetaWebSearchToolCall.Action? = nil,
+            results: [OpenAI.BetaWebSearchResult]? = nil
         ) {
-            self.fileIds = fileIds
-            self.memoryLimit = memoryLimit
-            self.networkPolicy = networkPolicy
-            self.skills = skills
-            self.type = .containerAuto
+            self.id = id
+            self.status = status
+            self.agent = agent
+            self.action = action
+            self.results = results
+            self.type = .webSearchCall
         }
 
         private init(
-            type: OpenAI.BetaContainerAutoParam.TypeValue,
-            fileIds: [String]?,
-            memoryLimit: OpenAI.BetaContainerAutoParam.MemoryLimit?,
-            networkPolicy: OpenAI.BetaContainerAutoParam.NetworkPolicy?,
-            skills: [OpenAI.BetaContainerAutoParam.Skills]?
+            id: String,
+            type: OpenAI.BetaWebSearchToolCall.TypeValue,
+            status: OpenAI.BetaWebSearchToolCall.Status,
+            agent: OpenAI.BetaAgentTag?,
+            action: OpenAI.BetaWebSearchToolCall.Action?,
+            results: [OpenAI.BetaWebSearchResult]?
         ) {
+            self.id = id
             self.type = type
-            self.fileIds = fileIds
-            self.memoryLimit = memoryLimit
-            self.networkPolicy = networkPolicy
-            self.skills = skills
+            self.status = status
+            self.agent = agent
+            self.action = action
+            self.results = results
         }
     }
 }
 
-extension OpenAI.BetaContainerAutoParam.TypeValue {
+extension OpenAI.BetaWebSearchToolCall.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaContainerAutoParam.MemoryLimit {
+extension OpenAI.BetaWebSearchToolCall.Status {
     public init(rawValue: String) {
         self =
             switch rawValue {
-            case "1g": ._1G
-            case "4g": ._4G
-            case "16g": ._16G
-            case "64g": ._64G
+            case "in_progress": .inProgress
+            case "searching": .searching
+            case "completed": .completed
+            case "failed": .failed
+            case "incomplete": .incomplete
             default: .other(rawValue)
             }
     }
@@ -61,29 +67,30 @@ extension OpenAI.BetaContainerAutoParam.MemoryLimit {
 
     public var description: String {
         switch self {
-        case ._1G: "1g"
-        case ._4G: "4g"
-        case ._16G: "16g"
-        case ._64G: "64g"
+        case .inProgress: "in_progress"
+        case .searching: "searching"
+        case .completed: "completed"
+        case .failed: "failed"
+        case .incomplete: "incomplete"
         case .other(let value): value
         }
     }
 }
 
-extension OpenAI.BetaContainerAutoParam.NetworkPolicy {
+extension OpenAI.BetaWebSearchToolCall.Action {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("allowlist") {
-                    return .betaContainerNetworkPolicyAllowlistParam(try OpenAI.BetaContainerNetworkPolicyAllowlistParam.coder.parse(json: json))
-                }
-                if json.isObject && json["type"] == .string("disabled") { return .betaContainerNetworkPolicyDisabledParam(try OpenAI.BetaContainerNetworkPolicyDisabledParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("find_in_page") { return .betaWebSearchActionFind(try OpenAI.BetaWebSearchActionFind.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("search") { return .betaWebSearchActionSearch(try OpenAI.BetaWebSearchActionSearch.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("open_page") { return .betaWebSearchActionOpenPage(try OpenAI.BetaWebSearchActionOpenPage.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .betaContainerNetworkPolicyDisabledParam(let value): try OpenAI.BetaContainerNetworkPolicyDisabledParam.coder.json(value)
-                case .betaContainerNetworkPolicyAllowlistParam(let value): try OpenAI.BetaContainerNetworkPolicyAllowlistParam.coder.json(value)
+                case .betaWebSearchActionSearch(let value): try OpenAI.BetaWebSearchActionSearch.coder.json(value)
+                case .betaWebSearchActionOpenPage(let value): try OpenAI.BetaWebSearchActionOpenPage.coder.json(value)
+                case .betaWebSearchActionFind(let value): try OpenAI.BetaWebSearchActionFind.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -91,53 +98,28 @@ extension OpenAI.BetaContainerAutoParam.NetworkPolicy {
     }
 }
 
-extension OpenAI.BetaContainerAutoParam.Skills {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("inline") { return .betaInlineSkillParam(try OpenAI.BetaInlineSkillParam.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("skill_reference") { return .betaSkillReferenceParam(try OpenAI.BetaSkillReferenceParam.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .betaSkillReferenceParam(let value): try OpenAI.BetaSkillReferenceParam.coder.json(value)
-                case .betaInlineSkillParam(let value): try OpenAI.BetaInlineSkillParam.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
-}
-
-extension OpenAI.BetaContainerAutoParam {
+extension OpenAI.BetaWebSearchToolCall {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case containerAuto = "container_auto"
+        case webSearchCall = "web_search_call"
     }
 }
 
-extension OpenAI.BetaContainerAutoParam {
-    public enum MemoryLimit: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case _1G
-        case _4G
-        case _16G
-        case _64G
+extension OpenAI.BetaWebSearchToolCall {
+    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case inProgress
+        case searching
+        case completed
+        case failed
+        case incomplete
         case other(String)
     }
 }
 
-extension OpenAI.BetaContainerAutoParam {
-    public enum NetworkPolicy: Hashable, Sendable, JSON.Coded {
-        indirect case betaContainerNetworkPolicyDisabledParam(OpenAI.BetaContainerNetworkPolicyDisabledParam)
-        indirect case betaContainerNetworkPolicyAllowlistParam(OpenAI.BetaContainerNetworkPolicyAllowlistParam)
-        case other(JSON)
-    }
-}
-
-extension OpenAI.BetaContainerAutoParam {
-    public enum Skills: Hashable, Sendable, JSON.Coded {
-        indirect case betaSkillReferenceParam(OpenAI.BetaSkillReferenceParam)
-        indirect case betaInlineSkillParam(OpenAI.BetaInlineSkillParam)
+extension OpenAI.BetaWebSearchToolCall {
+    public enum Action: Hashable, Sendable, JSON.Coded {
+        indirect case betaWebSearchActionSearch(OpenAI.BetaWebSearchActionSearch)
+        indirect case betaWebSearchActionOpenPage(OpenAI.BetaWebSearchActionOpenPage)
+        indirect case betaWebSearchActionFind(OpenAI.BetaWebSearchActionFind)
         case other(JSON)
     }
 }

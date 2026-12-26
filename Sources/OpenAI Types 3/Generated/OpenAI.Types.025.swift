@@ -4,34 +4,37 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct InlineSkillParam: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.InlineSkillParam.TypeValue
-        public var name: String
-        public var description: String
-        public var source: OpenAI.InlineSkillSourceParam
+    public struct ContainerListResource: Hashable, Sendable, JSON.Coded {
+        public let object: OpenAI.ContainerListResource.Object
+        public var data: [OpenAI.ContainerResource]
+        public var firstId: String
+        public var lastId: String
+        public var hasMore: Bool
 
-        public init(name: String, description: String, source: OpenAI.InlineSkillSourceParam) {
-            self.name = name
-            self.description = description
-            self.source = source
-            self.type = .inline
+        public init(data: [OpenAI.ContainerResource], firstId: String, lastId: String, hasMore: Bool) {
+            self.data = data
+            self.firstId = firstId
+            self.lastId = lastId
+            self.hasMore = hasMore
+            self.object = .list
         }
 
-        private init(type: OpenAI.InlineSkillParam.TypeValue, name: String, description: String, source: OpenAI.InlineSkillSourceParam) {
-            self.type = type
-            self.name = name
-            self.description = description
-            self.source = source
+        private init(object: OpenAI.ContainerListResource.Object, data: [OpenAI.ContainerResource], firstId: String, lastId: String, hasMore: Bool) {
+            self.object = object
+            self.data = data
+            self.firstId = firstId
+            self.lastId = lastId
+            self.hasMore = hasMore
         }
     }
 }
 
-extension OpenAI.InlineSkillParam.TypeValue {
+extension OpenAI.ContainerListResource.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.InlineSkillParam {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case inline
+extension OpenAI.ContainerListResource {
+    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case list
     }
 }

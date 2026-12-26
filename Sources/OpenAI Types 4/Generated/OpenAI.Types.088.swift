@@ -1,55 +1,38 @@
 public import JSON
-public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
+public import OpenAI_Types_2
 
 extension OpenAI {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaResponseShellCallOutputContentDoneStreamingEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaResponseShellCallOutputContentDoneStreamingEvent.TypeValue
-        public var sequenceNumber: Int64
-        public var itemId: String
-        public var outputIndex: Int64
-        public var commandIndex: Int64
-        public var output: [OpenAI.BetaFunctionShellCallOutputContent]
-        public var agent: OpenAI.BetaAgentTag?
-
-        public init(sequenceNumber: Int64, itemId: String, outputIndex: Int64, commandIndex: Int64, output: [OpenAI.BetaFunctionShellCallOutputContent], agent: OpenAI.BetaAgentTag? = nil) {
-            self.sequenceNumber = sequenceNumber
-            self.itemId = itemId
-            self.outputIndex = outputIndex
-            self.commandIndex = commandIndex
-            self.output = output
-            self.agent = agent
-            self.type = .responseShellCallOutputContentDone
-        }
-
-        private init(
-            type: OpenAI.BetaResponseShellCallOutputContentDoneStreamingEvent.TypeValue,
-            sequenceNumber: Int64,
-            itemId: String,
-            outputIndex: Int64,
-            commandIndex: Int64,
-            output: [OpenAI.BetaFunctionShellCallOutputContent],
-            agent: OpenAI.BetaAgentTag?
-        ) {
-            self.type = type
-            self.sequenceNumber = sequenceNumber
-            self.itemId = itemId
-            self.outputIndex = outputIndex
-            self.commandIndex = commandIndex
-            self.output = output
-            self.agent = agent
-        }
+    public enum PromptCacheDiagnostics: Hashable, Sendable, JSON.Coded {
+        indirect case promptCacheMissDiagnosticsBody(OpenAI.PromptCacheMissDiagnosticsBody)
+        indirect case promptCacheHitDiagnosticsBody(OpenAI.PromptCacheHitDiagnosticsBody)
+        indirect case promptCacheComparisonResponseNotFoundDiagnosticsBody(OpenAI.PromptCacheComparisonResponseNotFoundDiagnosticsBody)
+        indirect case promptCacheUnavailableDiagnosticsBody(OpenAI.PromptCacheUnavailableDiagnosticsBody)
+        case other(JSON)
     }
 }
 
-extension OpenAI.BetaResponseShellCallOutputContentDoneStreamingEvent.TypeValue {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.BetaResponseShellCallOutputContentDoneStreamingEvent {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseShellCallOutputContentDone = "response.shell_call_output_content.done"
+extension OpenAI.PromptCacheDiagnostics {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("cache_miss") { return .promptCacheMissDiagnosticsBody(try OpenAI.PromptCacheMissDiagnosticsBody.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("cache_hit") { return .promptCacheHitDiagnosticsBody(try OpenAI.PromptCacheHitDiagnosticsBody.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("comparison_response_not_found") {
+                    return .promptCacheComparisonResponseNotFoundDiagnosticsBody(try OpenAI.PromptCacheComparisonResponseNotFoundDiagnosticsBody.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("unavailable") { return .promptCacheUnavailableDiagnosticsBody(try OpenAI.PromptCacheUnavailableDiagnosticsBody.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .promptCacheMissDiagnosticsBody(let value): try OpenAI.PromptCacheMissDiagnosticsBody.coder.json(value)
+                case .promptCacheHitDiagnosticsBody(let value): try OpenAI.PromptCacheHitDiagnosticsBody.coder.json(value)
+                case .promptCacheComparisonResponseNotFoundDiagnosticsBody(let value): try OpenAI.PromptCacheComparisonResponseNotFoundDiagnosticsBody.coder.json(value)
+                case .promptCacheUnavailableDiagnosticsBody(let value): try OpenAI.PromptCacheUnavailableDiagnosticsBody.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
     }
 }

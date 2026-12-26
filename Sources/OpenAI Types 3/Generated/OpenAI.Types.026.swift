@@ -4,31 +4,34 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ContainerNetworkPolicyAllowlistParam: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ContainerNetworkPolicyAllowlistParam.TypeValue
-        public var allowedDomains: [String]
-        public var domainSecrets: [OpenAI.ContainerNetworkPolicyDomainSecretParam]?
+    public struct InlineSkillParam: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.InlineSkillParam.TypeValue
+        public var name: String
+        public var description: String
+        public var source: OpenAI.InlineSkillSourceParam
 
-        public init(allowedDomains: [String], domainSecrets: [OpenAI.ContainerNetworkPolicyDomainSecretParam]? = nil) {
-            self.allowedDomains = allowedDomains
-            self.domainSecrets = domainSecrets
-            self.type = .allowlist
+        public init(name: String, description: String, source: OpenAI.InlineSkillSourceParam) {
+            self.name = name
+            self.description = description
+            self.source = source
+            self.type = .inline
         }
 
-        private init(type: OpenAI.ContainerNetworkPolicyAllowlistParam.TypeValue, allowedDomains: [String], domainSecrets: [OpenAI.ContainerNetworkPolicyDomainSecretParam]?) {
+        private init(type: OpenAI.InlineSkillParam.TypeValue, name: String, description: String, source: OpenAI.InlineSkillSourceParam) {
             self.type = type
-            self.allowedDomains = allowedDomains
-            self.domainSecrets = domainSecrets
+            self.name = name
+            self.description = description
+            self.source = source
         }
     }
 }
 
-extension OpenAI.ContainerNetworkPolicyAllowlistParam.TypeValue {
+extension OpenAI.InlineSkillParam.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ContainerNetworkPolicyAllowlistParam {
+extension OpenAI.InlineSkillParam {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case allowlist
+        case inline
     }
 }

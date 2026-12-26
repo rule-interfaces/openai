@@ -1,6 +1,5 @@
 public import OpenAI_Contracts_4
 public import OpenAI_Types
-public import OpenAI_Types_1
 
 extension OpenAI.Path.Agents.Session.Subagent.Turn {
     public struct Items: Sendable {

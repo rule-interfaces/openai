@@ -5,67 +5,19 @@ public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ProjectSpendAlert: Hashable, Sendable, JSON.Coded {
-        public var id: String
-        public let object: OpenAI.ProjectSpendAlert.Object
-        public var thresholdAmount: Int64
-        public let currency: OpenAI.ProjectSpendAlert.Currency
-        public let interval: OpenAI.ProjectSpendAlert.Interval
-        public var notificationChannel: OpenAI.SpendAlertNotificationChannel
+    public struct ProjectUserListResponse: Hashable, Sendable, JSON.Coded {
+        public var object: String
+        public var data: [OpenAI.ProjectUser]
+        public var hasMore: Bool
+        public var firstId: String?
+        public var lastId: String?
 
-        public init(id: String, thresholdAmount: Int64, notificationChannel: OpenAI.SpendAlertNotificationChannel) {
-            self.id = id
-            self.thresholdAmount = thresholdAmount
-            self.notificationChannel = notificationChannel
-            self.object = .projectSpendAlert
-            self.currency = .usd
-            self.interval = .month
-        }
-
-        private init(
-            id: String,
-            object: OpenAI.ProjectSpendAlert.Object,
-            thresholdAmount: Int64,
-            currency: OpenAI.ProjectSpendAlert.Currency,
-            interval: OpenAI.ProjectSpendAlert.Interval,
-            notificationChannel: OpenAI.SpendAlertNotificationChannel
-        ) {
-            self.id = id
+        public init(object: String, data: [OpenAI.ProjectUser], hasMore: Bool, firstId: String? = nil, lastId: String? = nil) {
             self.object = object
-            self.thresholdAmount = thresholdAmount
-            self.currency = currency
-            self.interval = interval
-            self.notificationChannel = notificationChannel
+            self.data = data
+            self.hasMore = hasMore
+            self.firstId = firstId
+            self.lastId = lastId
         }
-    }
-}
-
-extension OpenAI.ProjectSpendAlert.Object {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.ProjectSpendAlert.Currency {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.ProjectSpendAlert.Interval {
-    public var description: String { rawValue }
-}
-
-extension OpenAI.ProjectSpendAlert {
-    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case projectSpendAlert = "project.spend_alert"
-    }
-}
-
-extension OpenAI.ProjectSpendAlert {
-    public enum Currency: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case usd = "USD"
-    }
-}
-
-extension OpenAI.ProjectSpendAlert {
-    public enum Interval: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case month
     }
 }

@@ -4,31 +4,31 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ResponseFailedEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ResponseFailedEvent.TypeValue
-        public var sequenceNumber: Int64
+    public struct ResponseInProgressEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ResponseInProgressEvent.TypeValue
         public var response: OpenAI.Response
+        public var sequenceNumber: Int64
 
-        public init(sequenceNumber: Int64, response: OpenAI.Response) {
-            self.sequenceNumber = sequenceNumber
+        public init(response: OpenAI.Response, sequenceNumber: Int64) {
             self.response = response
-            self.type = .responseFailed
+            self.sequenceNumber = sequenceNumber
+            self.type = .responseInProgress
         }
 
-        private init(type: OpenAI.ResponseFailedEvent.TypeValue, sequenceNumber: Int64, response: OpenAI.Response) {
+        private init(type: OpenAI.ResponseInProgressEvent.TypeValue, response: OpenAI.Response, sequenceNumber: Int64) {
             self.type = type
-            self.sequenceNumber = sequenceNumber
             self.response = response
+            self.sequenceNumber = sequenceNumber
         }
     }
 }
 
-extension OpenAI.ResponseFailedEvent.TypeValue {
+extension OpenAI.ResponseInProgressEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ResponseFailedEvent {
+extension OpenAI.ResponseInProgressEvent {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseFailed = "response.failed"
+        case responseInProgress = "response.in_progress"
     }
 }

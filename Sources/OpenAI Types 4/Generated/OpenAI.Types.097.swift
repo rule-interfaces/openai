@@ -1,62 +1,103 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ChatCompletionRequestToolMessage: Hashable, Sendable, JSON.Coded {
-        public let role: OpenAI.ChatCompletionRequestToolMessage.Role
-        public var content: OpenAI.ChatCompletionRequestToolMessage.Content
-        public var toolCallId: String
+    public struct FunctionToolCall: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.FunctionToolCall.TypeValue
+        public var callId: String
+        public var name: String
+        public var arguments: String
+        public var id: String?
+        public var caller: OpenAI.ToolCallCaller?
+        public var namespace: String?
+        public var status: OpenAI.FunctionToolCall.Status?
+        public var async: Bool?
 
-        public init(content: OpenAI.ChatCompletionRequestToolMessage.Content, toolCallId: String) {
-            self.content = content
-            self.toolCallId = toolCallId
-            self.role = .tool
+        public init(
+            callId: String,
+            name: String,
+            arguments: String,
+            id: String? = nil,
+            caller: OpenAI.ToolCallCaller? = nil,
+            namespace: String? = nil,
+            status: OpenAI.FunctionToolCall.Status? = nil,
+            async: Bool? = nil
+        ) {
+            self.callId = callId
+            self.name = name
+            self.arguments = arguments
+            self.id = id
+            self.caller = caller
+            self.namespace = namespace
+            self.status = status
+            self.async = async
+            self.type = .functionCall
         }
 
-        private init(role: OpenAI.ChatCompletionRequestToolMessage.Role, content: OpenAI.ChatCompletionRequestToolMessage.Content, toolCallId: String) {
-            self.role = role
-            self.content = content
-            self.toolCallId = toolCallId
+        private init(
+            type: OpenAI.FunctionToolCall.TypeValue,
+            callId: String,
+            name: String,
+            arguments: String,
+            id: String?,
+            caller: OpenAI.ToolCallCaller?,
+            namespace: String?,
+            status: OpenAI.FunctionToolCall.Status?,
+            async: Bool?
+        ) {
+            self.type = type
+            self.callId = callId
+            self.name = name
+            self.arguments = arguments
+            self.id = id
+            self.caller = caller
+            self.namespace = namespace
+            self.status = status
+            self.async = async
         }
     }
 }
 
-extension OpenAI.ChatCompletionRequestToolMessage.Role {
+extension OpenAI.FunctionToolCall.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ChatCompletionRequestToolMessage.Content {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isString { return .text(try String.coder.parse(json: json)) }
-                if json.isArray { return .list(try JSON.Array(OpenAI.ChatCompletionRequestMessageContentPartText.coder).parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .text(let value): try String.coder.json(value)
-                case .list(let value): try JSON.Array(OpenAI.ChatCompletionRequestMessageContentPartText.coder).json(value)
-                case .other(let value): value
-                }
+extension OpenAI.FunctionToolCall.Status {
+    public init(rawValue: String) {
+        self =
+            switch rawValue {
+            case "in_progress": .inProgress
+            case "completed": .completed
+            case "incomplete": .incomplete
+            default: .other(rawValue)
             }
-        )
+    }
+
+    public var rawValue: String { description }
+
+    public var description: String {
+        switch self {
+        case .inProgress: "in_progress"
+        case .completed: "completed"
+        case .incomplete: "incomplete"
+        case .other(let value): value
+        }
     }
 }
 
-extension OpenAI.ChatCompletionRequestToolMessage {
-    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case tool
+extension OpenAI.FunctionToolCall {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case functionCall = "function_call"
     }
 }
 
-extension OpenAI.ChatCompletionRequestToolMessage {
-    public enum Content: Hashable, Sendable, JSON.Coded {
-        indirect case text(String)
-        indirect case list([OpenAI.ChatCompletionRequestMessageContentPartText])
-        case other(JSON)
+extension OpenAI.FunctionToolCall {
+    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case inProgress
+        case completed
+        case incomplete
+        case other(String)
     }
 }

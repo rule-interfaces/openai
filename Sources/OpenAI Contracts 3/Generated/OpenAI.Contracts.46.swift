@@ -18,7 +18,7 @@ extension OpenAIContracts3.VectorStores {
     public struct Files: Files.Interface, Sendable {
         public protocol Interface {
             var content: OpenAIContracts3.VectorStores.Files.Content { get }
-            func get(vectorStoreId: String, _ query: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery) async throws(OpenAI.Failure) -> OpenAI.ListVectorStoreFilesResponse
+            func get(vectorStoreId: String, _ query: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery) async throws(OpenAI.Failure) -> OpenAI.ListVectorStoreFilesResponse
             func create(vectorStoreId: String, _ request: OpenAIContracts3.VectorStores.Files.Request.Create) async throws(OpenAI.Failure) -> OpenAI.VectorStoreFileObject
             func get(vectorStoreId: String, fileId: String) async throws(OpenAI.Failure) -> OpenAI.VectorStoreFileObject
             func update(vectorStoreId: String, fileId: String, _ request: OpenAIContracts3.VectorStores.Files.Request.Update) async throws(OpenAI.Failure) -> OpenAI.VectorStoreFileObject
@@ -36,7 +36,7 @@ extension OpenAIContracts3.VectorStores.Files.GetVectorStoreIdQuery: HTTP.Operat
         "v1/vector_stores"
         \.vectorStoreId
         "files"
-        HTTP.Query.form(OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery.self)
+        HTTP.Query.form(OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery.self)
     }
 }
 
@@ -91,19 +91,19 @@ extension OpenAIContracts3.VectorStores.Files {
 
 extension OpenAIContracts3.VectorStores.Files.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct GetVectorStoreIdQueryQuery: Hashable, Sendable, Form.Coded {
+    public struct GetVectorStoreIdQuery: Hashable, Sendable, Form.Coded {
         public var limit: Int64?
-        public var order: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery.Order?
+        public var order: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery.Order?
         public var after: String?
         public var before: String?
-        public var filter: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery.Filter?
+        public var filter: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery.Filter?
 
         public init(
             limit: Int64? = nil,
-            order: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery.Order? = nil,
+            order: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery.Order? = nil,
             after: String? = nil,
             before: String? = nil,
-            filter: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery.Filter? = nil
+            filter: OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery.Filter? = nil
         ) {
             self.limit = limit
             self.order = order
@@ -140,22 +140,22 @@ extension OpenAIContracts3.VectorStores.Files.Request {
     }
 }
 
-extension OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery.Order {
+extension OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery.Order {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery.Filter {
+extension OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery.Filter {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery {
+extension OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery {
     public enum Order: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case asc
         case desc
     }
 }
 
-extension OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQueryQuery {
+extension OpenAIContracts3.VectorStores.Files.Request.GetVectorStoreIdQuery {
     public enum Filter: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case inProgress = "in_progress"
         case completed

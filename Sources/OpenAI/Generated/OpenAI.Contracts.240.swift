@@ -2,7 +2,6 @@ public import HTTP
 public import HTTP_Router_Stream
 public import OpenAI_Contracts_3
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_5
 
 extension OpenAI.Path.Thread {
@@ -19,11 +18,11 @@ extension OpenAI.Path.Thread {
 extension OpenAI.Path.Thread.Runs {
     public func get(
         limit: Int64? = nil,
-        order: OpenAIContracts3.Threads.Runs.Request.GetThreadIdQueryQuery.Order? = nil,
+        order: OpenAIContracts3.Threads.Runs.Request.GetThreadIdQuery.Order? = nil,
         after: String? = nil,
         before: String? = nil
     ) async throws(OpenAI.Failure) -> OpenAI.ListRunsResponse {
-        try await self.contract.threads.runs.get(threadId: self.threadId, OpenAIContracts3.Threads.Runs.Request.GetThreadIdQueryQuery(limit: limit, order: order, after: after, before: before))
+        try await self.contract.threads.runs.get(threadId: self.threadId, OpenAIContracts3.Threads.Runs.Request.GetThreadIdQuery(limit: limit, order: order, after: after, before: before))
     }
 
     public func create(

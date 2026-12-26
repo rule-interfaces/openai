@@ -1,97 +1,59 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
 public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaFunctionToolCallOutput: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaFunctionToolCallOutput.TypeValue
-        public var output: OpenAI.BetaFunctionToolCallOutput.Output
+    public struct BetaMultiAgentCallOutput: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.BetaMultiAgentCallOutput.TypeValue
+        public var id: String
+        public var callId: String
+        public var action: OpenAI.BetaMultiAgentCallOutput.Action
+        public var output: [OpenAI.BetaOutputTextContent]
         public var agent: OpenAI.BetaAgentTag?
-        public var id: String?
-        public var callId: String?
-        public var name: String?
-        public var namespace: String?
-        public var caller: OpenAI.BetaToolCallCallerParam?
-        public var status: OpenAI.BetaFunctionToolCallOutput.Status?
 
-        public init(
-            output: OpenAI.BetaFunctionToolCallOutput.Output,
-            agent: OpenAI.BetaAgentTag? = nil,
-            id: String? = nil,
-            callId: String? = nil,
-            name: String? = nil,
-            namespace: String? = nil,
-            caller: OpenAI.BetaToolCallCallerParam? = nil,
-            status: OpenAI.BetaFunctionToolCallOutput.Status? = nil
-        ) {
-            self.output = output
-            self.agent = agent
+        public init(id: String, callId: String, action: OpenAI.BetaMultiAgentCallOutput.Action, output: [OpenAI.BetaOutputTextContent], agent: OpenAI.BetaAgentTag? = nil) {
             self.id = id
             self.callId = callId
-            self.name = name
-            self.namespace = namespace
-            self.caller = caller
-            self.status = status
-            self.type = .functionCallOutput
+            self.action = action
+            self.output = output
+            self.agent = agent
+            self.type = .multiAgentCallOutput
         }
 
         private init(
-            type: OpenAI.BetaFunctionToolCallOutput.TypeValue,
-            output: OpenAI.BetaFunctionToolCallOutput.Output,
-            agent: OpenAI.BetaAgentTag?,
-            id: String?,
-            callId: String?,
-            name: String?,
-            namespace: String?,
-            caller: OpenAI.BetaToolCallCallerParam?,
-            status: OpenAI.BetaFunctionToolCallOutput.Status?
+            type: OpenAI.BetaMultiAgentCallOutput.TypeValue,
+            id: String,
+            callId: String,
+            action: OpenAI.BetaMultiAgentCallOutput.Action,
+            output: [OpenAI.BetaOutputTextContent],
+            agent: OpenAI.BetaAgentTag?
         ) {
             self.type = type
-            self.output = output
-            self.agent = agent
             self.id = id
             self.callId = callId
-            self.name = name
-            self.namespace = namespace
-            self.caller = caller
-            self.status = status
+            self.action = action
+            self.output = output
+            self.agent = agent
         }
     }
 }
 
-extension OpenAI.BetaFunctionToolCallOutput.TypeValue {
+extension OpenAI.BetaMultiAgentCallOutput.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaFunctionToolCallOutput.Output {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isString { return .text(try String.coder.parse(json: json)) }
-                if json.isArray { return .list(try JSON.Array(OpenAI.BetaFunctionAndCustomToolCallOutput.coder).parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .text(let value): try String.coder.json(value)
-                case .list(let value): try JSON.Array(OpenAI.BetaFunctionAndCustomToolCallOutput.coder).json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
-}
-
-extension OpenAI.BetaFunctionToolCallOutput.Status {
+extension OpenAI.BetaMultiAgentCallOutput.Action {
     public init(rawValue: String) {
         self =
             switch rawValue {
-            case "in_progress": .inProgress
-            case "completed": .completed
-            case "incomplete": .incomplete
+            case "spawn_agent": .spawnAgent
+            case "interrupt_agent": .interruptAgent
+            case "list_agents": .listAgents
+            case "send_message": .sendMessage
+            case "followup_task": .followupTask
+            case "wait_agent": .waitAgent
             default: .other(rawValue)
             }
     }
@@ -100,33 +62,31 @@ extension OpenAI.BetaFunctionToolCallOutput.Status {
 
     public var description: String {
         switch self {
-        case .inProgress: "in_progress"
-        case .completed: "completed"
-        case .incomplete: "incomplete"
+        case .spawnAgent: "spawn_agent"
+        case .interruptAgent: "interrupt_agent"
+        case .listAgents: "list_agents"
+        case .sendMessage: "send_message"
+        case .followupTask: "followup_task"
+        case .waitAgent: "wait_agent"
         case .other(let value): value
         }
     }
 }
 
-extension OpenAI.BetaFunctionToolCallOutput {
+extension OpenAI.BetaMultiAgentCallOutput {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case functionCallOutput = "function_call_output"
+        case multiAgentCallOutput = "multi_agent_call_output"
     }
 }
 
-extension OpenAI.BetaFunctionToolCallOutput {
-    public enum Output: Hashable, Sendable, JSON.Coded {
-        indirect case text(String)
-        indirect case list([OpenAI.BetaFunctionAndCustomToolCallOutput])
-        case other(JSON)
-    }
-}
-
-extension OpenAI.BetaFunctionToolCallOutput {
-    public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
-        case inProgress
-        case completed
-        case incomplete
+extension OpenAI.BetaMultiAgentCallOutput {
+    public enum Action: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
+        case spawnAgent
+        case interruptAgent
+        case listAgents
+        case sendMessage
+        case followupTask
+        case waitAgent
         case other(String)
     }
 }

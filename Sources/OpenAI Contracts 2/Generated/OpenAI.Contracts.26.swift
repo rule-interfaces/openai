@@ -11,7 +11,6 @@ public import JSON_Macros
 public import OpenAI_Types
 public import OpenAI_Types_1
 public import OpenAI_Types_2
-public import OpenAI_Types_3
 public import OpenAI_Types_4
 
 extension OpenAIContracts2.Organization.WorkloadIdentityProviders {
@@ -172,7 +171,7 @@ extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRule
     }
 }
 
-extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Create.AttributeMatchers.AnyValue {
+extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Create.AttributeMatchers.`Any` {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
@@ -201,14 +200,14 @@ extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRule
             read: { (json: JSON) throws(JSON.Error) in
                 if json.isString { return .text(try String.coder.parse(json: json)) }
                 if json.isBool { return .flag(try Bool.coder.parse(json: json)) }
-                if true { return .any(try OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Create.AttributeMatchers.AnyValue.coder.parse(json: json)) }
+                if true { return .any(try OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Create.AttributeMatchers.`Any`.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
                 case .text(let value): try String.coder.json(value)
                 case .flag(let value): try Bool.coder.json(value)
-                case .any(let value): try OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Create.AttributeMatchers.AnyValue.coder.json(value)
+                case .any(let value): try OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Create.AttributeMatchers.`Any`.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -217,7 +216,7 @@ extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRule
 }
 
 extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Create.AttributeMatchers {
-    public enum AnyValue: Hashable, Sendable, JSON.Coded {
+    public enum `Any`: Hashable, Sendable, JSON.Coded {
         indirect case integer(Int64)
         indirect case number(Double)
         case other(JSON)
@@ -247,7 +246,7 @@ extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRule
     public enum AttributeMatchers: Hashable, Sendable, JSON.Coded {
         indirect case text(String)
         indirect case flag(Bool)
-        indirect case any(OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Create.AttributeMatchers.AnyValue)
+        indirect case any(OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Create.AttributeMatchers.`Any`)
         case other(JSON)
     }
 }
@@ -260,7 +259,7 @@ extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRule
     }
 }
 
-extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Update.AttributeMatchers.AnyValue {
+extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Update.AttributeMatchers.`Any` {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
@@ -289,14 +288,14 @@ extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRule
             read: { (json: JSON) throws(JSON.Error) in
                 if json.isString { return .text(try String.coder.parse(json: json)) }
                 if json.isBool { return .flag(try Bool.coder.parse(json: json)) }
-                if true { return .any(try OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Update.AttributeMatchers.AnyValue.coder.parse(json: json)) }
+                if true { return .any(try OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Update.AttributeMatchers.`Any`.coder.parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
                 case .text(let value): try String.coder.json(value)
                 case .flag(let value): try Bool.coder.json(value)
-                case .any(let value): try OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Update.AttributeMatchers.AnyValue.coder.json(value)
+                case .any(let value): try OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Update.AttributeMatchers.`Any`.coder.json(value)
                 case .other(let value): value
                 }
             }
@@ -305,7 +304,7 @@ extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRule
 }
 
 extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Update.AttributeMatchers {
-    public enum AnyValue: Hashable, Sendable, JSON.Coded {
+    public enum `Any`: Hashable, Sendable, JSON.Coded {
         indirect case integer(Int64)
         indirect case number(Double)
         case other(JSON)
@@ -335,7 +334,7 @@ extension OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRule
     public enum AttributeMatchers: Hashable, Sendable, JSON.Coded {
         indirect case text(String)
         indirect case flag(Bool)
-        indirect case any(OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Update.AttributeMatchers.AnyValue)
+        indirect case any(OpenAIContracts2.Organization.WorkloadIdentityProviders.FederationRules.Request.Update.AttributeMatchers.`Any`)
         case other(JSON)
     }
 }

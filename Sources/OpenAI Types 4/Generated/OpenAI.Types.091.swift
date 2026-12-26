@@ -5,47 +5,43 @@ public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ResponseShellCallOutputContentDeltaStreamingEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ResponseShellCallOutputContentDeltaStreamingEvent.TypeValue
-        public var sequenceNumber: Int64
+    public struct ResponseTextDoneEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ResponseTextDoneEvent.TypeValue
         public var itemId: String
         public var outputIndex: Int64
-        public var commandIndex: Int64
-        public var delta: OpenAI.ShellCallOutputDelta
+        public var contentIndex: Int64
+        public var text: String
+        public var sequenceNumber: Int64
+        public var logprobs: [OpenAI.ResponseLogProb]
 
-        public init(sequenceNumber: Int64, itemId: String, outputIndex: Int64, commandIndex: Int64, delta: OpenAI.ShellCallOutputDelta) {
-            self.sequenceNumber = sequenceNumber
+        public init(itemId: String, outputIndex: Int64, contentIndex: Int64, text: String, sequenceNumber: Int64, logprobs: [OpenAI.ResponseLogProb]) {
             self.itemId = itemId
             self.outputIndex = outputIndex
-            self.commandIndex = commandIndex
-            self.delta = delta
-            self.type = .responseShellCallOutputContentDelta
+            self.contentIndex = contentIndex
+            self.text = text
+            self.sequenceNumber = sequenceNumber
+            self.logprobs = logprobs
+            self.type = .responseOutputTextDone
         }
 
-        private init(
-            type: OpenAI.ResponseShellCallOutputContentDeltaStreamingEvent.TypeValue,
-            sequenceNumber: Int64,
-            itemId: String,
-            outputIndex: Int64,
-            commandIndex: Int64,
-            delta: OpenAI.ShellCallOutputDelta
-        ) {
+        private init(type: OpenAI.ResponseTextDoneEvent.TypeValue, itemId: String, outputIndex: Int64, contentIndex: Int64, text: String, sequenceNumber: Int64, logprobs: [OpenAI.ResponseLogProb]) {
             self.type = type
-            self.sequenceNumber = sequenceNumber
             self.itemId = itemId
             self.outputIndex = outputIndex
-            self.commandIndex = commandIndex
-            self.delta = delta
+            self.contentIndex = contentIndex
+            self.text = text
+            self.sequenceNumber = sequenceNumber
+            self.logprobs = logprobs
         }
     }
 }
 
-extension OpenAI.ResponseShellCallOutputContentDeltaStreamingEvent.TypeValue {
+extension OpenAI.ResponseTextDoneEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ResponseShellCallOutputContentDeltaStreamingEvent {
+extension OpenAI.ResponseTextDoneEvent {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseShellCallOutputContentDelta = "response.shell_call_output_content.delta"
+        case responseOutputTextDone = "response.output_text.done"
     }
 }

@@ -4,47 +4,31 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct CreateEmbeddingResponse: Hashable, Sendable, JSON.Coded {
-        public var data: [OpenAI.Embedding]
-        public var model: String
-        public let object: OpenAI.CreateEmbeddingResponse.Object
-        public var usage: OpenAI.CreateEmbeddingResponse.Usage
+    public struct ContainerNetworkPolicyAllowlistParam: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ContainerNetworkPolicyAllowlistParam.TypeValue
+        public var allowedDomains: [String]
+        public var domainSecrets: [OpenAI.ContainerNetworkPolicyDomainSecretParam]?
 
-        public init(data: [OpenAI.Embedding], model: String, usage: OpenAI.CreateEmbeddingResponse.Usage) {
-            self.data = data
-            self.model = model
-            self.usage = usage
-            self.object = .list
+        public init(allowedDomains: [String], domainSecrets: [OpenAI.ContainerNetworkPolicyDomainSecretParam]? = nil) {
+            self.allowedDomains = allowedDomains
+            self.domainSecrets = domainSecrets
+            self.type = .allowlist
         }
 
-        private init(data: [OpenAI.Embedding], model: String, object: OpenAI.CreateEmbeddingResponse.Object, usage: OpenAI.CreateEmbeddingResponse.Usage) {
-            self.data = data
-            self.model = model
-            self.object = object
-            self.usage = usage
+        private init(type: OpenAI.ContainerNetworkPolicyAllowlistParam.TypeValue, allowedDomains: [String], domainSecrets: [OpenAI.ContainerNetworkPolicyDomainSecretParam]?) {
+            self.type = type
+            self.allowedDomains = allowedDomains
+            self.domainSecrets = domainSecrets
         }
     }
 }
 
-extension OpenAI.CreateEmbeddingResponse.Object {
+extension OpenAI.ContainerNetworkPolicyAllowlistParam.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.CreateEmbeddingResponse {
-    public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case list
-    }
-}
-
-extension OpenAI.CreateEmbeddingResponse {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Usage: Hashable, Sendable, JSON.Coded {
-        public var promptTokens: Int64
-        public var totalTokens: Int64
-
-        public init(promptTokens: Int64, totalTokens: Int64) {
-            self.promptTokens = promptTokens
-            self.totalTokens = totalTokens
-        }
+extension OpenAI.ContainerNetworkPolicyAllowlistParam {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case allowlist
     }
 }

@@ -1,54 +1,54 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_3
+public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct SendSubagentInputCallItemResource: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SendSubagentInputCallItemResource.TypeValue
+    public struct FunctionCallOutputItemResource: Hashable, Sendable, JSON.Coded {
         public var id: String
         public var turnId: String
-        public var status: OpenAI.SendSubagentInputCallItemResource.Status
-        public var senderAgentId: String
-        public var recipientAgentId: String
-        public var content: [OpenAI.AgentContentResource]
+        public let type: OpenAI.FunctionCallOutputItemResource.TypeValue
+        public var callId: String
+        public var status: OpenAI.FunctionCallOutputItemResource.Status
+        public var output: OpenAI.FunctionCallOutputResource?
+        public var error: String?
 
-        public init(id: String, turnId: String, status: OpenAI.SendSubagentInputCallItemResource.Status, senderAgentId: String, recipientAgentId: String, content: [OpenAI.AgentContentResource]) {
+        public init(id: String, turnId: String, callId: String, status: OpenAI.FunctionCallOutputItemResource.Status, output: OpenAI.FunctionCallOutputResource? = nil, error: String? = nil) {
             self.id = id
             self.turnId = turnId
+            self.callId = callId
             self.status = status
-            self.senderAgentId = senderAgentId
-            self.recipientAgentId = recipientAgentId
-            self.content = content
-            self.type = .sendSubagentInputCall
+            self.output = output
+            self.error = error
+            self.type = .functionCallOutput
         }
 
         private init(
-            type: OpenAI.SendSubagentInputCallItemResource.TypeValue,
             id: String,
             turnId: String,
-            status: OpenAI.SendSubagentInputCallItemResource.Status,
-            senderAgentId: String,
-            recipientAgentId: String,
-            content: [OpenAI.AgentContentResource]
+            type: OpenAI.FunctionCallOutputItemResource.TypeValue,
+            callId: String,
+            status: OpenAI.FunctionCallOutputItemResource.Status,
+            output: OpenAI.FunctionCallOutputResource?,
+            error: String?
         ) {
-            self.type = type
             self.id = id
             self.turnId = turnId
+            self.type = type
+            self.callId = callId
             self.status = status
-            self.senderAgentId = senderAgentId
-            self.recipientAgentId = recipientAgentId
-            self.content = content
+            self.output = output
+            self.error = error
         }
     }
 }
 
-extension OpenAI.SendSubagentInputCallItemResource.TypeValue {
+extension OpenAI.FunctionCallOutputItemResource.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SendSubagentInputCallItemResource.Status {
+extension OpenAI.FunctionCallOutputItemResource.Status {
     public init(rawValue: String) {
         self =
             switch rawValue {
@@ -73,13 +73,13 @@ extension OpenAI.SendSubagentInputCallItemResource.Status {
     }
 }
 
-extension OpenAI.SendSubagentInputCallItemResource {
+extension OpenAI.FunctionCallOutputItemResource {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case sendSubagentInputCall = "send_subagent_input_call"
+        case functionCallOutput = "function_call_output"
     }
 }
 
-extension OpenAI.SendSubagentInputCallItemResource {
+extension OpenAI.FunctionCallOutputItemResource {
     public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case inProgress
         case completed

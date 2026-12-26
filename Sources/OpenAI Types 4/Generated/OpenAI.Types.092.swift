@@ -5,43 +5,58 @@ public import OpenAI_Types_2
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ResponseTextDeltaEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ResponseTextDeltaEvent.TypeValue
-        public var itemId: String
-        public var outputIndex: Int64
-        public var contentIndex: Int64
-        public var delta: String
-        public var sequenceNumber: Int64
-        public var logprobs: [OpenAI.ResponseLogProb]
+    public struct TranscriptTextDoneEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.TranscriptTextDoneEvent.TypeValue
+        public var text: String
+        public var languages: [OpenAI.TranscriptionLanguage]?
+        public var logprobs: [OpenAI.TranscriptTextDoneEvent.Logprobs]?
+        public var usage: OpenAI.TranscriptTextUsageTokens?
 
-        public init(itemId: String, outputIndex: Int64, contentIndex: Int64, delta: String, sequenceNumber: Int64, logprobs: [OpenAI.ResponseLogProb]) {
-            self.itemId = itemId
-            self.outputIndex = outputIndex
-            self.contentIndex = contentIndex
-            self.delta = delta
-            self.sequenceNumber = sequenceNumber
+        public init(text: String, languages: [OpenAI.TranscriptionLanguage]? = nil, logprobs: [OpenAI.TranscriptTextDoneEvent.Logprobs]? = nil, usage: OpenAI.TranscriptTextUsageTokens? = nil) {
+            self.text = text
+            self.languages = languages
             self.logprobs = logprobs
-            self.type = .responseOutputTextDelta
+            self.usage = usage
+            self.type = .transcriptTextDone
         }
 
-        private init(type: OpenAI.ResponseTextDeltaEvent.TypeValue, itemId: String, outputIndex: Int64, contentIndex: Int64, delta: String, sequenceNumber: Int64, logprobs: [OpenAI.ResponseLogProb]) {
+        private init(
+            type: OpenAI.TranscriptTextDoneEvent.TypeValue,
+            text: String,
+            languages: [OpenAI.TranscriptionLanguage]?,
+            logprobs: [OpenAI.TranscriptTextDoneEvent.Logprobs]?,
+            usage: OpenAI.TranscriptTextUsageTokens?
+        ) {
             self.type = type
-            self.itemId = itemId
-            self.outputIndex = outputIndex
-            self.contentIndex = contentIndex
-            self.delta = delta
-            self.sequenceNumber = sequenceNumber
+            self.text = text
+            self.languages = languages
             self.logprobs = logprobs
+            self.usage = usage
         }
     }
 }
 
-extension OpenAI.ResponseTextDeltaEvent.TypeValue {
+extension OpenAI.TranscriptTextDoneEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ResponseTextDeltaEvent {
+extension OpenAI.TranscriptTextDoneEvent {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseOutputTextDelta = "response.output_text.delta"
+        case transcriptTextDone = "transcript.text.done"
+    }
+}
+
+extension OpenAI.TranscriptTextDoneEvent {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct Logprobs: Hashable, Sendable, JSON.Coded {
+        public var token: String?
+        public var logprob: Double?
+        public var bytes: [Int64]?
+
+        public init(token: String? = nil, logprob: Double? = nil, bytes: [Int64]? = nil) {
+            self.token = token
+            self.logprob = logprob
+            self.bytes = bytes
+        }
     }
 }

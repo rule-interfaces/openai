@@ -5,17 +5,18 @@ public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct AutomationResourceOnce: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.AutomationResourceOnce.TypeValue
+    public struct AutomationResourcePeriodic: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.AutomationResourcePeriodic.TypeValue
         public var id: String
-        public let object: OpenAI.AutomationResourceOnce.Object
+        public let object: OpenAI.AutomationResourcePeriodic.Object
         public var createdAt: Int64
         public var name: String
         public var target: OpenAI.AutomationTargetResource
         public var metadata: [String: String]
         public var createdBy: OpenAI.AutomationCreatedByResource
-        public var runAt: Int64
-        public var status: OpenAI.AutomationResourceOnce.Status
+        public var expression: String
+        public var timezone: String
+        public var status: OpenAI.AutomationResourcePeriodic.Status
         public var pauseReason: String?
 
         public init(
@@ -25,8 +26,9 @@ extension OpenAI {
             target: OpenAI.AutomationTargetResource,
             metadata: [String: String],
             createdBy: OpenAI.AutomationCreatedByResource,
-            runAt: Int64,
-            status: OpenAI.AutomationResourceOnce.Status,
+            expression: String,
+            timezone: String,
+            status: OpenAI.AutomationResourcePeriodic.Status,
             pauseReason: String? = nil
         ) {
             self.id = id
@@ -35,24 +37,26 @@ extension OpenAI {
             self.target = target
             self.metadata = metadata
             self.createdBy = createdBy
-            self.runAt = runAt
+            self.expression = expression
+            self.timezone = timezone
             self.status = status
             self.pauseReason = pauseReason
-            self.type = .once
+            self.type = .periodic
             self.object = .agentAutomation
         }
 
         private init(
-            type: OpenAI.AutomationResourceOnce.TypeValue,
+            type: OpenAI.AutomationResourcePeriodic.TypeValue,
             id: String,
-            object: OpenAI.AutomationResourceOnce.Object,
+            object: OpenAI.AutomationResourcePeriodic.Object,
             createdAt: Int64,
             name: String,
             target: OpenAI.AutomationTargetResource,
             metadata: [String: String],
             createdBy: OpenAI.AutomationCreatedByResource,
-            runAt: Int64,
-            status: OpenAI.AutomationResourceOnce.Status,
+            expression: String,
+            timezone: String,
+            status: OpenAI.AutomationResourcePeriodic.Status,
             pauseReason: String?
         ) {
             self.type = type
@@ -63,28 +67,28 @@ extension OpenAI {
             self.target = target
             self.metadata = metadata
             self.createdBy = createdBy
-            self.runAt = runAt
+            self.expression = expression
+            self.timezone = timezone
             self.status = status
             self.pauseReason = pauseReason
         }
     }
 }
 
-extension OpenAI.AutomationResourceOnce.TypeValue {
+extension OpenAI.AutomationResourcePeriodic.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.AutomationResourceOnce.Object {
+extension OpenAI.AutomationResourcePeriodic.Object {
     public var description: String { rawValue }
 }
 
-extension OpenAI.AutomationResourceOnce.Status {
+extension OpenAI.AutomationResourcePeriodic.Status {
     public init(rawValue: String) {
         self =
             switch rawValue {
             case "active": .active
             case "paused": .paused
-            case "completed": .completed
             default: .other(rawValue)
             }
     }
@@ -95,29 +99,27 @@ extension OpenAI.AutomationResourceOnce.Status {
         switch self {
         case .active: "active"
         case .paused: "paused"
-        case .completed: "completed"
         case .other(let value): value
         }
     }
 }
 
-extension OpenAI.AutomationResourceOnce {
+extension OpenAI.AutomationResourcePeriodic {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case once
+        case periodic
     }
 }
 
-extension OpenAI.AutomationResourceOnce {
+extension OpenAI.AutomationResourcePeriodic {
     public enum Object: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case agentAutomation = "agent.automation"
     }
 }
 
-extension OpenAI.AutomationResourceOnce {
+extension OpenAI.AutomationResourcePeriodic {
     public enum Status: Hashable, Sendable, JSON.Coded, RawRepresentable, CustomStringConvertible {
         case active
         case paused
-        case completed
         case other(String)
     }
 }

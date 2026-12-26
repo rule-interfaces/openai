@@ -5,15 +5,34 @@ public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct RotateMcpOauthRefreshParam: Hashable, Sendable, JSON.Coded {
-        public var refreshToken: String?
-        public var scope: String?
-        public var tokenEndpointAuth: OpenAI.RotateMcpOauthTokenEndpointAuthParam?
+    public struct VaultCredentialAuthResourceMcpOauth: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.VaultCredentialAuthResourceMcpOauth.TypeValue
+        public var mcpServerUrl: String
+        public var expiresAt: String?
+        public var refresh: OpenAI.McpOauthRefreshResource?
 
-        public init(refreshToken: String? = nil, scope: String? = nil, tokenEndpointAuth: OpenAI.RotateMcpOauthTokenEndpointAuthParam? = nil) {
-            self.refreshToken = refreshToken
-            self.scope = scope
-            self.tokenEndpointAuth = tokenEndpointAuth
+        public init(mcpServerUrl: String, expiresAt: String? = nil, refresh: OpenAI.McpOauthRefreshResource? = nil) {
+            self.mcpServerUrl = mcpServerUrl
+            self.expiresAt = expiresAt
+            self.refresh = refresh
+            self.type = .mcpOauth
         }
+
+        private init(type: OpenAI.VaultCredentialAuthResourceMcpOauth.TypeValue, mcpServerUrl: String, expiresAt: String?, refresh: OpenAI.McpOauthRefreshResource?) {
+            self.type = type
+            self.mcpServerUrl = mcpServerUrl
+            self.expiresAt = expiresAt
+            self.refresh = refresh
+        }
+    }
+}
+
+extension OpenAI.VaultCredentialAuthResourceMcpOauth.TypeValue {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.VaultCredentialAuthResourceMcpOauth {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case mcpOauth = "mcp_oauth"
     }
 }

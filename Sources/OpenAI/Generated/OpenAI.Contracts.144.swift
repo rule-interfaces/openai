@@ -1,6 +1,5 @@
 public import OpenAI_Contracts_3
 public import OpenAI_Types
-public import OpenAI_Types_1
 public import OpenAI_Types_2
 
 extension OpenAI.Path.Realtime {

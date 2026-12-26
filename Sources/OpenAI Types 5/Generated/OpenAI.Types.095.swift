@@ -5,8 +5,8 @@ public import OpenAI_Types_4
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct SessionEventAgentSessionEnvironmentDisconnected: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.SessionEventAgentSessionEnvironmentDisconnected.TypeValue
+    public struct SessionEventAgentSessionEnvironmentPending: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.SessionEventAgentSessionEnvironmentPending.TypeValue
         public var eventId: String
         public var sessionId: String
         public var environment: OpenAI.SessionEnvironmentStateResource
@@ -19,11 +19,11 @@ extension OpenAI {
             self.environment = environment
             self.turnId = turnId
             self.obfuscation = obfuscation
-            self.type = .agentSessionEnvironmentDisconnected
+            self.type = .agentSessionEnvironmentPending
         }
 
         private init(
-            type: OpenAI.SessionEventAgentSessionEnvironmentDisconnected.TypeValue,
+            type: OpenAI.SessionEventAgentSessionEnvironmentPending.TypeValue,
             eventId: String,
             sessionId: String,
             environment: OpenAI.SessionEnvironmentStateResource,
@@ -40,12 +40,12 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.SessionEventAgentSessionEnvironmentDisconnected.TypeValue {
+extension OpenAI.SessionEventAgentSessionEnvironmentPending.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.SessionEventAgentSessionEnvironmentDisconnected {
+extension OpenAI.SessionEventAgentSessionEnvironmentPending {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case agentSessionEnvironmentDisconnected = "agent.session.environment.disconnected"
+        case agentSessionEnvironmentPending = "agent.session.environment.pending"
     }
 }

@@ -19,10 +19,7 @@ extension OpenAIContracts1.Organization.Projects.Health {
     @Interface(.concrete, inputConformances: ["Swift.Hashable", "Swift.Sendable"])
     public struct AlertRules: AlertRules.Interface, Sendable {
         public protocol Interface {
-            func get(
-                projectId: String,
-                _ query: OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQueryQuery
-            ) async throws(OpenAI.Failure) -> OpenAI.HealthAlertRulePageResource
+            func get(projectId: String, _ query: OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQuery) async throws(OpenAI.Failure) -> OpenAI.HealthAlertRulePageResource
             func create(projectId: String, _ request: OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.Create) async throws(OpenAI.Failure) -> OpenAI.HealthAlertRuleResource
             func get(projectId: String, alertRuleId: String) async throws(OpenAI.Failure) -> OpenAI.HealthAlertRuleResource
             func update(
@@ -48,7 +45,7 @@ extension OpenAIContracts1.Organization.Projects.Health.AlertRules.GetProjectIdQ
         "v1/organization/projects"
         \.projectId
         "health/alert_rules"
-        HTTP.Query.form(OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQueryQuery.self)
+        HTTP.Query.form(OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQuery.self)
     }
 }
 
@@ -104,13 +101,13 @@ extension OpenAIContracts1.Organization.Projects.Health.AlertRules {
 
 extension OpenAIContracts1.Organization.Projects.Health.AlertRules.Request {
     @Form(keys: .snake, arrays: .repeated)
-    public struct GetProjectIdQueryQuery: Hashable, Sendable, Form.Coded {
-        public var type: OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQueryQuery.TypeValue?
+    public struct GetProjectIdQuery: Hashable, Sendable, Form.Coded {
+        public var type: OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQuery.TypeValue?
         public var enabled: Bool?
         public var limit: Int64?
         public var page: String?
 
-        public init(type: OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQueryQuery.TypeValue? = nil, enabled: Bool? = nil, limit: Int64? = nil, page: String? = nil) {
+        public init(type: OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQuery.TypeValue? = nil, enabled: Bool? = nil, limit: Int64? = nil, page: String? = nil) {
             self.type = type
             self.enabled = enabled
             self.limit = limit
@@ -183,11 +180,11 @@ extension OpenAIContracts1.Organization.Projects.Health.AlertRules.Request {
     }
 }
 
-extension OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQueryQuery.TypeValue {
+extension OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQuery.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQueryQuery {
+extension OpenAIContracts1.Organization.Projects.Health.AlertRules.Request.GetProjectIdQuery {
     public enum TypeValue: String, Hashable, Sendable, Form.Coded, CustomStringConvertible {
         case errorRate = "error_rate"
         case promptCacheHitRate = "prompt_cache_hit_rate"

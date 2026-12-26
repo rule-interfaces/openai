@@ -1,140 +1,55 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_4
+public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ChatCompletionRequestAssistantMessage: Hashable, Sendable, JSON.Coded {
-        public let role: OpenAI.ChatCompletionRequestAssistantMessage.Role
-        public var content: OpenAI.ChatCompletionRequestAssistantMessage.Content?
-        public var refusal: String?
-        public var name: String?
-        public var audio: OpenAI.ChatCompletionRequestAssistantMessage.Audio?
-        public var toolCalls: [OpenAI.ChatCompletionRequestAssistantMessage.ToolCalls]?
-        public var functionCall: OpenAI.ChatCompletionRequestAssistantMessage.FunctionCall?
+    public struct ResponseOutputTextAnnotationAddedEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ResponseOutputTextAnnotationAddedEvent.TypeValue
+        public var itemId: String
+        public var outputIndex: Int64
+        public var contentIndex: Int64
+        public var annotationIndex: Int64
+        public var sequenceNumber: Int64
+        public var annotation: OpenAI.Annotation?
 
-        public init(
-            content: OpenAI.ChatCompletionRequestAssistantMessage.Content? = nil,
-            refusal: String? = nil,
-            name: String? = nil,
-            audio: OpenAI.ChatCompletionRequestAssistantMessage.Audio? = nil,
-            toolCalls: [OpenAI.ChatCompletionRequestAssistantMessage.ToolCalls]? = nil,
-            functionCall: OpenAI.ChatCompletionRequestAssistantMessage.FunctionCall? = nil
-        ) {
-            self.content = content
-            self.refusal = refusal
-            self.name = name
-            self.audio = audio
-            self.toolCalls = toolCalls
-            self.functionCall = functionCall
-            self.role = .assistant
+        public init(itemId: String, outputIndex: Int64, contentIndex: Int64, annotationIndex: Int64, sequenceNumber: Int64, annotation: OpenAI.Annotation? = nil) {
+            self.itemId = itemId
+            self.outputIndex = outputIndex
+            self.contentIndex = contentIndex
+            self.annotationIndex = annotationIndex
+            self.sequenceNumber = sequenceNumber
+            self.annotation = annotation
+            self.type = .responseOutputTextAnnotationAdded
         }
 
         private init(
-            role: OpenAI.ChatCompletionRequestAssistantMessage.Role,
-            content: OpenAI.ChatCompletionRequestAssistantMessage.Content?,
-            refusal: String?,
-            name: String?,
-            audio: OpenAI.ChatCompletionRequestAssistantMessage.Audio?,
-            toolCalls: [OpenAI.ChatCompletionRequestAssistantMessage.ToolCalls]?,
-            functionCall: OpenAI.ChatCompletionRequestAssistantMessage.FunctionCall?
+            type: OpenAI.ResponseOutputTextAnnotationAddedEvent.TypeValue,
+            itemId: String,
+            outputIndex: Int64,
+            contentIndex: Int64,
+            annotationIndex: Int64,
+            sequenceNumber: Int64,
+            annotation: OpenAI.Annotation?
         ) {
-            self.role = role
-            self.content = content
-            self.refusal = refusal
-            self.name = name
-            self.audio = audio
-            self.toolCalls = toolCalls
-            self.functionCall = functionCall
+            self.type = type
+            self.itemId = itemId
+            self.outputIndex = outputIndex
+            self.contentIndex = contentIndex
+            self.annotationIndex = annotationIndex
+            self.sequenceNumber = sequenceNumber
+            self.annotation = annotation
         }
     }
 }
 
-extension OpenAI.ChatCompletionRequestAssistantMessage.Content {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isString { return .text(try String.coder.parse(json: json)) }
-                if json.isArray { return .list(try JSON.Array(OpenAI.ChatCompletionRequestAssistantMessageContentPart.coder).parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .text(let value): try String.coder.json(value)
-                case .list(let value): try JSON.Array(OpenAI.ChatCompletionRequestAssistantMessageContentPart.coder).json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
-}
-
-extension OpenAI.ChatCompletionRequestAssistantMessage.Role {
+extension OpenAI.ResponseOutputTextAnnotationAddedEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ChatCompletionRequestAssistantMessage.ToolCalls {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("function") { return .chatCompletionMessageToolCall(try OpenAI.ChatCompletionMessageToolCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("custom") { return .chatCompletionMessageCustomToolCall(try OpenAI.ChatCompletionMessageCustomToolCall.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .chatCompletionMessageToolCall(let value): try OpenAI.ChatCompletionMessageToolCall.coder.json(value)
-                case .chatCompletionMessageCustomToolCall(let value): try OpenAI.ChatCompletionMessageCustomToolCall.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
-}
-
-extension OpenAI.ChatCompletionRequestAssistantMessage {
-    public enum Content: Hashable, Sendable, JSON.Coded {
-        indirect case text(String)
-        indirect case list([OpenAI.ChatCompletionRequestAssistantMessageContentPart])
-        case other(JSON)
-    }
-}
-
-extension OpenAI.ChatCompletionRequestAssistantMessage {
-    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case assistant
-    }
-}
-
-extension OpenAI.ChatCompletionRequestAssistantMessage {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct Audio: Hashable, Sendable, JSON.Coded {
-        public var id: String
-
-        public init(id: String) {
-            self.id = id
-        }
-    }
-}
-
-extension OpenAI.ChatCompletionRequestAssistantMessage {
-    public enum ToolCalls: Hashable, Sendable, JSON.Coded {
-        indirect case chatCompletionMessageToolCall(OpenAI.ChatCompletionMessageToolCall)
-        indirect case chatCompletionMessageCustomToolCall(OpenAI.ChatCompletionMessageCustomToolCall)
-        case other(JSON)
-    }
-}
-
-extension OpenAI.ChatCompletionRequestAssistantMessage {
-    @Coded(keys: .snake, nulls: .omitted)
-    public struct FunctionCall: Hashable, Sendable, JSON.Coded {
-        public var arguments: String
-        public var name: String
-
-        public init(arguments: String, name: String) {
-            self.arguments = arguments
-            self.name = name
-        }
+extension OpenAI.ResponseOutputTextAnnotationAddedEvent {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case responseOutputTextAnnotationAdded = "response.output_text.annotation.added"
     }
 }

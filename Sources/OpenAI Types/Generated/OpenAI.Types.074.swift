@@ -4,37 +4,34 @@ public import OpenAI_Types_1
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct BetaResponseOutputItemAddedEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.BetaResponseOutputItemAddedEvent.TypeValue
-        public var outputIndex: Int64
+    public struct BetaResponseIncompleteEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.BetaResponseIncompleteEvent.TypeValue
+        public var response: OpenAI.BetaResponse
         public var sequenceNumber: Int64
-        public var item: OpenAI.BetaOutputItem
         public var agent: OpenAI.BetaAgentTag?
 
-        public init(outputIndex: Int64, sequenceNumber: Int64, item: OpenAI.BetaOutputItem, agent: OpenAI.BetaAgentTag? = nil) {
-            self.outputIndex = outputIndex
+        public init(response: OpenAI.BetaResponse, sequenceNumber: Int64, agent: OpenAI.BetaAgentTag? = nil) {
+            self.response = response
             self.sequenceNumber = sequenceNumber
-            self.item = item
             self.agent = agent
-            self.type = .responseOutputItemAdded
+            self.type = .responseIncomplete
         }
 
-        private init(type: OpenAI.BetaResponseOutputItemAddedEvent.TypeValue, outputIndex: Int64, sequenceNumber: Int64, item: OpenAI.BetaOutputItem, agent: OpenAI.BetaAgentTag?) {
+        private init(type: OpenAI.BetaResponseIncompleteEvent.TypeValue, response: OpenAI.BetaResponse, sequenceNumber: Int64, agent: OpenAI.BetaAgentTag?) {
             self.type = type
-            self.outputIndex = outputIndex
+            self.response = response
             self.sequenceNumber = sequenceNumber
-            self.item = item
             self.agent = agent
         }
     }
 }
 
-extension OpenAI.BetaResponseOutputItemAddedEvent.TypeValue {
+extension OpenAI.BetaResponseIncompleteEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.BetaResponseOutputItemAddedEvent {
+extension OpenAI.BetaResponseIncompleteEvent {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseOutputItemAdded = "response.output_item.added"
+        case responseIncomplete = "response.incomplete"
     }
 }

@@ -1,146 +1,188 @@
 public import JSON
+public import JSON_Macros
 public import OpenAI_Types_1
+public import OpenAI_Types_2
 public import OpenAI_Types_3
 public import OpenAI_Types_4
 public import OpenAI_Types_5
 
 extension OpenAI {
-    public enum BetaOutputItem: Hashable, Sendable, JSON.Coded {
-        indirect case betaOutputMessage(OpenAI.BetaOutputMessage)
-        indirect case betaFileSearchToolCall(OpenAI.BetaFileSearchToolCall)
-        indirect case betaFunctionToolCall(OpenAI.BetaFunctionToolCall)
-        indirect case betaFunctionToolCallOutputResource(OpenAI.BetaFunctionToolCallOutputResource)
-        indirect case betaAgentMessage(OpenAI.BetaAgentMessage)
-        indirect case betaMultiAgentCall(OpenAI.BetaMultiAgentCall)
-        indirect case betaMultiAgentCallOutput(OpenAI.BetaMultiAgentCallOutput)
-        indirect case betaWebSearchToolCall(OpenAI.BetaWebSearchToolCall)
-        indirect case betaComputerToolCall(OpenAI.BetaComputerToolCall)
-        indirect case betaComputerToolCallOutputResource(OpenAI.BetaComputerToolCallOutputResource)
-        indirect case betaReasoningItem(OpenAI.BetaReasoningItem)
-        indirect case betaReasoningDeadline(OpenAI.BetaReasoningDeadline)
-        indirect case betaCurrentTimeReminder(OpenAI.BetaCurrentTimeReminder)
-        indirect case betaClockCall(OpenAI.BetaClockCall)
-        indirect case betaClockCallOutput(OpenAI.BetaClockCallOutput)
-        indirect case betaProgram(OpenAI.BetaProgram)
-        indirect case betaProgramOutput(OpenAI.BetaProgramOutput)
-        indirect case betaToolSearchCall(OpenAI.BetaToolSearchCall)
-        indirect case betaToolSearchOutput(OpenAI.BetaToolSearchOutput)
-        indirect case betaAdditionalTools(OpenAI.BetaAdditionalTools)
-        indirect case betaCompactionBody(OpenAI.BetaCompactionBody)
-        indirect case betaImageGenToolCall(OpenAI.BetaImageGenToolCall)
-        indirect case betaCodeInterpreterToolCall(OpenAI.BetaCodeInterpreterToolCall)
-        indirect case betaFunctionShellCall(OpenAI.BetaFunctionShellCall)
-        indirect case betaFunctionShellCallOutput(OpenAI.BetaFunctionShellCallOutput)
-        indirect case betaApplyPatchToolCall(OpenAI.BetaApplyPatchToolCall)
-        indirect case betaApplyPatchToolCallOutput(OpenAI.BetaApplyPatchToolCallOutput)
-        indirect case betaMcpToolCall(OpenAI.BetaMCPToolCall)
-        indirect case betaMcpListTools(OpenAI.BetaMCPListTools)
-        indirect case betaMcpApprovalRequest(OpenAI.BetaMCPApprovalRequest)
-        indirect case betaMcpApprovalResponseResource(OpenAI.BetaMCPApprovalResponseResource)
-        indirect case betaCustomToolCall(OpenAI.BetaCustomToolCall)
-        indirect case betaCustomToolCallOutputResource(OpenAI.BetaCustomToolCallOutputResource)
-        indirect case betaVideoMetadataCall(OpenAI.BetaVideoMetadataCall)
-        indirect case betaVideoMetadataCallOutput(OpenAI.BetaVideoMetadataCallOutput)
-        indirect case betaVideoReadCall(OpenAI.BetaVideoReadCall)
-        indirect case betaVideoReadCallOutput(OpenAI.BetaVideoReadCallOutput)
-        indirect case betaResponseConfigurationUpdate(OpenAI.BetaResponseConfigurationUpdate)
+    public enum Item: Hashable, Sendable, JSON.Coded {
+        indirect case inputMessage(OpenAI.InputMessage)
+        indirect case outputMessage(OpenAI.OutputMessage)
+        indirect case fileSearchToolCall(OpenAI.FileSearchToolCall)
+        indirect case computerToolCall(OpenAI.ComputerToolCall)
+        indirect case computerCallOutputItemParam(OpenAI.ComputerCallOutputItemParam)
+        indirect case webSearchToolCall(OpenAI.WebSearchToolCall)
+        indirect case functionToolCall(OpenAI.FunctionToolCall)
+        indirect case functionCallOutputItemParam(OpenAI.FunctionCallOutputItemParam)
+        indirect case toolSearchCallItemParam(OpenAI.ToolSearchCallItemParam)
+        indirect case toolSearchOutputItemParam(OpenAI.ToolSearchOutputItemParam)
+        indirect case additionalToolsItemParam(OpenAI.AdditionalToolsItemParam)
+        indirect case responseConfigurationUpdateItemParam(OpenAI.ResponseConfigurationUpdateItemParam)
+        indirect case reasoningItem(OpenAI.ReasoningItem)
+        indirect case reasoningDeadlineItemParam(OpenAI.ReasoningDeadlineItemParam)
+        indirect case currentTimeReminderItemParam(OpenAI.CurrentTimeReminderItemParam)
+        indirect case clockCallItemParam(OpenAI.ClockCallItemParam)
+        indirect case clockCallOutputItemParam(OpenAI.ClockCallOutputItemParam)
+        indirect case compactionSummaryItemParam(OpenAI.CompactionSummaryItemParam)
+        indirect case imageGenToolCall(OpenAI.ImageGenToolCall)
+        indirect case codeInterpreterToolCall(OpenAI.CodeInterpreterToolCall)
+        indirect case functionShellCallItemParam(OpenAI.FunctionShellCallItemParam)
+        indirect case functionShellCallOutputItemParam(OpenAI.FunctionShellCallOutputItemParam)
+        indirect case applyPatchToolCallItemParam(OpenAI.ApplyPatchToolCallItemParam)
+        indirect case applyPatchToolCallOutputItemParam(OpenAI.ApplyPatchToolCallOutputItemParam)
+        indirect case mcpListTools(OpenAI.MCPListTools)
+        indirect case mcpApprovalRequest(OpenAI.MCPApprovalRequest)
+        indirect case mcpApprovalResponse(OpenAI.MCPApprovalResponse)
+        indirect case mcpToolCall(OpenAI.MCPToolCall)
+        indirect case customToolCallOutput(OpenAI.Item.CustomToolCallOutput)
+        indirect case customToolCall(OpenAI.CustomToolCall)
         case other(JSON)
     }
 }
 
-extension OpenAI.BetaOutputItem {
+extension OpenAI.Item.CustomToolCallOutput.TypeValue {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.Item.CustomToolCallOutput.Output {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("message") && json["role"] == .string("assistant") { return .betaOutputMessage(try OpenAI.BetaOutputMessage.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("agent_message") { return .betaAgentMessage(try OpenAI.BetaAgentMessage.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("multi_agent_call") { return .betaMultiAgentCall(try OpenAI.BetaMultiAgentCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("multi_agent_call_output") { return .betaMultiAgentCallOutput(try OpenAI.BetaMultiAgentCallOutput.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("computer_call") { return .betaComputerToolCall(try OpenAI.BetaComputerToolCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("computer_call_output") {
-                    return .betaComputerToolCallOutputResource(try OpenAI.BetaComputerToolCallOutputResource.coder.parse(json: json))
-                }
-                if json.isObject && json["type"] == .string("program") { return .betaProgram(try OpenAI.BetaProgram.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("program_output") { return .betaProgramOutput(try OpenAI.BetaProgramOutput.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("tool_search_call") { return .betaToolSearchCall(try OpenAI.BetaToolSearchCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("tool_search_output") { return .betaToolSearchOutput(try OpenAI.BetaToolSearchOutput.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("shell_call") { return .betaFunctionShellCall(try OpenAI.BetaFunctionShellCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("shell_call_output") { return .betaFunctionShellCallOutput(try OpenAI.BetaFunctionShellCallOutput.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("apply_patch_call") { return .betaApplyPatchToolCall(try OpenAI.BetaApplyPatchToolCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("mcp_call") { return .betaMcpToolCall(try OpenAI.BetaMCPToolCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("mcp_approval_request") { return .betaMcpApprovalRequest(try OpenAI.BetaMCPApprovalRequest.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("mcp_approval_response") { return .betaMcpApprovalResponseResource(try OpenAI.BetaMCPApprovalResponseResource.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("custom_tool_call_output") {
-                    return .betaCustomToolCallOutputResource(try OpenAI.BetaCustomToolCallOutputResource.coder.parse(json: json))
-                }
-                if json.isObject && json["type"] == .string("video_metadata_call_output") { return .betaVideoMetadataCallOutput(try OpenAI.BetaVideoMetadataCallOutput.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("video_read_call_output") { return .betaVideoReadCallOutput(try OpenAI.BetaVideoReadCallOutput.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("file_search_call") { return .betaFileSearchToolCall(try OpenAI.BetaFileSearchToolCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("function_call") { return .betaFunctionToolCall(try OpenAI.BetaFunctionToolCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("function_call_output") {
-                    return .betaFunctionToolCallOutputResource(try OpenAI.BetaFunctionToolCallOutputResource.coder.parse(json: json))
-                }
-                if json.isObject && json["type"] == .string("reasoning_deadline") { return .betaReasoningDeadline(try OpenAI.BetaReasoningDeadline.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("clock_call_output") { return .betaClockCallOutput(try OpenAI.BetaClockCallOutput.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("additional_tools") { return .betaAdditionalTools(try OpenAI.BetaAdditionalTools.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("code_interpreter_call") { return .betaCodeInterpreterToolCall(try OpenAI.BetaCodeInterpreterToolCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("apply_patch_call_output") { return .betaApplyPatchToolCallOutput(try OpenAI.BetaApplyPatchToolCallOutput.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("mcp_list_tools") { return .betaMcpListTools(try OpenAI.BetaMCPListTools.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("custom_tool_call") { return .betaCustomToolCall(try OpenAI.BetaCustomToolCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("video_metadata_call") { return .betaVideoMetadataCall(try OpenAI.BetaVideoMetadataCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("video_read_call") { return .betaVideoReadCall(try OpenAI.BetaVideoReadCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("web_search_call") { return .betaWebSearchToolCall(try OpenAI.BetaWebSearchToolCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("reasoning") { return .betaReasoningItem(try OpenAI.BetaReasoningItem.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("current_time_reminder") { return .betaCurrentTimeReminder(try OpenAI.BetaCurrentTimeReminder.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("clock_call") { return .betaClockCall(try OpenAI.BetaClockCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("compaction") { return .betaCompactionBody(try OpenAI.BetaCompactionBody.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("image_generation_call") { return .betaImageGenToolCall(try OpenAI.BetaImageGenToolCall.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("configuration_update") { return .betaResponseConfigurationUpdate(try OpenAI.BetaResponseConfigurationUpdate.coder.parse(json: json)) }
+                if json.isString { return .text(try String.coder.parse(json: json)) }
+                if json.isArray { return .list(try JSON.Array(OpenAI.FunctionAndCustomToolCallOutput.coder).parse(json: json)) }
                 return .other(json)
             },
             write: { (value: Self) throws(JSON.Error) in
                 switch value {
-                case .betaOutputMessage(let value): try OpenAI.BetaOutputMessage.coder.json(value)
-                case .betaFileSearchToolCall(let value): try OpenAI.BetaFileSearchToolCall.coder.json(value)
-                case .betaFunctionToolCall(let value): try OpenAI.BetaFunctionToolCall.coder.json(value)
-                case .betaFunctionToolCallOutputResource(let value): try OpenAI.BetaFunctionToolCallOutputResource.coder.json(value)
-                case .betaAgentMessage(let value): try OpenAI.BetaAgentMessage.coder.json(value)
-                case .betaMultiAgentCall(let value): try OpenAI.BetaMultiAgentCall.coder.json(value)
-                case .betaMultiAgentCallOutput(let value): try OpenAI.BetaMultiAgentCallOutput.coder.json(value)
-                case .betaWebSearchToolCall(let value): try OpenAI.BetaWebSearchToolCall.coder.json(value)
-                case .betaComputerToolCall(let value): try OpenAI.BetaComputerToolCall.coder.json(value)
-                case .betaComputerToolCallOutputResource(let value): try OpenAI.BetaComputerToolCallOutputResource.coder.json(value)
-                case .betaReasoningItem(let value): try OpenAI.BetaReasoningItem.coder.json(value)
-                case .betaReasoningDeadline(let value): try OpenAI.BetaReasoningDeadline.coder.json(value)
-                case .betaCurrentTimeReminder(let value): try OpenAI.BetaCurrentTimeReminder.coder.json(value)
-                case .betaClockCall(let value): try OpenAI.BetaClockCall.coder.json(value)
-                case .betaClockCallOutput(let value): try OpenAI.BetaClockCallOutput.coder.json(value)
-                case .betaProgram(let value): try OpenAI.BetaProgram.coder.json(value)
-                case .betaProgramOutput(let value): try OpenAI.BetaProgramOutput.coder.json(value)
-                case .betaToolSearchCall(let value): try OpenAI.BetaToolSearchCall.coder.json(value)
-                case .betaToolSearchOutput(let value): try OpenAI.BetaToolSearchOutput.coder.json(value)
-                case .betaAdditionalTools(let value): try OpenAI.BetaAdditionalTools.coder.json(value)
-                case .betaCompactionBody(let value): try OpenAI.BetaCompactionBody.coder.json(value)
-                case .betaImageGenToolCall(let value): try OpenAI.BetaImageGenToolCall.coder.json(value)
-                case .betaCodeInterpreterToolCall(let value): try OpenAI.BetaCodeInterpreterToolCall.coder.json(value)
-                case .betaFunctionShellCall(let value): try OpenAI.BetaFunctionShellCall.coder.json(value)
-                case .betaFunctionShellCallOutput(let value): try OpenAI.BetaFunctionShellCallOutput.coder.json(value)
-                case .betaApplyPatchToolCall(let value): try OpenAI.BetaApplyPatchToolCall.coder.json(value)
-                case .betaApplyPatchToolCallOutput(let value): try OpenAI.BetaApplyPatchToolCallOutput.coder.json(value)
-                case .betaMcpToolCall(let value): try OpenAI.BetaMCPToolCall.coder.json(value)
-                case .betaMcpListTools(let value): try OpenAI.BetaMCPListTools.coder.json(value)
-                case .betaMcpApprovalRequest(let value): try OpenAI.BetaMCPApprovalRequest.coder.json(value)
-                case .betaMcpApprovalResponseResource(let value): try OpenAI.BetaMCPApprovalResponseResource.coder.json(value)
-                case .betaCustomToolCall(let value): try OpenAI.BetaCustomToolCall.coder.json(value)
-                case .betaCustomToolCallOutputResource(let value): try OpenAI.BetaCustomToolCallOutputResource.coder.json(value)
-                case .betaVideoMetadataCall(let value): try OpenAI.BetaVideoMetadataCall.coder.json(value)
-                case .betaVideoMetadataCallOutput(let value): try OpenAI.BetaVideoMetadataCallOutput.coder.json(value)
-                case .betaVideoReadCall(let value): try OpenAI.BetaVideoReadCall.coder.json(value)
-                case .betaVideoReadCallOutput(let value): try OpenAI.BetaVideoReadCallOutput.coder.json(value)
-                case .betaResponseConfigurationUpdate(let value): try OpenAI.BetaResponseConfigurationUpdate.coder.json(value)
+                case .text(let value): try String.coder.json(value)
+                case .list(let value): try JSON.Array(OpenAI.FunctionAndCustomToolCallOutput.coder).json(value)
                 case .other(let value): value
                 }
             }
         )
+    }
+}
+
+extension OpenAI.Item.CustomToolCallOutput {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case customToolCallOutput = "custom_tool_call_output"
+    }
+}
+
+extension OpenAI.Item.CustomToolCallOutput {
+    public enum Output: Hashable, Sendable, JSON.Coded {
+        indirect case text(String)
+        indirect case list([OpenAI.FunctionAndCustomToolCallOutput])
+        case other(JSON)
+    }
+}
+
+extension OpenAI.Item {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isObject && json["type"] == .string("message") && json["role"] == .string("assistant") { return .outputMessage(try OpenAI.OutputMessage.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("additional_tools") && json["role"] == .string("developer") {
+                    return .additionalToolsItemParam(try OpenAI.AdditionalToolsItemParam.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("computer_call") { return .computerToolCall(try OpenAI.ComputerToolCall.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("mcp_approval_request") { return .mcpApprovalRequest(try OpenAI.MCPApprovalRequest.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("mcp_call") { return .mcpToolCall(try OpenAI.MCPToolCall.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("file_search_call") { return .fileSearchToolCall(try OpenAI.FileSearchToolCall.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("function_call") { return .functionToolCall(try OpenAI.FunctionToolCall.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("reasoning_deadline") { return .reasoningDeadlineItemParam(try OpenAI.ReasoningDeadlineItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("clock_call_output") { return .clockCallOutputItemParam(try OpenAI.ClockCallOutputItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("code_interpreter_call") { return .codeInterpreterToolCall(try OpenAI.CodeInterpreterToolCall.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("apply_patch_call") { return .applyPatchToolCallItemParam(try OpenAI.ApplyPatchToolCallItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("mcp_list_tools") { return .mcpListTools(try OpenAI.MCPListTools.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("mcp_approval_response") { return .mcpApprovalResponse(try OpenAI.MCPApprovalResponse.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("custom_tool_call") { return .customToolCall(try OpenAI.CustomToolCall.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("computer_call_output") { return .computerCallOutputItemParam(try OpenAI.ComputerCallOutputItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("web_search_call") { return .webSearchToolCall(try OpenAI.WebSearchToolCall.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("reasoning") { return .reasoningItem(try OpenAI.ReasoningItem.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("current_time_reminder") { return .currentTimeReminderItemParam(try OpenAI.CurrentTimeReminderItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("clock_call") { return .clockCallItemParam(try OpenAI.ClockCallItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("image_generation_call") { return .imageGenToolCall(try OpenAI.ImageGenToolCall.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("shell_call") { return .functionShellCallItemParam(try OpenAI.FunctionShellCallItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("shell_call_output") { return .functionShellCallOutputItemParam(try OpenAI.FunctionShellCallOutputItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("apply_patch_call_output") {
+                    return .applyPatchToolCallOutputItemParam(try OpenAI.ApplyPatchToolCallOutputItemParam.coder.parse(json: json))
+                }
+                if json.isObject && json["type"] == .string("custom_tool_call_output") { return .customToolCallOutput(try OpenAI.Item.CustomToolCallOutput.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("function_call_output") { return .functionCallOutputItemParam(try OpenAI.FunctionCallOutputItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("tool_search_call") { return .toolSearchCallItemParam(try OpenAI.ToolSearchCallItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("tool_search_output") { return .toolSearchOutputItemParam(try OpenAI.ToolSearchOutputItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("compaction") { return .compactionSummaryItemParam(try OpenAI.CompactionSummaryItemParam.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("configuration_update") {
+                    return .responseConfigurationUpdateItemParam(try OpenAI.ResponseConfigurationUpdateItemParam.coder.parse(json: json))
+                }
+                if json.isObject && OpenAI.has(json, ["role", "content"]) { return .inputMessage(try OpenAI.InputMessage.coder.parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .inputMessage(let value): try OpenAI.InputMessage.coder.json(value)
+                case .outputMessage(let value): try OpenAI.OutputMessage.coder.json(value)
+                case .fileSearchToolCall(let value): try OpenAI.FileSearchToolCall.coder.json(value)
+                case .computerToolCall(let value): try OpenAI.ComputerToolCall.coder.json(value)
+                case .computerCallOutputItemParam(let value): try OpenAI.ComputerCallOutputItemParam.coder.json(value)
+                case .webSearchToolCall(let value): try OpenAI.WebSearchToolCall.coder.json(value)
+                case .functionToolCall(let value): try OpenAI.FunctionToolCall.coder.json(value)
+                case .functionCallOutputItemParam(let value): try OpenAI.FunctionCallOutputItemParam.coder.json(value)
+                case .toolSearchCallItemParam(let value): try OpenAI.ToolSearchCallItemParam.coder.json(value)
+                case .toolSearchOutputItemParam(let value): try OpenAI.ToolSearchOutputItemParam.coder.json(value)
+                case .additionalToolsItemParam(let value): try OpenAI.AdditionalToolsItemParam.coder.json(value)
+                case .responseConfigurationUpdateItemParam(let value): try OpenAI.ResponseConfigurationUpdateItemParam.coder.json(value)
+                case .reasoningItem(let value): try OpenAI.ReasoningItem.coder.json(value)
+                case .reasoningDeadlineItemParam(let value): try OpenAI.ReasoningDeadlineItemParam.coder.json(value)
+                case .currentTimeReminderItemParam(let value): try OpenAI.CurrentTimeReminderItemParam.coder.json(value)
+                case .clockCallItemParam(let value): try OpenAI.ClockCallItemParam.coder.json(value)
+                case .clockCallOutputItemParam(let value): try OpenAI.ClockCallOutputItemParam.coder.json(value)
+                case .compactionSummaryItemParam(let value): try OpenAI.CompactionSummaryItemParam.coder.json(value)
+                case .imageGenToolCall(let value): try OpenAI.ImageGenToolCall.coder.json(value)
+                case .codeInterpreterToolCall(let value): try OpenAI.CodeInterpreterToolCall.coder.json(value)
+                case .functionShellCallItemParam(let value): try OpenAI.FunctionShellCallItemParam.coder.json(value)
+                case .functionShellCallOutputItemParam(let value): try OpenAI.FunctionShellCallOutputItemParam.coder.json(value)
+                case .applyPatchToolCallItemParam(let value): try OpenAI.ApplyPatchToolCallItemParam.coder.json(value)
+                case .applyPatchToolCallOutputItemParam(let value): try OpenAI.ApplyPatchToolCallOutputItemParam.coder.json(value)
+                case .mcpListTools(let value): try OpenAI.MCPListTools.coder.json(value)
+                case .mcpApprovalRequest(let value): try OpenAI.MCPApprovalRequest.coder.json(value)
+                case .mcpApprovalResponse(let value): try OpenAI.MCPApprovalResponse.coder.json(value)
+                case .mcpToolCall(let value): try OpenAI.MCPToolCall.coder.json(value)
+                case .customToolCallOutput(let value): try OpenAI.Item.CustomToolCallOutput.coder.json(value)
+                case .customToolCall(let value): try OpenAI.CustomToolCall.coder.json(value)
+                case .other(let value): value
+                }
+            }
+        )
+    }
+}
+
+extension OpenAI.Item {
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct CustomToolCallOutput: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.Item.CustomToolCallOutput.TypeValue
+        public var callId: String
+        public var output: OpenAI.Item.CustomToolCallOutput.Output
+        public var id: String?
+        public var caller: OpenAI.ToolCallCallerParam?
+
+        public init(callId: String, output: OpenAI.Item.CustomToolCallOutput.Output, id: String? = nil, caller: OpenAI.ToolCallCallerParam? = nil) {
+            self.callId = callId
+            self.output = output
+            self.id = id
+            self.caller = caller
+            self.type = .customToolCallOutput
+        }
+
+        private init(type: OpenAI.Item.CustomToolCallOutput.TypeValue, callId: String, output: OpenAI.Item.CustomToolCallOutput.Output, id: String?, caller: OpenAI.ToolCallCallerParam?) {
+            self.type = type
+            self.callId = callId
+            self.output = output
+            self.id = id
+            self.caller = caller
+        }
     }
 }

@@ -1,62 +1,51 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_4
+public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ChatCompletionRequestUserMessage: Hashable, Sendable, JSON.Coded {
-        public var content: OpenAI.ChatCompletionRequestUserMessage.Content
-        public let role: OpenAI.ChatCompletionRequestUserMessage.Role
-        public var name: String?
+    public struct ResponseShellCallOutputContentDoneStreamingEvent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ResponseShellCallOutputContentDoneStreamingEvent.TypeValue
+        public var sequenceNumber: Int64
+        public var itemId: String
+        public var outputIndex: Int64
+        public var commandIndex: Int64
+        public var output: [OpenAI.FunctionShellCallOutputContent]
 
-        public init(content: OpenAI.ChatCompletionRequestUserMessage.Content, name: String? = nil) {
-            self.content = content
-            self.name = name
-            self.role = .user
+        public init(sequenceNumber: Int64, itemId: String, outputIndex: Int64, commandIndex: Int64, output: [OpenAI.FunctionShellCallOutputContent]) {
+            self.sequenceNumber = sequenceNumber
+            self.itemId = itemId
+            self.outputIndex = outputIndex
+            self.commandIndex = commandIndex
+            self.output = output
+            self.type = .responseShellCallOutputContentDone
         }
 
-        private init(content: OpenAI.ChatCompletionRequestUserMessage.Content, role: OpenAI.ChatCompletionRequestUserMessage.Role, name: String?) {
-            self.content = content
-            self.role = role
-            self.name = name
+        private init(
+            type: OpenAI.ResponseShellCallOutputContentDoneStreamingEvent.TypeValue,
+            sequenceNumber: Int64,
+            itemId: String,
+            outputIndex: Int64,
+            commandIndex: Int64,
+            output: [OpenAI.FunctionShellCallOutputContent]
+        ) {
+            self.type = type
+            self.sequenceNumber = sequenceNumber
+            self.itemId = itemId
+            self.outputIndex = outputIndex
+            self.commandIndex = commandIndex
+            self.output = output
         }
     }
 }
 
-extension OpenAI.ChatCompletionRequestUserMessage.Content {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isString { return .text(try String.coder.parse(json: json)) }
-                if json.isArray { return .list(try JSON.Array(OpenAI.ChatCompletionRequestUserMessageContentPart.coder).parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .text(let value): try String.coder.json(value)
-                case .list(let value): try JSON.Array(OpenAI.ChatCompletionRequestUserMessageContentPart.coder).json(value)
-                case .other(let value): value
-                }
-            }
-        )
-    }
-}
-
-extension OpenAI.ChatCompletionRequestUserMessage.Role {
+extension OpenAI.ResponseShellCallOutputContentDoneStreamingEvent.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ChatCompletionRequestUserMessage {
-    public enum Content: Hashable, Sendable, JSON.Coded {
-        indirect case text(String)
-        indirect case list([OpenAI.ChatCompletionRequestUserMessageContentPart])
-        case other(JSON)
-    }
-}
-
-extension OpenAI.ChatCompletionRequestUserMessage {
-    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case user
+extension OpenAI.ResponseShellCallOutputContentDoneStreamingEvent {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case responseShellCallOutputContentDone = "response.shell_call_output_content.done"
     }
 }

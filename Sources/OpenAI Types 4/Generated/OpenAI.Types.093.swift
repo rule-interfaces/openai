@@ -1,47 +1,62 @@
 public import JSON
 public import JSON_Macros
 public import OpenAI_Types_1
-public import OpenAI_Types_2
+public import OpenAI_Types_3
 
 extension OpenAI {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct ResponseTextDoneEvent: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ResponseTextDoneEvent.TypeValue
-        public var itemId: String
-        public var outputIndex: Int64
-        public var contentIndex: Int64
-        public var text: String
-        public var sequenceNumber: Int64
-        public var logprobs: [OpenAI.ResponseLogProb]
+    public struct ChatCompletionRequestDeveloperMessage: Hashable, Sendable, JSON.Coded {
+        public var content: OpenAI.ChatCompletionRequestDeveloperMessage.Content
+        public let role: OpenAI.ChatCompletionRequestDeveloperMessage.Role
+        public var name: String?
 
-        public init(itemId: String, outputIndex: Int64, contentIndex: Int64, text: String, sequenceNumber: Int64, logprobs: [OpenAI.ResponseLogProb]) {
-            self.itemId = itemId
-            self.outputIndex = outputIndex
-            self.contentIndex = contentIndex
-            self.text = text
-            self.sequenceNumber = sequenceNumber
-            self.logprobs = logprobs
-            self.type = .responseOutputTextDone
+        public init(content: OpenAI.ChatCompletionRequestDeveloperMessage.Content, name: String? = nil) {
+            self.content = content
+            self.name = name
+            self.role = .developer
         }
 
-        private init(type: OpenAI.ResponseTextDoneEvent.TypeValue, itemId: String, outputIndex: Int64, contentIndex: Int64, text: String, sequenceNumber: Int64, logprobs: [OpenAI.ResponseLogProb]) {
-            self.type = type
-            self.itemId = itemId
-            self.outputIndex = outputIndex
-            self.contentIndex = contentIndex
-            self.text = text
-            self.sequenceNumber = sequenceNumber
-            self.logprobs = logprobs
+        private init(content: OpenAI.ChatCompletionRequestDeveloperMessage.Content, role: OpenAI.ChatCompletionRequestDeveloperMessage.Role, name: String?) {
+            self.content = content
+            self.role = role
+            self.name = name
         }
     }
 }
 
-extension OpenAI.ResponseTextDoneEvent.TypeValue {
+extension OpenAI.ChatCompletionRequestDeveloperMessage.Content {
+    public static var coder: OpenAI.Alternatives<Self> {
+        .init(
+            read: { (json: JSON) throws(JSON.Error) in
+                if json.isString { return .text(try String.coder.parse(json: json)) }
+                if json.isArray { return .list(try JSON.Array(OpenAI.ChatCompletionRequestMessageContentPartText.coder).parse(json: json)) }
+                return .other(json)
+            },
+            write: { (value: Self) throws(JSON.Error) in
+                switch value {
+                case .text(let value): try String.coder.json(value)
+                case .list(let value): try JSON.Array(OpenAI.ChatCompletionRequestMessageContentPartText.coder).json(value)
+                case .other(let value): value
+                }
+            }
+        )
+    }
+}
+
+extension OpenAI.ChatCompletionRequestDeveloperMessage.Role {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ResponseTextDoneEvent {
-    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
-        case responseOutputTextDone = "response.output_text.done"
+extension OpenAI.ChatCompletionRequestDeveloperMessage {
+    public enum Content: Hashable, Sendable, JSON.Coded {
+        indirect case text(String)
+        indirect case list([OpenAI.ChatCompletionRequestMessageContentPartText])
+        case other(JSON)
+    }
+}
+
+extension OpenAI.ChatCompletionRequestDeveloperMessage {
+    public enum Role: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case developer
     }
 }

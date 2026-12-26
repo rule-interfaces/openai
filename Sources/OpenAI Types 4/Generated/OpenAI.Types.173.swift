@@ -1,30 +1,55 @@
+public import Coder
+public import IETF_RFC_3986
 public import JSON
+import JSON_IETF_RFC_3986
+public import JSON_Macros
 public import OpenAI_Types_1
 public import OpenAI_Types_2
 
 extension OpenAI {
-    public enum ToolCallCaller: Hashable, Sendable, JSON.Coded {
-        indirect case directToolCallCaller(OpenAI.DirectToolCallCaller)
-        indirect case programToolCallCaller(OpenAI.ProgramToolCallCaller)
-        case other(JSON)
+    @Coded(keys: .snake, nulls: .omitted)
+    public struct ToolAudioContent: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ToolAudioContent.TypeValue
+        public var audioUrl: Coder::Coder.Text<IETF.RFC.`3986`.URI>?
+        public var fileId: String?
+        public var format: OpenAI.ReturnedInputAudioFormat?
+        public var promptCacheBreakpoint: OpenAI.PromptCacheBreakpointParam?
+
+        public init(
+            audioUrl: Coder::Coder.Text<IETF.RFC.`3986`.URI>? = nil,
+            fileId: String? = nil,
+            format: OpenAI.ReturnedInputAudioFormat? = nil,
+            promptCacheBreakpoint: OpenAI.PromptCacheBreakpointParam? = nil
+        ) {
+            self.audioUrl = audioUrl
+            self.fileId = fileId
+            self.format = format
+            self.promptCacheBreakpoint = promptCacheBreakpoint
+            self.type = .inputAudio
+        }
+
+        private init(
+            type: OpenAI.ToolAudioContent.TypeValue,
+            audioUrl: Coder::Coder.Text<IETF.RFC.`3986`.URI>?,
+            fileId: String?,
+            format: OpenAI.ReturnedInputAudioFormat?,
+            promptCacheBreakpoint: OpenAI.PromptCacheBreakpointParam?
+        ) {
+            self.type = type
+            self.audioUrl = audioUrl
+            self.fileId = fileId
+            self.format = format
+            self.promptCacheBreakpoint = promptCacheBreakpoint
+        }
     }
 }
 
-extension OpenAI.ToolCallCaller {
-    public static var coder: OpenAI.Alternatives<Self> {
-        .init(
-            read: { (json: JSON) throws(JSON.Error) in
-                if json.isObject && json["type"] == .string("program") { return .programToolCallCaller(try OpenAI.ProgramToolCallCaller.coder.parse(json: json)) }
-                if json.isObject && json["type"] == .string("direct") { return .directToolCallCaller(try OpenAI.DirectToolCallCaller.coder.parse(json: json)) }
-                return .other(json)
-            },
-            write: { (value: Self) throws(JSON.Error) in
-                switch value {
-                case .directToolCallCaller(let value): try OpenAI.DirectToolCallCaller.coder.json(value)
-                case .programToolCallCaller(let value): try OpenAI.ProgramToolCallCaller.coder.json(value)
-                case .other(let value): value
-                }
-            }
-        )
+extension OpenAI.ToolAudioContent.TypeValue {
+    public var description: String { rawValue }
+}
+
+extension OpenAI.ToolAudioContent {
+    public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
+        case inputAudio = "input_audio"
     }
 }

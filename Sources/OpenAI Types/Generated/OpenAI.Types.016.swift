@@ -32,7 +32,7 @@ extension OpenAI {
         indirect case mcpApprovalRequest(OpenAI.MCPApprovalRequest)
         indirect case mcpApprovalResponse(OpenAI.MCPApprovalResponse)
         indirect case mcpToolCall(OpenAI.MCPToolCall)
-        indirect case object(OpenAI.ConversationInputItem.Object)
+        indirect case customToolCallOutput(OpenAI.ConversationInputItem.CustomToolCallOutput)
         indirect case customToolCall(OpenAI.CustomToolCall)
         indirect case compactionTriggerItemParam(OpenAI.CompactionTriggerItemParam)
         indirect case itemReferenceParam(OpenAI.ItemReferenceParam)
@@ -42,11 +42,11 @@ extension OpenAI {
     }
 }
 
-extension OpenAI.ConversationInputItem.Object.TypeValue {
+extension OpenAI.ConversationInputItem.CustomToolCallOutput.TypeValue {
     public var description: String { rawValue }
 }
 
-extension OpenAI.ConversationInputItem.Object.Output {
+extension OpenAI.ConversationInputItem.CustomToolCallOutput.Output {
     public static var coder: OpenAI.Alternatives<Self> {
         .init(
             read: { (json: JSON) throws(JSON.Error) in
@@ -65,13 +65,13 @@ extension OpenAI.ConversationInputItem.Object.Output {
     }
 }
 
-extension OpenAI.ConversationInputItem.Object {
+extension OpenAI.ConversationInputItem.CustomToolCallOutput {
     public enum TypeValue: String, Hashable, Sendable, JSON.Coded, CustomStringConvertible {
         case customToolCallOutput = "custom_tool_call_output"
     }
 }
 
-extension OpenAI.ConversationInputItem.Object {
+extension OpenAI.ConversationInputItem.CustomToolCallOutput {
     public enum Output: Hashable, Sendable, JSON.Coded {
         indirect case text(String)
         indirect case list([OpenAI.FunctionAndCustomToolCallOutput])
@@ -108,7 +108,7 @@ extension OpenAI.ConversationInputItem {
                 if json.isObject && json["type"] == .string("apply_patch_call_output") {
                     return .applyPatchToolCallOutputItemParam(try OpenAI.ApplyPatchToolCallOutputItemParam.coder.parse(json: json))
                 }
-                if json.isObject && json["type"] == .string("custom_tool_call_output") { return .object(try OpenAI.ConversationInputItem.Object.coder.parse(json: json)) }
+                if json.isObject && json["type"] == .string("custom_tool_call_output") { return .customToolCallOutput(try OpenAI.ConversationInputItem.CustomToolCallOutput.coder.parse(json: json)) }
                 if json.isObject && json["type"] == .string("function_call_output") { return .functionCallOutputItemParam(try OpenAI.FunctionCallOutputItemParam.coder.parse(json: json)) }
                 if json.isObject && json["type"] == .string("tool_search_call") { return .toolSearchCallItemParam(try OpenAI.ToolSearchCallItemParam.coder.parse(json: json)) }
                 if json.isObject && json["type"] == .string("tool_search_output") { return .toolSearchOutputItemParam(try OpenAI.ToolSearchOutputItemParam.coder.parse(json: json)) }
@@ -149,7 +149,7 @@ extension OpenAI.ConversationInputItem {
                 case .mcpApprovalRequest(let value): try OpenAI.MCPApprovalRequest.coder.json(value)
                 case .mcpApprovalResponse(let value): try OpenAI.MCPApprovalResponse.coder.json(value)
                 case .mcpToolCall(let value): try OpenAI.MCPToolCall.coder.json(value)
-                case .object(let value): try OpenAI.ConversationInputItem.Object.coder.json(value)
+                case .customToolCallOutput(let value): try OpenAI.ConversationInputItem.CustomToolCallOutput.coder.json(value)
                 case .customToolCall(let value): try OpenAI.CustomToolCall.coder.json(value)
                 case .compactionTriggerItemParam(let value): try OpenAI.CompactionTriggerItemParam.coder.json(value)
                 case .itemReferenceParam(let value): try OpenAI.ItemReferenceParam.coder.json(value)
@@ -164,14 +164,14 @@ extension OpenAI.ConversationInputItem {
 
 extension OpenAI.ConversationInputItem {
     @Coded(keys: .snake, nulls: .omitted)
-    public struct Object: Hashable, Sendable, JSON.Coded {
-        public let type: OpenAI.ConversationInputItem.Object.TypeValue
+    public struct CustomToolCallOutput: Hashable, Sendable, JSON.Coded {
+        public let type: OpenAI.ConversationInputItem.CustomToolCallOutput.TypeValue
         public var callId: String
-        public var output: OpenAI.ConversationInputItem.Object.Output
+        public var output: OpenAI.ConversationInputItem.CustomToolCallOutput.Output
         public var id: String?
         public var caller: OpenAI.ToolCallCallerParam?
 
-        public init(callId: String, output: OpenAI.ConversationInputItem.Object.Output, id: String? = nil, caller: OpenAI.ToolCallCallerParam? = nil) {
+        public init(callId: String, output: OpenAI.ConversationInputItem.CustomToolCallOutput.Output, id: String? = nil, caller: OpenAI.ToolCallCallerParam? = nil) {
             self.callId = callId
             self.output = output
             self.id = id
@@ -179,7 +179,13 @@ extension OpenAI.ConversationInputItem {
             self.type = .customToolCallOutput
         }
 
-        private init(type: OpenAI.ConversationInputItem.Object.TypeValue, callId: String, output: OpenAI.ConversationInputItem.Object.Output, id: String?, caller: OpenAI.ToolCallCallerParam?) {
+        private init(
+            type: OpenAI.ConversationInputItem.CustomToolCallOutput.TypeValue,
+            callId: String,
+            output: OpenAI.ConversationInputItem.CustomToolCallOutput.Output,
+            id: String?,
+            caller: OpenAI.ToolCallCallerParam?
+        ) {
             self.type = type
             self.callId = callId
             self.output = output
